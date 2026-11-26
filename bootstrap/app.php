@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Children go to the student login, adults to the adult login
         $middleware->redirectGuestsTo(
-            fn (Request $request) => $request->routeIs('learn.*', 'quiz.*', 'student.*')
+            fn (Request $request) => $request->routeIs('learn.*', 'quiz.*', 'game.*', 'student.*')
                 ? route('student.login')
                 : route('login')
         );

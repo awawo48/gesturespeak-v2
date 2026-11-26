@@ -60,6 +60,11 @@ class Student extends Authenticatable
         return $this->hasMany(QuizAttempt::class);
     }
 
+    public function gameAttempts(): HasMany
+    {
+        return $this->hasMany(GameAttempt::class);
+    }
+
     public function exerciseAttempts(): HasMany
     {
         return $this->hasMany(ExerciseAttempt::class);
