@@ -125,8 +125,15 @@ class GameController extends Controller
         ]);
     }
 
-    public function buildStagePool(string $stage): Collection
+    /** @var array{0: array<string, true>, 1: array<string, true>}|null Per-request cache so the lobby scans samples once, not once per stage. */
+    private ?array $validKeys = null;
+
+    private function loadValidKeys(): array
     {
+        if ($this->validKeys !== null) {
+            return $this->validKeys;
+        }
+
         $validStatic = [];
         $validSequence = [];
 
@@ -146,6 +153,13 @@ class GameController extends Controller
                     }
                 }
             });
+
+        return $this->validKeys = [$validStatic, $validSequence];
+    }
+
+    public function buildStagePool(string $stage): Collection
+    {
+        [$validStatic, $validSequence] = $this->loadValidKeys();
 
         $query = Sign::with('category:id,slug')->orderBy('sort_order');
         if ($stage === 'huruf' || $stage === 'nombor') {

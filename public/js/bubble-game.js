@@ -449,9 +449,10 @@ export async function initBubbleGame(config) {
 
         const handRes = handLandmarker.detectForVideo(pipVideo, nowMs);
         const handsLm = handRes?.landmarks || [];
-        const ordered = selectHandsOrder(handsLm, handRes?.handednesses || null, "Right", prevPrimaryWrist);
+        const prevWristForVec = prevPrimaryWrist;
+        const ordered = selectHandsOrder(handsLm, handRes?.handednesses || null, "Right", prevWristForVec);
         const primaryHand = ordered.primary;
-        prevPrimaryWrist = primaryHand ? primaryHand[0] : null;
+        prevPrimaryWrist = primaryHand ? { x: primaryHand[0].x, y: primaryHand[0].y } : null;
 
         if (hasDynamicInPool && primaryHand) {
             auxFrameTick += 1;
@@ -479,7 +480,7 @@ export async function initBubbleGame(config) {
         // 1. Dynamic sequence check when an active dynamic bubble is on stage
         if (hasActiveDynamic) {
             const vec146 = primaryHand
-                ? buildMultimodalVector(handsLm, handRes?.handednesses || null, latestFaceCtx, latestPoseCtx, prevPrimaryWrist)
+                ? buildMultimodalVector(handsLm, handRes?.handednesses || null, latestFaceCtx, latestPoseCtx, prevWristForVec)
                 : null;
             const segRes = segmenter.pushFrame({
                 frameVec: vec146,
@@ -753,6 +754,7 @@ export async function initBubbleGame(config) {
         if (submitting) return;
         submitting = true;
         running = false;
+        stopCamera(); // PDPA: release the child's camera as soon as the round ends
         audio.playVictory();
 
         const st = session.getState();

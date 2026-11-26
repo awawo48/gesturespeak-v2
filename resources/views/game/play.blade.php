@@ -358,7 +358,7 @@
             </div>
 
             <div class="pip-cam-frame">
-                <video id="pip-webcam" autoplay muted playsinline style="display: none;"></video>
+                <video id="pip-webcam" autoplay muted playsinline aria-hidden="true" style="position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none;"></video>
                 <canvas id="pip-canvas"></canvas>
                 <span class="pixel-corner pixel-corner--tl" aria-hidden="true"></span>
                 <span class="pixel-corner pixel-corner--tr" aria-hidden="true"></span>
