@@ -381,6 +381,43 @@
         @endif
     </div>
 
+    {{-- ARCADE GAME ATTEMPTS HISTORY --}}
+    <div class="card">
+        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Sejarah Permainan Arked BIM</h3>
+        @if(($gameAttempts ?? collect())->isEmpty())
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Belum ada pusingan Penembak Buih Bintang diselesaikan.</p>
+        @else
+            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                @foreach($gameAttempts as $gAtt)
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                        <div>
+                            <strong>{{ $gAtt->stageLabel() }}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                {{ $gAtt->created_at->format('d/m/Y, h:i A') }} &bull; Kombo {{ $gAtt->max_combo }}x
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="display: inline-flex; gap: 3px;" aria-label="{{ $gAtt->stars }} bintang">
+                                @for($i = 1; $i <= 3; $i++)
+                                    <img
+                                        src="{{ asset($i <= $gAtt->stars ? 'media/icons/star-gold-pixel.svg' : 'media/icons/star-empty-pixel.svg') }}"
+                                        alt=""
+                                        width="16"
+                                        height="16"
+                                        decoding="async"
+                                    >
+                                @endfor
+                            </div>
+                            <div style="font-size: 0.8rem; font-weight: 800; color: var(--primary);">
+                                +{{ $gAtt->score }} XP
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     {{-- SIGNS NEEDING PRACTICE --}}
     <div class="card">
         <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Perlu Latihan Tambahan</h3>

@@ -175,9 +175,9 @@
             <div class="world-badge-box" style="margin-bottom: 1rem; background: #ecfdf5; border-color: rgba(16, 185, 129, 0.28);">
                 <x-sc-icon name="bintang-kuiz" :size="44" />
             </div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Kuiz &amp; Misi Mingguan</h3>
+            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Penembak Buih Bintang &amp; Kuiz</h3>
             <p style="font-size: 0.95rem; color: var(--text-muted);">
-                Jawab kuiz bergambar, kumpul bintang setiap hari, dan selesaikan latihan mingguan yang disediakan oleh guru.
+                Main arked 8-bit Penembak Buih Bintang guna Kamera AI secara langsung, jawab kuiz bergambar, dan kumpul bintang setiap hari.
             </p>
         </article>
     </div>
@@ -220,7 +220,7 @@
                 <li>Semak ulasan serta tugasan daripada guru</li>
             </ul>
             <a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="margin-top: auto;">
-                Portal Ibu Bapa &amp; Guru
+                Portal Ibu Bapa & Guru
             </a>
         </div>
 

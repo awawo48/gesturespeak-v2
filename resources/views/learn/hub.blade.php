@@ -58,6 +58,25 @@
 </section>
 @endif
 
+{{-- ARCADE CAMERA AI GAME BANNER --}}
+<section class="card card-hover" aria-label="Arked Penembak Buih Bintang" style="background: var(--primary-dark); color: #ffffff; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); border: 1px solid rgba(88, 202, 243, 0.3);">
+    <div style="display: flex; align-items: center; gap: var(--space-4); min-width: 0;">
+        <x-sc-icon name="kamera-ai" :size="54" />
+        <div style="min-width: 0;">
+            <h2 style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.55rem; color: #ffffff; margin: 0;">
+                Main Penembak Buih Bintang (8-Bit Kamera AI)!
+            </h2>
+            <p style="color: #e2e8f0; font-size: 0.95rem; margin: var(--space-1) 0 0;">
+                Buat isyarat BIM di hadapan kamera untuk tembak buih bintang bersama Kiko!
+            </p>
+        </div>
+    </div>
+    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid" style="font-family: var(--font-pixel);">
+        <x-sc-icon name="bintang-kuiz" :size="22" />
+        <span>Buka Arked 8-Bit</span>
+    </a>
+</section>
+
 {{-- QUIZ CHALLENGE BANNER --}}
 <section class="card card-hover quiz-banner" aria-label="Cabaran Kuiz BIM">
     <div style="display: flex; align-items: center; gap: var(--space-4);">

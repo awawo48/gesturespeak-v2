@@ -23,6 +23,9 @@
     } elseif (request()->routeIs('quiz.play')) {
         $kikoInitialMsg = 'Perhatikan video atau gambar dengan teliti... Kiko yakin awak tahu jawapannya! 💡🐾';
         $kikoInitialMood = 'coach';
+    } elseif (request()->routeIs('game.index')) {
+        $kikoInitialMsg = "Selamat datang ke Arked Penembak Buih Bintang, {$kikoStudentName}! Pilih tahap dan sedia di hadapan kamera ya!";
+        $kikoInitialMood = 'celebrate';
     } else {
         $kikoInitialMsg = "Hai {$kikoStudentName}! Klik Kiko bila-bila masa untuk dapatkan kata semangat! 🌈";
     }
@@ -47,10 +50,10 @@
         position: relative;
         max-width: 285px;
         background: #ffffff;
-        border: 3px solid #6c5ce7;
+        border: 3px solid var(--secondary);
         border-radius: 22px 22px 6px 22px;
         padding: 0.85rem 1rem;
-        box-shadow: 0 12px 28px rgba(108, 92, 231, 0.22);
+        box-shadow: 0 12px 28px rgba(15, 34, 56, 0.14);
         transform-origin: bottom right;
         transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
     }
@@ -91,8 +94,8 @@
         font-family: var(--font-display, 'Fredoka', sans-serif);
         font-size: 0.78rem;
         font-weight: 700;
-        color: #6c5ce7;
-        background: #f0edff;
+        color: var(--secondary-dark);
+        background: #e0f2fe;
         padding: 0.12rem 0.55rem;
         border-radius: 999px;
         display: inline-flex;
@@ -122,7 +125,7 @@
     }
 
     .kiko-mini-btn:hover {
-        background: #6c5ce7;
+        background: var(--secondary-dark);
         color: #fff;
         transform: scale(1.1);
     }
@@ -385,12 +388,12 @@
                 <path d="M94 58 C90 54, 85 58, 85 65 C90 66, 95 63, 94 58 Z" fill="#fff7ed"/>
             </g>
 
-            {{-- Chubby Body & GestureSpeak Cape --}}
+            {{-- Chubby Body & Sign Cilik Scarf --}}
             <ellipse cx="55" cy="88" rx="27" ry="23" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.4"/>
             <ellipse cx="55" cy="91" rx="17" ry="16" fill="#fff7ed"/>
 
-            {{-- Cute Purple-Turquoise BIM Scarf / Collar --}}
-            <path d="M32 72 Q55 83 78 72 L74 80 Q55 89 36 80 Z" fill="#6c5ce7" stroke="#4834d4" stroke-width="1.8"/>
+            {{-- Cute Sky-Blue BIM Scarf / Collar --}}
+            <path d="M32 72 Q55 83 78 72 L74 80 Q55 89 36 80 Z" fill="#26b0e5" stroke="#0284c7" stroke-width="1.8"/>
             <polygon points="55,77 57.5,82 63,82.6 58.8,86 60,91.3 55,88.4 50,91.3 51.2,86 47,82.6 52.5,82" fill="#fdcb6e" stroke="#d97706" stroke-width="1.2"/>
 
             {{-- Normal Paws (Left Paw Waving!) --}}
@@ -540,7 +543,7 @@
 
         function setSpeakingUi(active) {
             if (!btnSpeak) return;
-            btnSpeak.style.background = active ? '#6c5ce7' : '';
+            btnSpeak.style.background = active ? '#0284c7' : '';
             btnSpeak.style.color = active ? '#ffffff' : '';
         }
 
