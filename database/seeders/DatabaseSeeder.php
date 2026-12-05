@@ -40,8 +40,8 @@ class DatabaseSeeder extends Seeder
 
         // Home-school collaboration: the same child is linked to a parent AND a teacher
         $child->guardians()->syncWithoutDetaching([
-            $parent->id => ['relationship' => User::ROLE_PARENT],
-            $teacher->id => ['relationship' => User::ROLE_TEACHER],
+            $parent->id => ['relationship' => User::ROLE_PARENT, 'is_auto_assigned' => false],
+            $teacher->id => ['relationship' => User::ROLE_TEACHER, 'is_auto_assigned' => true],
         ]);
     }
 }

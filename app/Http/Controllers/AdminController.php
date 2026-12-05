@@ -9,6 +9,7 @@ use App\Models\Sign;
 use App\Models\SignProgress;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,18 +17,21 @@ use Illuminate\View\View;
 /**
  * Administrator Control Panel:
  * - System overview & analytics
- * - User management (Parents & Teachers)
+ * - User management (Parents & Teachers), teacher quota & student balancing
  * - Student management & guardian links
  * - BIM sign content management
  */
 class AdminController extends Controller
 {
+    public function __construct(private readonly TeacherAssignmentService $teacherAssignment) {}
     public function dashboard(): View
     {
         $stats = [
             'total_users' => User::count(),
             'total_parents' => User::where('role', User::ROLE_PARENT)->count(),
             'total_teachers' => User::where('role', User::ROLE_TEACHER)->count(),
+            'approved_teachers' => $this->teacherAssignment->approvedTeacherCount(),
+            'max_teachers' => $this->teacherAssignment->getMaxTeachers(),
             'pending_teachers' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
             'total_students' => Student::count(),
             'total_signs' => Sign::count(),
@@ -148,12 +152,33 @@ class AdminController extends Controller
             'role' => $role,
             'status' => $status,
             'pendingCount' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
+            'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
+            'approvedTeachersCount' => $this->teacherAssignment->approvedTeacherCount(),
+            'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
+            'teacherDistribution' => $this->teacherAssignment->teacherDistribution(),
+            'unassignedStudentsCount' => $this->teacherAssignment->unassignedStudentsCount(),
         ]);
     }
 
     public function approveUser(User $user): RedirectResponse
     {
+        $isActivatingTeacher = $user->isTeacher() && ! $user->isApproved();
+
+        if ($isActivatingTeacher && $this->teacherAssignment->isTeacherLimitReached()) {
+            $max = $this->teacherAssignment->getMaxTeachers();
+
+            return back()->with('error', "Had maksimum guru ({$max}) telah dicapai. Naikkan had guru atau tolak/padam akaun guru lain terlebih dahulu.");
+        }
+
         $user->update(['status' => User::STATUS_APPROVED, 'approved_at' => now()]);
+
+        if ($isActivatingTeacher) {
+            $result = $this->teacherAssignment->rebalanceStudents();
+
+            if ($result['assigned'] > 0 || $result['moved'] > 0) {
+                return back()->with('success', "Akaun {$user->name} telah diluluskan dan agihan murid telah diseimbangkan ({$result['assigned']} murid baharu dipautkan, {$result['moved']} murid diagih semula).");
+            }
+        }
 
         return back()->with('success', "Akaun {$user->name} telah diluluskan.");
     }
@@ -166,6 +191,13 @@ class AdminController extends Controller
 
         $user->update(['status' => User::STATUS_REJECTED, 'approved_at' => null]);
 
+        if ($user->isTeacher()) {
+            $user->students()->detach();
+            $this->teacherAssignment->rebalanceStudents();
+
+            return back()->with('success', "Akaun {$user->name} telah ditolak dan muridnya diagihkan semula secara seimbang.");
+        }
+
         return back()->with('success', "Akaun {$user->name} telah ditolak.");
     }
 
@@ -175,9 +207,39 @@ class AdminController extends Controller
             return back()->with('error', 'Cannot delete admin account.');
         }
 
+        $wasApprovedTeacher = $user->isTeacher() && $user->isApproved();
         $user->delete();
 
-        return back()->with('success', 'User account was deleted.');
+        if ($wasApprovedTeacher) {
+            $this->teacherAssignment->rebalanceStudents();
+
+            return back()->with('success', 'Akaun guru telah dipadam dan murid telah diagihkan semula secara seimbang.');
+        }
+
+        return back()->with('success', 'Akaun pengguna telah dipadam.');
+    }
+
+    public function updateTeacherLimit(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'max_teachers' => ['required', 'integer', 'min:1', 'max:500'],
+        ]);
+
+        $limit = (int) $data['max_teachers'];
+        $this->teacherAssignment->setMaxTeachers($limit);
+
+        return back()->with('success', "Had maksimum guru dalam sistem telah dikemas kini kepada {$limit} orang.");
+    }
+
+    public function rebalanceTeachers(): RedirectResponse
+    {
+        $result = $this->teacherAssignment->rebalanceStudents();
+
+        if ($result['teachers'] === 0) {
+            return back()->with('error', 'Tiada guru yang diluluskan untuk diagihkan murid.');
+        }
+
+        return back()->with('success', "Agihan murid selesai diseimbangkan merentas {$result['teachers']} guru ({$result['assigned']} murid baharu dipautkan, {$result['moved']} murid diagih semula).");
     }
 
     public function students(Request $request): View

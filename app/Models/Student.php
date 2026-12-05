@@ -46,7 +46,7 @@ class Student extends Authenticatable
     public function guardians(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'student_guardians')
-            ->withPivot('relationship')
+            ->withPivot(['relationship', 'is_auto_assigned'])
             ->withTimestamps();
     }
 

@@ -1,23 +1,24 @@
-@extends('layouts.app', ['title' => (Auth::user()->isTeacher() ? 'Portal Guru' : 'Portal Ibu Bapa').' - GestureSpeak'])
+@extends('layouts.app', ['title' => (Auth::user()->isTeacher() ? 'Portal Guru' : 'Portal Ibu Bapa').' - Sign Cilik'])
 
 @section('content')
 @php
     $isTeacher = Auth::user()->isTeacher();
-    $accent = $isTeacher ? '#0984e3' : '#6c5ce7';
+    $accent = $isTeacher ? 'var(--secondary-text)' : 'var(--primary)';
 @endphp
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
-            <h1 style="font-size: 2rem; margin: 0;">{{ $isTeacher ? '👩‍🏫' : '👨‍👩‍👧' }} Selamat Kembali, {{ Auth::user()->name }}!</h1>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <x-sc-icon :name="$isTeacher ? 'guru' : 'ibu-bapa'" :size="36" />
+            <h1 style="font-size: 2rem; margin: 0;">Selamat Kembali, {{ Auth::user()->name }}</h1>
             <span class="role-badge {{ Auth::user()->role }}">
                 {{ $isTeacher ? 'Guru Sekolah' : 'Ibu Bapa / Penjaga' }}
             </span>
         </div>
         <p style="color: var(--text-muted); margin-top: 0.3rem;">
             @if($isTeacher)
-                <strong style="color: {{ $accent }};">Portal Pengurusan Kelas BIM</strong> &bull; Pantau prestasi kelas, tulis ulasan &amp; tetapkan kerja rumah untuk ibu bapa.
+                <strong style="color: {{ $accent }};">Portal Pengurusan Kelas BIM</strong> &bull; Murid diagihkan secara automatik &amp; seimbang, atau pautkan secara manual menggunakan Kod Murid.
             @else
-                <strong style="color: {{ $accent }};">Portal Pantauan Anak di Rumah</strong> &bull; Lihat kemajuan anak, pesanan cikgu &amp; mulakan latihan bersama.
+                <strong style="color: {{ $accent }};">Portal Pantauan Anak di Rumah</strong> &bull; Daftar anak (dipautkan guru secara automatik), lihat pesanan cikgu &amp; mulakan latihan bersama.
             @endif
         </p>
     </div>
@@ -25,14 +26,15 @@
     <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
         @if($isTeacher)
             <a href="{{ route('guardian.exercises.index') }}" class="btn btn-outline" style="border-color: {{ $accent }}; color: {{ $accent }};">
-                <i class="fa-solid fa-pen-to-square"></i> Latihan &amp; Kuiz Kelas
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Latihan &amp; Kuiz Kelas
             </a>
+        @else
+            <button type="button" class="btn btn-primary" style="background: {{ $accent }};" onclick="document.getElementById('modal-new-child').style.display='flex'">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Anak
+            </button>
         @endif
-        <button class="btn btn-primary" style="background: {{ $accent }};" onclick="document.getElementById('modal-new-child').style.display='flex'">
-            <i class="fa-solid fa-plus"></i> {{ $isTeacher ? 'Daftar Murid Kelas' : 'Tambah Anak' }}
-        </button>
-        <button class="btn btn-outline" onclick="document.getElementById('modal-link-child').style.display='flex'">
-            <i class="fa-solid fa-link"></i> Pautkan Kod Murid
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-link-child').style.display='flex'">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Kod Murid
         </button>
     </div>
 </div>
@@ -84,24 +86,28 @@
 
 {{-- SECTION: LIST OF CHILDREN --}}
 @if($children->isEmpty())
-    <div class="card" style="text-align: center; padding: 3.5rem 2rem; border: 2px dashed var(--border-light);">
-        <div style="font-size: 4rem; margin-bottom: 1rem;">{{ $isTeacher ? '🏫' : '👨‍👩‍👧‍👦' }}</div>
-        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">
+    <div class="card" style="text-align: center; padding: 3rem 2rem; border: 2px solid var(--border-quiet);">
+        <div style="display: flex; justify-content: center; margin-bottom: 1rem;">
+            <x-sc-icon :name="$isTeacher ? 'guru' : 'keluarga'" :size="56" />
+        </div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">
             {{ $search !== '' ? 'Tiada murid sepadan dengan carian' : ($isTeacher ? 'Belum Ada Murid Dalam Kelas' : 'Belum Ada Anak Dipautkan') }}
-        </h3>
-        <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 1.5rem;">
+        </h2>
+        <p style="color: var(--text-muted); max-width: 52ch; margin: 0 auto 1.5rem;">
             @if($isTeacher)
-                <strong>Daftar murid kelas anda</strong> dan kongsi Kod Murid dengan ibu bapa, atau <strong>masukkan Kod Murid</strong> yang diberikan oleh ibu bapa.
+                Murid baharu yang didaftarkan oleh ibu bapa akan diagihkan kepada anda secara automatik dan seimbang. Anda juga boleh <strong>masukkan Kod Murid</strong> untuk memautkan murid secara manual.
             @else
-                Anda boleh <strong>cipta profil untuk anak anda</strong>, atau <strong>masukkan Kod Murid</strong> yang diberikan oleh guru sekolah.
+                Anda boleh <strong>cipta profil untuk anak anda</strong> (sistem akan memautkan guru secara automatik), atau <strong>masukkan Kod Murid</strong> anak sedia ada.
             @endif
         </p>
         <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-            <button class="btn btn-primary" style="background: {{ $accent }};" onclick="document.getElementById('modal-new-child').style.display='flex'">
-                <i class="fa-solid fa-plus"></i> {{ $isTeacher ? 'Daftar Murid Kelas' : 'Tambah Anak' }}
-            </button>
-            <button class="btn btn-outline" onclick="document.getElementById('modal-link-child').style.display='flex'">
-                <i class="fa-solid fa-link"></i> Masukkan Kod Murid Sedia Ada
+            @if(! $isTeacher)
+                <button type="button" class="btn btn-primary" style="background: {{ $accent }};" onclick="document.getElementById('modal-new-child').style.display='flex'">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Anak
+                </button>
+            @endif
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-link-child').style.display='flex'">
+                <i class="fa-solid fa-link" aria-hidden="true"></i> Masukkan Kod Murid Sedia Ada
             </button>
         </div>
     </div>
@@ -137,9 +143,12 @@
                         @endif
                     @else
                         @if($child->has_teacher)
-                            <span style="color: #0984e3;"><i class="fa-solid fa-school-circle-check"></i> Dipautkan dengan guru sekolah</span>
+                            @php
+                                $teacherNames = $child->linked_teachers->pluck('name')->implode(', ');
+                            @endphp
+                            <span style="color: var(--secondary-text);"><i class="fa-solid fa-school-circle-check" aria-hidden="true"></i> Guru: {{ $teacherNames }}</span>
                         @else
-                            <span style="color: var(--text-muted);"><i class="fa-solid fa-school"></i> Belum dipautkan dengan guru</span>
+                            <span style="color: var(--text-muted);"><i class="fa-solid fa-school" aria-hidden="true"></i> Menunggu agihan guru</span>
                         @endif
                     @endif
                 </div>
@@ -219,16 +228,17 @@
     </div>
 @endif
 
-{{-- MODAL 1: ADD NEW CHILD --}}
+@if(! $isTeacher)
+{{-- MODAL 1: ADD NEW CHILD (PARENTS ONLY) --}}
 <div id="modal-new-child" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 1rem;">
     <div class="card" style="max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative;">
-        <button type="button" onclick="document.getElementById('modal-new-child').style.display='none'" style="position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
+        <button type="button" onclick="document.getElementById('modal-new-child').style.display='none'" aria-label="Tutup" style="position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
             &times;
         </button>
 
-        <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Tambah Profil Murid Baru</h2>
+        <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Tambah Profil Anak Baru</h2>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
-            Sistem akan cipta akaun dan jana <strong>Kod Murid Unik</strong> secara automatik.
+            Sistem akan menjana <strong>Kod Murid Unik</strong> dan memautkan anak anda kepada guru secara automatik dan seimbang.
         </p>
 
         <form action="{{ route('guardian.child.store') }}" method="POST">
@@ -264,23 +274,30 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
-                <i class="fa-solid fa-floppy-disk"></i> Simpan & Jana Kod Murid
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan &amp; Jana Kod Murid
             </button>
         </form>
     </div>
 </div>
+@endif
 
 {{-- MODAL 2: LINK EXISTING CHILD (HOME-SCHOOL COLLABORATION) --}}
 <div id="modal-link-child" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 1rem;">
     <div class="card" style="max-width: 480px; width: 100%; position: relative;">
-        <button type="button" onclick="document.getElementById('modal-link-child').style.display='none'" style="position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
+        <button type="button" onclick="document.getElementById('modal-link-child').style.display='none'" aria-label="Tutup" style="position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
             &times;
         </button>
 
-        <div style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 0.5rem;">🔗</div>
+        <div style="margin-bottom: 0.75rem;">
+            <x-sc-icon name="kod-pin" :size="40" />
+        </div>
         <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Pautkan Kod Murid Sedia Ada</h2>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
-            Masukkan Kod Murid yang diberikan oleh {{ Auth::user()->isTeacher() ? 'ibu bapa murid' : 'guru sekolah' }} untuk melihat laporan kemajuan yang sama.
+            @if($isTeacher)
+                Masukkan Kod Murid yang diberikan oleh ibu bapa untuk memautkan murid ini ke kelas anda.
+            @else
+                Masukkan Kod Murid anak sedia ada untuk berkongsi akses pantauan bersama pasangan atau penjaga lain.
+            @endif
         </p>
 
         <form action="{{ route('guardian.child.link') }}" method="POST">
@@ -294,13 +311,13 @@
                     name="student_code"
                     class="form-input"
                     placeholder="ADAM-XXXX"
-                    style="text-transform: uppercase; font-size: 1.2rem; font-weight: 800; letter-spacing: 2px; text-align: center;"
+                    style="text-transform: uppercase; font-size: 1.2rem; font-weight: 700; letter-spacing: 2px; text-align: center; font-family: var(--font-pixel);"
                     required
                 >
             </div>
 
             <button type="submit" class="btn btn-secondary btn-lg" style="width: 100%;">
-                <i class="fa-solid fa-link"></i> Pautkan Murid Ini
+                <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid Ini
             </button>
         </form>
     </div>

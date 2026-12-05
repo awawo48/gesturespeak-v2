@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,16 +14,16 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Parent / Teacher dashboard: create children, link a child by Student Code,
- * view progress reports and start Learning Mode.
- *
- * Role differences:
- * - Teacher: class analytics, search/sort, writes feedback notes & assigns homework modules.
- * - Parent : sees teacher notes/homework, manages child profile & resets PIN.
- * - Only the creator of a child profile (or Admin) may delete it permanently.
+ * Parent / Teacher dashboard:
+ * - Parent : creates child profiles (auto-linked to a balanced teacher), links by Student Code,
+ *            sees teacher notes/homework, manages child profile & resets PIN.
+ * - Teacher: receives auto-linked students evenly balanced across teachers, may also link a student
+ *            manually by Student Code, views class analytics, writes feedback notes & assigns homework.
+ * - Only parents may create student profiles; only the creator (or Admin) may delete them permanently.
  */
 class GuardianController extends Controller
 {
+    public function __construct(private readonly TeacherAssignmentService $teacherAssignment) {}
     /** Waiting page for teachers not yet approved by Admin. */
     public function pending(Request $request): View|RedirectResponse
     {
@@ -58,6 +59,7 @@ class GuardianController extends Controller
                 $child->last_active = $child->progress()->max('updated_at');
                 $child->has_parent = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_PARENT);
                 $child->has_teacher = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_TEACHER);
+                $child->linked_teachers = $child->guardians->where('role', User::ROLE_TEACHER)->values();
 
                 return $child;
             });
@@ -94,6 +96,10 @@ class GuardianController extends Controller
 
     public function storeChild(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        abort_unless($user->isParent(), 403, 'Hanya ibu bapa boleh mencipta akaun murid.');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'age' => ['nullable', 'integer', 'min:2', 'max:18'],
@@ -101,20 +107,25 @@ class GuardianController extends Controller
             'avatar' => ['required', Rule::in(array_keys(Student::AVATARS))],
         ]);
 
-        $user = $request->user();
-
         $child = Student::create([
             ...$data,
             'student_code' => Student::generateCode($data['name']),
             'created_by' => $user->id,
         ]);
 
-        $child->guardians()->attach($user->id, ['relationship' => $user->role]);
+        $child->guardians()->attach($user->id, [
+            'relationship' => User::ROLE_PARENT,
+            'is_auto_assigned' => false,
+        ]);
 
-        $shareWith = $user->isTeacher() ? 'ibu bapa' : 'guru';
+        $assignedTeacher = $this->teacherAssignment->assignTeacherToStudent($child);
+
+        $teacherMessage = $assignedTeacher
+            ? "Akaun murid dipautkan secara automatik dengan {$assignedTeacher->name}."
+            : 'Murid akan dipautkan kepada guru secara automatik apabila guru diluluskan.';
 
         return redirect()->route('guardian.dashboard')
-            ->with('success', "{$child->name} berjaya ditambah! Kod Murid: {$child->student_code}. Kongsi kod ini dengan {$shareWith} supaya mereka boleh pantau kemajuan bersama.");
+            ->with('success', "{$child->name} berjaya ditambah! Kod Murid: {$child->student_code}. {$teacherMessage}");
     }
 
     public function linkChild(Request $request): RedirectResponse
@@ -136,10 +147,16 @@ class GuardianController extends Controller
             return back()->with('success', "{$child->name} sudah dipautkan dengan akaun anda.");
         }
 
-        $child->guardians()->attach($user->id, ['relationship' => $user->role]);
+        $child->guardians()->attach($user->id, [
+            'relationship' => $user->role,
+            'is_auto_assigned' => false,
+        ]);
 
-        return redirect()->route('guardian.dashboard')
-            ->with('success', "{$child->name} kini dipautkan dengan akaun anda. Anda akan melihat kemajuan yang sama seperti penjaga lain.");
+        $message = $user->isTeacher()
+            ? "{$child->name} ({$child->student_code}) kini dipautkan dengan akaun anda melalui Kod Murid."
+            : "{$child->name} kini dipautkan dengan akaun anda. Anda akan melihat kemajuan yang sama seperti penjaga lain.";
+
+        return redirect()->route('guardian.dashboard')->with('success', $message);
     }
 
     public function showChild(Request $request, Student $student): View

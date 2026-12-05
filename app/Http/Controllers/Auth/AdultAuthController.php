@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,7 @@ use Illuminate\View\View;
  */
 class AdultAuthController extends Controller
 {
+    public function __construct(private readonly TeacherAssignmentService $teacherAssignment) {}
     public function showLogin(): View|RedirectResponse
     {
         if ($user = Auth::guard('web')->user()) {
@@ -71,7 +73,11 @@ class AdultAuthController extends Controller
             return redirect()->route($user->homeRoute());
         }
 
-        return view('auth.register');
+        return view('auth.register', [
+            'teacherCount' => $this->teacherAssignment->approvedTeacherCount(),
+            'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
+            'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
+        ]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -89,6 +95,14 @@ class AdultAuthController extends Controller
         ]);
 
         $isTeacher = $data['role'] === User::ROLE_TEACHER;
+
+        if ($isTeacher && $this->teacherAssignment->isTeacherLimitReached()) {
+            $maxTeachers = $this->teacherAssignment->getMaxTeachers();
+
+            return back()
+                ->withErrors(['role' => "Had maksimum bilangan guru ({$maxTeachers}) dalam sistem telah dicapai. Pendaftaran guru ditutup buat masa ini."])
+                ->withInput($request->except('password', 'password_confirmation'));
+        }
 
         // Teachers need Admin approval; parents are approved immediately
         $user = User::create([
@@ -108,7 +122,7 @@ class AdultAuthController extends Controller
         }
 
         return redirect()->route('guardian.dashboard')
-            ->with('success', 'Selamat datang ke GestureSpeak! Mulakan dengan mendaftarkan profil murid pertama anda.');
+            ->with('success', 'Selamat datang ke Sign Cilik! Mulakan dengan mendaftarkan profil anak pertama anda.');
     }
 
     public function logout(Request $request): RedirectResponse

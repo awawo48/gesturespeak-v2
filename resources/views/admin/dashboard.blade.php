@@ -256,7 +256,7 @@
             <span class="dash-metric-label">Pengguna dewasa</span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_users']) }}</div>
-        <div class="dash-metric-sub">{{ $stats['total_parents'] }} ibu bapa &middot; {{ $stats['total_teachers'] }} guru</div>
+        <div class="dash-metric-sub">{{ $stats['total_parents'] }} ibu bapa &middot; {{ $stats['approved_teachers'] }}/{{ $stats['max_teachers'] }} guru aktif</div>
     </div>
     <div class="dash-metric">
         <div class="dash-metric-top">
