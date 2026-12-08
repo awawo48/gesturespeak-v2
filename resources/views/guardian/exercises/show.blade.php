@@ -4,11 +4,24 @@
 <a href="{{ route('guardian.exercises.index') }}" style="color: #0984e3; font-weight: 800; font-size: 0.9rem;">
     <i class="fa-solid fa-arrow-left"></i> Senarai Latihan
 </a>
-<h1 style="font-size: 1.8rem; margin: 0.4rem 0 0.2rem;">{{ $exercise->title }}</h1>
-<p style="color: var(--text-muted); margin-bottom: 1.2rem;">
+<h1 style="font-size: 1.8rem; margin: 0.4rem 0 0.4rem;">{{ $exercise->title }}</h1>
+<p style="color: var(--text-muted); margin-bottom: 0.8rem;">
     <span class="role-badge teacher">{{ $exercise->typeLabel() }}</span>
-    &bull; {{ count($words) }} soalan: {{ implode(', ', $words) }}
+    &bull; {{ count($words) }} soalan
+    @if($exercise->cameraCount() > 0)
+        &bull; {{ $exercise->cameraCount() }} soalan kamera AI
+    @endif
 </p>
+<div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+    @foreach(($questionSummary ?? []) as $qItem)
+        <span class="ex-q-chip {{ !empty($qItem['camera']) ? 'ex-q-chip--cam' : '' }}">
+            @if(!empty($qItem['camera']))
+                <i class="fa-solid fa-video" aria-hidden="true"></i>
+            @endif
+            <span>{{ $qItem['word'] }}</span>
+        </span>
+    @endforeach
+</div>
 
 <div class="card" style="padding: 0; overflow-x: auto;">
     <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">

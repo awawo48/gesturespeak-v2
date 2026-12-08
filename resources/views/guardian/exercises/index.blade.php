@@ -30,8 +30,10 @@
                 </div>
                 <h3 style="font-size: 1.2rem; margin-bottom: 0.2rem;">{{ $ex->title }}</h3>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-                    {{ count($ex->items ?? []) }} soalan &bull; {{ $ex->attempts_count }} percubaan
-                    @if($ex->attempts_count) &bull; Purata ⭐ {{ number_format($ex->attempts_avg_stars, 1) }} @endif
+                    {{ count($ex->items ?? []) }} soalan
+                    @if($ex->cameraCount() > 0) &bull; {{ $ex->cameraCount() }} kamera AI @endif
+                    &bull; {{ $ex->attempts_count }} percubaan
+                    @if($ex->attempts_count) &bull; Purata {{ number_format($ex->attempts_avg_stars, 1) }} bintang @endif
                 </p>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <a href="{{ route('guardian.exercises.show', $ex) }}" class="btn btn-outline btn-sm"><i class="fa-solid fa-chart-simple"></i> Keputusan</a>
