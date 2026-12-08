@@ -9,7 +9,7 @@
     $allowed = [
         'abjad-nombor', 'bintang-kuiz', 'buku', 'guru', 'haiwan',
         'ibu-bapa', 'kamera-ai', 'keluarga', 'keluarga-guru', 'kod-pin',
-        'nombor', 'pelajar', 'pelajar-cemerlang', 'perasaan', 'robot-ai',
+        'nombor', 'pelajar', 'pelajar-cemerlang', 'perasaan', 'permainan', 'robot-ai',
         'soalan', 'suara-bm', 'trofi', 'ucapan',
     ];
     $src = $name === 'mascot'

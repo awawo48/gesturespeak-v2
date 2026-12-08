@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 192" shape-rendering="crispEdges">
+  <title>mei-move</title>
+  <g transform="translate(-376 -920)">
+    <rect x="408" y="1100" width="80" height="8" fill="#162d47" fill-opacity="0.22"/>
+    <rect x="400" y="1102" width="96" height="4" fill="#162d47" fill-opacity="0.16"/>
+    <rect x="384" y="928" width="104" height="8" fill="#162d47"/>
+    <rect x="376" y="936" width="8" height="32" fill="#162d47"/>
+    <rect x="384" y="936" width="16" height="32" fill="#1e2f47"/>
+    <rect x="400" y="936" width="8" height="16" fill="#f25f84"/>
+    <rect x="408" y="936" width="80" height="24" fill="#1e2f47"/>
+    <rect x="488" y="936" width="8" height="8" fill="#162d47"/>
+    <rect x="488" y="944" width="8" height="16" fill="#1e2f47"/>
+    <rect x="496" y="944" width="8" height="56" fill="#162d47"/>
+    <rect x="400" y="952" width="8" height="48" fill="#1e2f47"/>
+    <rect x="408" y="960" width="40" height="8" fill="#1e2f47"/>
+    <rect x="448" y="960" width="40" height="8" fill="#e6caaf"/>
+    <rect x="488" y="960" width="8" height="40" fill="#fce0c5"/>
+    <rect x="384" y="968" width="16" height="8" fill="#162d47"/>
+    <rect x="408" y="968" width="32" height="8" fill="#1e2f47"/>
+    <rect x="440" y="968" width="48" height="8" fill="#fce0c5"/>
+    <rect x="392" y="976" width="8" height="24" fill="#162d47"/>
+    <rect x="408" y="976" width="24" height="32" fill="#1e2f47"/>
+    <rect x="432" y="976" width="40" height="8" fill="#fce0c5"/>
+    <rect x="472" y="976" width="8" height="16" fill="#162d47"/>
+    <rect x="480" y="976" width="8" height="16" fill="#fce0c5"/>
+    <rect x="432" y="984" width="8" height="24" fill="#1e2f47"/>
+    <rect x="440" y="984" width="32" height="24" fill="#fce0c5"/>
+    <rect x="472" y="992" width="16" height="8" fill="#f99bb1"/>
+    <rect x="400" y="1000" width="8" height="8" fill="#162d47"/>
+    <rect x="472" y="1000" width="16" height="8" fill="#fce0c5"/>
+    <rect x="488" y="1000" width="8" height="8" fill="#162d47"/>
+    <rect x="408" y="1008" width="80" height="8" fill="#162d47"/>
+    <rect x="408" y="1016" width="8" height="32" fill="#162d47"/>
+    <rect x="416" y="1016" width="64" height="8" fill="#f87696"/>
+    <rect x="480" y="1016" width="8" height="32" fill="#162d47"/>
+    <rect x="416" y="1024" width="24" height="8" fill="#f87696"/>
+    <rect x="440" y="1024" width="24" height="24" fill="#ffffff"/>
+    <rect x="464" y="1024" width="16" height="8" fill="#f87696"/>
+    <rect x="416" y="1032" width="16" height="48" fill="#f87696"/>
+    <rect x="432" y="1032" width="8" height="16" fill="#162d47"/>
+    <rect x="464" y="1032" width="8" height="16" fill="#162d47"/>
+    <rect x="472" y="1032" width="8" height="40" fill="#f87696"/>
+    <rect x="400" y="1048" width="8" height="32" fill="#162d47"/>
+    <rect x="408" y="1048" width="8" height="32" fill="#f87696"/>
+    <rect x="432" y="1048" width="16" height="24" fill="#f87696"/>
+    <rect x="448" y="1048" width="16" height="8" fill="#fce0c5"/>
+    <rect x="464" y="1048" width="8" height="24" fill="#f87696"/>
+    <rect x="480" y="1048" width="8" height="24" fill="#f87696"/>
+    <rect x="488" y="1048" width="8" height="24" fill="#162d47"/>
+    <rect x="448" y="1056" width="16" height="16" fill="#f87696"/>
+    <rect x="432" y="1072" width="8" height="8" fill="#f87696"/>
+    <rect x="440" y="1072" width="16" height="8" fill="#162d47"/>
+    <rect x="456" y="1072" width="8" height="8" fill="#f87696"/>
+    <rect x="464" y="1072" width="32" height="16" fill="#ffffff"/>
+    <rect x="496" y="1072" width="8" height="16" fill="#162d47"/>
+    <rect x="392" y="1080" width="8" height="16" fill="#162d47"/>
+    <rect x="400" y="1080" width="32" height="16" fill="#ffffff"/>
+    <rect x="432" y="1080" width="8" height="16" fill="#162d47"/>
+    <rect x="456" y="1080" width="8" height="8" fill="#162d47"/>
+    <rect x="464" y="1088" width="32" height="8" fill="#162d47"/>
+    <rect x="400" y="1096" width="32" height="8" fill="#162d47"/>
+  </g>
+</svg>

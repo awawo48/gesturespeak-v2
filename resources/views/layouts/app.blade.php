@@ -61,6 +61,9 @@
                     <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('quiz.*') ? 'active' : '' }}">
                         <x-sc-icon name="trofi" :size="22" /> <span>Kuiz</span>
                     </a>
+                    <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('game.*') ? 'active' : '' }}">
+                        <x-sc-icon name="permainan" :size="22" /> <span>Permainan</span>
+                    </a>
 
                     <div class="star-pill" style="min-height: var(--touch-min);" title="Jumlah Bintang Dikumpul">
                         <x-sc-icon name="bintang-kuiz" :size="20" />
@@ -179,6 +182,7 @@
         @yield('content')
     </main>
 
+    @unless(request()->routeIs('game.play'))
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-grid">
@@ -222,6 +226,7 @@
             </div>
         </div>
     </footer>
+    @endunless
 
     @if(request()->routeIs('learn.*', 'quiz.*'))
         @include('partials.kiko-mascot')

@@ -106,6 +106,19 @@
             </a>
         </div>
     </div>
+
+    <div style="margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: rgba(255, 252, 247, 0.96); border: 2px solid #16324f; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
+            <x-sc-icon name="permainan" :size="36" />
+            <div>
+                <div style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.05rem; color: var(--primary);">Penembak Buih Bintang</div>
+                <div style="font-size: 0.86rem; color: var(--text-muted);">Permainan arked 8-bit Kamera AI &mdash; tembak buih isyarat BIM dengan avatar pilihan anda</div>
+            </div>
+        </div>
+        <a href="{{ route('game.index') }}" class="btn btn-accent">
+            Main Permainan &rarr;
+        </a>
+    </div>
 </section>
 
 {{-- CATEGORIES GRID (FIGCRAFT FRAME #624 LEARNING WORLDS) --}}

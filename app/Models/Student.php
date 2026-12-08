@@ -65,6 +65,11 @@ class Student extends Authenticatable
         return $this->hasMany(ExerciseAttempt::class);
     }
 
+    public function gameAttempts(): HasMany
+    {
+        return $this->hasMany(GameAttempt::class);
+    }
+
     /** Active teacher-made exercises from teachers linked to this student. */
     public function teacherExercises()
     {

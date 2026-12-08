@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiTrainingController;
 use App\Http\Controllers\Auth\AdultAuthController;
 use App\Http\Controllers\Auth\StudentAuthController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningController;
@@ -57,6 +58,12 @@ Route::middleware('auth:student')->name('quiz.')->prefix('quiz')->group(function
     Route::post('/latihan/{exercise}/submit', [QuizController::class, 'submitExercise'])->name('exercise.submit');
     Route::get('/{category}', [QuizController::class, 'play'])->name('play');
     Route::post('/{category}/submit', [QuizController::class, 'submit'])->name('submit');
+});
+
+Route::middleware('auth:student')->name('game.')->prefix('game')->group(function () {
+    Route::get('/', [GameController::class, 'index'])->name('index');
+    Route::get('/play/{stage}', [GameController::class, 'play'])->name('play');
+    Route::post('/play/{stage}/submit', [GameController::class, 'submit'])->name('submit');
 });
 
 // ==========================================

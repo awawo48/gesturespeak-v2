@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="144" height="64" viewBox="0 0 144 64">
+  <title>bubble-locked</title>
+  <g id="bubble-locked">
+    <rect id="outline-core" x="12" y="4" width="120" height="56" fill="#16324f"/>
+    <rect id="outline-step1" x="8" y="6" width="128" height="52" fill="#16324f"/>
+    <rect id="outline-step2" x="6" y="8" width="132" height="48" fill="#16324f"/>
+    <rect id="outline-step3" x="4" y="12" width="136" height="40" fill="#16324f"/>
+    <rect id="gold-shadow-1" x="12" y="6" width="120" height="52" fill="#eab308"/>
+    <rect id="gold-shadow-2" x="8" y="8" width="128" height="48" fill="#eab308"/>
+    <rect id="gold-shadow-3" x="6" y="12" width="132" height="40" fill="#eab308"/>
+    <rect id="gold-body-1" x="12" y="6" width="120" height="48" fill="#ffe942"/>
+    <rect id="gold-body-2" x="8" y="8" width="128" height="44" fill="#ffe942"/>
+    <rect id="gold-body-3" x="6" y="12" width="132" height="36" fill="#ffe942"/>
+    <rect id="center-cream-1" x="18" y="14" width="108" height="36" fill="#fffdf7"/>
+    <rect id="center-cream-2" x="14" y="16" width="116" height="32" fill="#fffdf7"/>
+    <rect id="shine-tl-1" x="14" y="8" width="14" height="4" fill="#ffffff"/>
+    <rect id="shine-tl-2" x="10" y="12" width="4" height="4" fill="#ffffff"/>
+    <rect id="reticle-tl-h" x="0" y="0" width="14" height="4" fill="#16324f"/>
+    <rect id="reticle-tl-v" x="0" y="0" width="4" height="14" fill="#16324f"/>
+    <rect id="tick-tl-h" x="2" y="2" width="10" height="2" fill="#22c55e"/>
+    <rect id="tick-tl-v" x="2" y="2" width="2" height="10" fill="#22c55e"/>
+    <rect id="tick-tl-in" x="6" y="6" width="4" height="2" fill="#22c55e"/>
+    <rect id="reticle-tr-h" x="130" y="0" width="14" height="4" fill="#16324f"/>
+    <rect id="reticle-tr-v" x="140" y="0" width="4" height="14" fill="#16324f"/>
+    <rect id="tick-tr-h" x="132" y="2" width="10" height="2" fill="#22c55e"/>
+    <rect id="tick-tr-v" x="140" y="2" width="2" height="10" fill="#22c55e"/>
+    <rect id="tick-tr-in" x="134" y="6" width="4" height="2" fill="#22c55e"/>
+    <rect id="reticle-bl-h" x="0" y="60" width="14" height="4" fill="#16324f"/>
+    <rect id="reticle-bl-v" x="0" y="50" width="4" height="14" fill="#16324f"/>
+    <rect id="tick-bl-h" x="2" y="60" width="10" height="2" fill="#22c55e"/>
+    <rect id="tick-bl-v" x="2" y="52" width="2" height="10" fill="#22c55e"/>
+    <rect id="tick-bl-in" x="6" y="56" width="4" height="2" fill="#22c55e"/>
+    <rect id="reticle-br-h" x="130" y="60" width="14" height="4" fill="#16324f"/>
+    <rect id="reticle-br-v" x="140" y="50" width="4" height="14" fill="#16324f"/>
+    <rect id="tick-br-h" x="132" y="60" width="10" height="2" fill="#22c55e"/>
+    <rect id="tick-br-v" x="140" y="52" width="2" height="10" fill="#22c55e"/>
+    <rect id="tick-br-in" x="134" y="56" width="4" height="2" fill="#22c55e"/>
+  </g>
+</svg>

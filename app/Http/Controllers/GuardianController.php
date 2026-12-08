@@ -181,6 +181,7 @@ class GuardianController extends Controller
         $student->load(['guardians', 'assignedCategory', 'teacherReviewer', 'creator']);
 
         $attempts = $student->quizAttempts()->with('category')->latest()->take(20)->get();
+        $gameAttempts = $student->gameAttempts()->latest()->take(10)->get();
 
         $recent = $student->progress()->with('sign.category')->latest('updated_at')->take(12)->get();
 
@@ -211,6 +212,7 @@ class GuardianController extends Controller
             'child' => $student,
             'summary' => $student->progressSummary(),
             'attempts' => $attempts,
+            'gameAttempts' => $gameAttempts,
             'recent' => $recent,
             'needsPractice' => $needsPractice,
             'activity' => $activity,

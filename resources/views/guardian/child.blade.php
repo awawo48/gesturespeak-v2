@@ -410,6 +410,50 @@
 
 </div>
 
+{{-- ARCADE GAME HISTORY (PENEMBAK BUIH BINTANG) --}}
+<div class="card" style="margin-bottom: 2rem;">
+    <h3 style="font-size: 1.2rem; margin: 0 0 1rem; color: var(--primary);">
+        <x-sc-icon name="permainan" :size="20" /> Sejarah Permainan Arked BIM
+    </h3>
+    @if(isset($gameAttempts) && $gameAttempts->isNotEmpty())
+        @php
+            $stageLabels = [
+                'huruf' => 'Tahap 1: Huruf Pantas',
+                'nombor' => 'Tahap 2: Nombor Bintang',
+                'campuran' => 'Tahap 3: Campuran BIM',
+            ];
+        @endphp
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-light); text-align: left; color: var(--text-muted);">
+                        <th style="padding: 0.55rem 0.6rem;">Tahap</th>
+                        <th style="padding: 0.55rem 0.6rem;">Skor</th>
+                        <th style="padding: 0.55rem 0.6rem;">Bintang</th>
+                        <th style="padding: 0.55rem 0.6rem;">Kombo Maks</th>
+                        <th style="padding: 0.55rem 0.6rem;">Tarikh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($gameAttempts as $ga)
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 0.6rem; font-weight: 700;">{{ $stageLabels[$ga->stage] ?? ucfirst($ga->stage) }}</td>
+                            <td style="padding: 0.6rem; font-variant-numeric: tabular-nums;">+{{ $ga->score }} XP</td>
+                            <td style="padding: 0.6rem; font-variant-numeric: tabular-nums;">{{ $ga->stars }} / 3</td>
+                            <td style="padding: 0.6rem; font-variant-numeric: tabular-nums;">{{ $ga->max_combo }}x</td>
+                            <td style="padding: 0.6rem; color: var(--text-muted);">{{ $ga->created_at?->format('d/m/Y, h:i A') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.92rem;">
+            Belum ada rekod permainan Penembak Buih Bintang lagi.
+        </p>
+    @endif
+</div>
+
 {{-- PRINT-ONLY OFFICIAL SIGNATURE BLOCK --}}
 <div class="print-only" style="margin-top: 2.2rem; padding-top: 1.2rem; border-top: 2px dashed #cbd5e1; break-inside: avoid; page-break-inside: avoid;">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">

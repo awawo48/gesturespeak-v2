@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 192" shape-rendering="crispEdges">
+  <title>aisyah-side</title>
+  <g transform="translate(-200 -472)">
+    <rect x="240" y="652" width="64" height="8" fill="#162d47" fill-opacity="0.22"/>
+    <rect x="232" y="654" width="80" height="4" fill="#162d47" fill-opacity="0.16"/>
+    <rect x="232" y="480" width="80" height="8" fill="#162d47"/>
+    <rect x="224" y="488" width="8" height="8" fill="#162d47"/>
+    <rect x="232" y="488" width="16" height="80" fill="#4ec3f7"/>
+    <rect x="248" y="488" width="48" height="8" fill="#84d9fc"/>
+    <rect x="296" y="488" width="16" height="24" fill="#4ec3f7"/>
+    <rect x="312" y="488" width="8" height="8" fill="#162d47"/>
+    <rect x="216" y="496" width="8" height="64" fill="#162d47"/>
+    <rect x="224" y="496" width="8" height="64" fill="#4ec3f7"/>
+    <rect x="248" y="496" width="48" height="16" fill="#4ec3f7"/>
+    <rect x="312" y="496" width="8" height="16" fill="#4ec3f7"/>
+    <rect x="320" y="496" width="8" height="56" fill="#162d47"/>
+    <rect x="248" y="512" width="24" height="56" fill="#4ec3f7"/>
+    <rect x="272" y="512" width="40" height="8" fill="#dfb087"/>
+    <rect x="312" y="512" width="8" height="40" fill="#f5c69d"/>
+    <rect x="272" y="520" width="40" height="8" fill="#f5c69d"/>
+    <rect x="272" y="528" width="24" height="24" fill="#f5c69d"/>
+    <rect x="296" y="528" width="8" height="16" fill="#162d47"/>
+    <rect x="304" y="528" width="8" height="16" fill="#f5c69d"/>
+    <rect x="296" y="544" width="16" height="8" fill="#f99bb1"/>
+    <rect x="272" y="552" width="24" height="16" fill="#4ec3f7"/>
+    <rect x="270.718" y="510.304" width="14.295" height="10.611" fill="#4ec3f7"/>
+    <rect x="296" y="552" width="8" height="8" fill="#facc15"/>
+    <rect x="304" y="552" width="8" height="16" fill="#4ec3f7"/>
+    <rect x="312" y="552" width="8" height="16" fill="#162d47"/>
+    <rect x="224" y="560" width="8" height="8" fill="#162d47"/>
+    <rect x="296" y="560" width="8" height="8" fill="#4ec3f7"/>
+    <rect x="232" y="568" width="8" height="40" fill="#162d47"/>
+    <rect x="240" y="568" width="64" height="16" fill="#fef6dc"/>
+    <rect x="304" y="568" width="8" height="40" fill="#162d47"/>
+    <rect x="240" y="584" width="8" height="16" fill="#fef6dc"/>
+    <rect x="248" y="584" width="8" height="16" fill="#162d47"/>
+    <rect x="256" y="584" width="24" height="16" fill="#fef6dc"/>
+    <rect x="280" y="584" width="8" height="16" fill="#162d47"/>
+    <rect x="288" y="584" width="16" height="16" fill="#fef6dc"/>
+    <rect x="240" y="600" width="16" height="8" fill="#f2e3b8"/>
+    <rect x="256" y="600" width="16" height="8" fill="#f5c69d"/>
+    <rect x="272" y="600" width="32" height="8" fill="#f2e3b8"/>
+    <rect x="240" y="608" width="8" height="40" fill="#162d47"/>
+    <rect x="248" y="608" width="48" height="24" fill="#27476e"/>
+    <rect x="296" y="608" width="8" height="24" fill="#162d47"/>
+    <rect x="248" y="632" width="56" height="16" fill="#ffffff"/>
+    <rect x="304" y="632" width="8" height="16" fill="#162d47"/>
+    <rect x="248" y="648" width="56" height="8" fill="#162d47"/>
+  </g>
+</svg>

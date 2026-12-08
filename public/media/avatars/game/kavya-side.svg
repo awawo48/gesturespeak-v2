@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 192" shape-rendering="crispEdges">
+  <title>kavya-side</title>
+  <g transform="translate(-200 -1368)">
+    <rect x="240" y="1548" width="64" height="8" fill="#162d47" fill-opacity="0.22"/>
+    <rect x="232" y="1550" width="80" height="4" fill="#162d47" fill-opacity="0.16"/>
+    <rect x="232" y="1376" width="80" height="8" fill="#162d47"/>
+    <rect x="224" y="1384" width="8" height="8" fill="#162d47"/>
+    <rect x="232" y="1384" width="80" height="8" fill="#1a2b42"/>
+    <rect x="312" y="1384" width="8" height="8" fill="#162d47"/>
+    <rect x="216" y="1392" width="8" height="112" fill="#162d47"/>
+    <rect x="224" y="1392" width="56" height="16" fill="#1a2b42"/>
+    <rect x="280" y="1392" width="16" height="8" fill="#f8e231"/>
+    <rect x="296" y="1392" width="24" height="16" fill="#1a2b42"/>
+    <rect x="320" y="1392" width="8" height="56" fill="#162d47"/>
+    <rect x="280" y="1400" width="16" height="8" fill="#1a2b42"/>
+    <rect x="224" y="1408" width="48" height="8" fill="#1a2b42"/>
+    <rect x="272" y="1408" width="40" height="8" fill="#b37542"/>
+    <rect x="312" y="1408" width="8" height="40" fill="#c98b58"/>
+    <rect x="224" y="1416" width="40" height="48" fill="#1a2b42"/>
+    <rect x="264" y="1416" width="48" height="8" fill="#c98b58"/>
+    <rect x="264" y="1424" width="32" height="32" fill="#c98b58"/>
+    <rect x="296" y="1424" width="8" height="16" fill="#162d47"/>
+    <rect x="304" y="1424" width="8" height="16" fill="#c98b58"/>
+    <rect x="296" y="1440" width="16" height="8" fill="#f99bb1"/>
+    <rect x="296" y="1448" width="16" height="8" fill="#c98b58"/>
+    <rect x="312" y="1448" width="8" height="8" fill="#162d47"/>
+    <rect x="264" y="1456" width="48" height="8" fill="#162d47"/>
+    <rect x="224" y="1464" width="16" height="32" fill="#1a2b42"/>
+    <rect x="240" y="1464" width="64" height="16" fill="#7d56f0"/>
+    <rect x="304" y="1464" width="8" height="32" fill="#162d47"/>
+    <rect x="240" y="1480" width="8" height="16" fill="#7d56f0"/>
+    <rect x="248" y="1480" width="8" height="16" fill="#162d47"/>
+    <rect x="256" y="1480" width="24" height="16" fill="#7d56f0"/>
+    <rect x="280" y="1480" width="8" height="16" fill="#162d47"/>
+    <rect x="288" y="1480" width="16" height="16" fill="#7d56f0"/>
+    <rect x="224" y="1496" width="8" height="8" fill="#1a2b42"/>
+    <rect x="232" y="1496" width="24" height="24" fill="#b79cf7"/>
+    <rect x="256" y="1496" width="16" height="8" fill="#c98b58"/>
+    <rect x="272" y="1496" width="40" height="24" fill="#b79cf7"/>
+    <rect x="312" y="1496" width="8" height="24" fill="#162d47"/>
+    <rect x="224" y="1504" width="8" height="16" fill="#162d47"/>
+    <rect x="256" y="1504" width="16" height="24" fill="#b79cf7"/>
+    <rect x="232" y="1520" width="16" height="8" fill="#162d47"/>
+    <rect x="248" y="1520" width="8" height="8" fill="#b79cf7"/>
+    <rect x="272" y="1520" width="24" height="8" fill="#b79cf7"/>
+    <rect x="296" y="1520" width="16" height="8" fill="#162d47"/>
+    <rect x="240" y="1528" width="8" height="16" fill="#162d47"/>
+    <rect x="248" y="1528" width="56" height="16" fill="#ffffff"/>
+    <rect x="304" y="1528" width="8" height="16" fill="#162d47"/>
+    <rect x="248" y="1544" width="56" height="8" fill="#162d47"/>
+  </g>
+</svg>
