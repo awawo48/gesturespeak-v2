@@ -59,17 +59,25 @@
                 </div>
 
                 <h3 style="font-size: 1.35rem; margin-bottom: var(--space-1);">Kuiz {{ $cat->name }}</h3>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: var(--space-5);">
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: var(--space-4);">
                     5 soalan mencabar untuk menguji ingatan isyarat {{ $cat->name }}.
                 </p>
+                @if(($cat->camera_ready_count ?? 0) > 0)
+                    <div style="margin-bottom: var(--space-4);">
+                        <span class="quiz-camera-badge">
+                            <x-sc-icon name="kamera-ai" :size="16" />
+                            <span>Termasuk cabaran kamera AI</span>
+                        </span>
+                    </div>
+                @endif
 
                 <div style="margin-top: auto; display: grid; gap: var(--space-2);">
                     <a href="{{ route('quiz.play', $cat) }}" class="btn btn-accent btn-block">
-                        <i class="fa-solid fa-play" aria-hidden="true"></i> Kuiz Pilihan Jawapan
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Kuiz Pilihan &amp; Kamera <span class="visually-hidden">{{ $cat->name }}</span>
                     </a>
                     @if($cat->can_spell)
                         <a href="{{ route('quiz.play', ['category' => $cat, 'mode' => 'spelling']) }}" class="btn btn-outline btn-block">
-                            <i class="fa-solid fa-spell-check" aria-hidden="true"></i> Cabaran Mengeja
+                            <i class="fa-solid fa-spell-check" aria-hidden="true"></i> Cabaran Mengeja <span class="visually-hidden">{{ $cat->name }}</span>
                         </a>
                     @endif
                 </div>
@@ -107,9 +115,12 @@
                     <h3 style="font-size: 1.3rem; margin-bottom: var(--space-1);">{{ $ex->title }}</h3>
                     <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: var(--space-5); font-weight: 700;">
                         Oleh {{ $ex->teacher->name ?? 'Cikgu' }} &bull; {{ count($ex->items ?? []) }} soalan
+                        @if($ex->cameraCount() > 0)
+                            &bull; {{ $ex->cameraCount() }} kamera AI
+                        @endif
                     </p>
                     <a href="{{ route('quiz.exercise', $ex) }}" class="btn btn-info btn-block" style="margin-top: auto;">
-                        <i class="fa-solid fa-play" aria-hidden="true"></i> Mula Latihan
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Mula Latihan <span class="visually-hidden">{{ $ex->title }}</span>
                     </a>
                 </div>
             @endforeach

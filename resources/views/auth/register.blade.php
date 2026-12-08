@@ -10,7 +10,7 @@
             </div>
             <h1 style="font-size: 1.8rem; margin-bottom: 0.3rem;">Daftar Akaun Dewasa</h1>
             <p style="color: var(--text-muted); font-size: 0.95rem;">
-                Daftar sebagai Ibu Bapa atau Guru untuk mula mendaftar murid
+                Daftar sebagai Ibu Bapa untuk mendaftar anak, atau sebagai Guru untuk memantau kelas
             </p>
         </div>
 
@@ -51,27 +51,59 @@
             </div>
 
             {{-- ROLE SELECTOR --}}
+            @php
+                $selectedRole = $teacherQuotaFull ? 'parent' : old('role', 'parent');
+            @endphp
             <div class="form-group">
                 <label class="form-label">Peranan Anda:</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <label style="cursor: pointer;">
-                        <input type="radio" name="role" value="parent" {{ old('role', 'parent') === 'parent' ? 'checked' : '' }} style="display: none;" id="role-parent">
-                        <div class="card" style="text-align: center; padding: 1rem; border: 2px solid var(--border-light);" id="role-box-parent">
-                            <div style="font-size: 1.8rem;">👨‍👩‍👧</div>
-                            <div style="font-weight: 800; margin-top: 0.3rem;">Ibu Bapa / Penjaga</div>
-                            <div style="font-size: 0.75rem; color: var(--success); font-weight: 700; margin-top: 0.2rem;">✔ Aktif serta-merta</div>
+                        <input type="radio" name="role" value="parent" {{ $selectedRole === 'parent' ? 'checked' : '' }} style="display: none;" id="role-parent">
+                        <div class="card" style="text-align: center; padding: 1rem; border: 2px solid var(--border-quiet);" id="role-box-parent">
+                            <div style="display: flex; justify-content: center; margin-bottom: 0.25rem;">
+                                <x-sc-icon name="ibu-bapa" :size="36" />
+                            </div>
+                            <div style="font-weight: 700; margin-top: 0.25rem;">Ibu Bapa / Penjaga</div>
+                            <div style="font-size: 0.78rem; color: var(--success-text, #047857); font-weight: 700; margin-top: 0.2rem;">Aktif serta-merta</div>
                         </div>
                     </label>
 
-                    <label style="cursor: pointer;">
-                        <input type="radio" name="role" value="teacher" {{ old('role') === 'teacher' ? 'checked' : '' }} style="display: none;" id="role-teacher">
-                        <div class="card" style="text-align: center; padding: 1rem; border: 2px solid var(--border-light);" id="role-box-teacher">
-                            <div style="font-size: 1.8rem;">👩‍🏫</div>
-                            <div style="font-weight: 800; margin-top: 0.3rem;">Guru Sekolah</div>
-                            <div style="font-size: 0.75rem; color: #d46b08; font-weight: 700; margin-top: 0.2rem;">⏳ Perlu kelulusan Admin</div>
+                    <label style="cursor: {{ $teacherQuotaFull ? 'not-allowed' : 'pointer' }};">
+                        <input
+                            type="radio"
+                            name="role"
+                            value="teacher"
+                            {{ $selectedRole === 'teacher' ? 'checked' : '' }}
+                            {{ $teacherQuotaFull ? 'disabled' : '' }}
+                            style="display: none;"
+                            id="role-teacher"
+                        >
+                        <div
+                            class="card"
+                            style="text-align: center; padding: 1rem; border: 2px solid var(--border-quiet); {{ $teacherQuotaFull ? 'opacity: 0.6; background: #f8fafc;' : '' }}"
+                            id="role-box-teacher"
+                        >
+                            <div style="display: flex; justify-content: center; margin-bottom: 0.25rem;">
+                                <x-sc-icon name="guru" :size="36" />
+                            </div>
+                            <div style="font-weight: 700; margin-top: 0.25rem;">Guru Sekolah</div>
+                            @if($teacherQuotaFull)
+                                <div style="font-size: 0.78rem; color: var(--danger); font-weight: 700; margin-top: 0.2rem;">
+                                    Kuota guru penuh (<span style="font-family: var(--font-pixel); font-variant-numeric: tabular-nums;">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
+                                </div>
+                            @else
+                                <div style="font-size: 0.78rem; color: #92400e; font-weight: 700; margin-top: 0.2rem;">
+                                    Perlu kelulusan Admin (<span style="font-family: var(--font-pixel); font-variant-numeric: tabular-nums;">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
+                                </div>
+                            @endif
                         </div>
                     </label>
                 </div>
+                @if($teacherQuotaFull)
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        Had maksimum bilangan guru dalam sistem telah dipenuhi buat masa ini. Pendaftaran Ibu Bapa dibuka seperti biasa.
+                    </p>
+                @endif
                 @error('role')
                     <div class="form-error">{{ $message }}</div>
                 @enderror
@@ -119,19 +151,21 @@
 <script>
     // Visual styling for role selector
     function updateRoleBoxes() {
-        const isParent = document.getElementById('role-parent').checked;
+        const parentInput = document.getElementById('role-parent');
+        const teacherInput = document.getElementById('role-teacher');
         const boxParent = document.getElementById('role-box-parent');
         const boxTeacher = document.getElementById('role-box-teacher');
+        const isParent = parentInput.checked || teacherInput.disabled;
 
         if (isParent) {
             boxParent.style.borderColor = 'var(--primary)';
-            boxParent.style.background = '#f0edff';
-            boxTeacher.style.borderColor = 'var(--border-light)';
-            boxTeacher.style.background = '#fff';
+            boxParent.style.background = '#f0f8fd';
+            boxTeacher.style.borderColor = 'var(--border-quiet)';
+            boxTeacher.style.background = teacherInput.disabled ? '#f8fafc' : '#fff';
         } else {
             boxTeacher.style.borderColor = 'var(--primary)';
-            boxTeacher.style.background = '#f0edff';
-            boxParent.style.borderColor = 'var(--border-light)';
+            boxTeacher.style.background = '#f0f8fd';
+            boxParent.style.borderColor = 'var(--border-quiet)';
             boxParent.style.background = '#fff';
         }
     }

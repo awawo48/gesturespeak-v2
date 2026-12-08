@@ -29,8 +29,19 @@ class TeacherExerciseController extends Controller
 
     public function create(): View
     {
+        $readyIndex = Sign::cameraReadyIndex();
+        $categories = Category::with('signs:id,category_id,label,word,is_static')
+            ->orderBy('sort_order')
+            ->get();
+
+        $categories->each(function (Category $cat) use ($readyIndex) {
+            $cat->signs->each(function (Sign $sign) use ($readyIndex) {
+                $sign->camera_ready = $sign->isCameraReady($readyIndex);
+            });
+        });
+
         return view('guardian.exercises.create', [
-            'categories' => Category::with('signs:id,category_id,label,word')->orderBy('sort_order')->get(),
+            'categories' => $categories,
         ]);
     }
 
@@ -41,13 +52,34 @@ class TeacherExerciseController extends Controller
             'type' => ['required', 'in:choice,spelling'],
             'sign_ids' => ['nullable', 'array'],
             'sign_ids.*' => ['integer', 'exists:signs,id'],
+            'camera_sign_ids' => ['nullable', 'array'],
+            'camera_sign_ids.*' => ['integer', 'exists:signs,id'],
             'words' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        $cameraItems = null;
 
         if ($data['type'] === Exercise::TYPE_CHOICE) {
             $items = array_values(array_unique(array_map('intval', $data['sign_ids'] ?? [])));
             if (count($items) < 2) {
                 return back()->withInput()->withErrors(['sign_ids' => 'Pilih sekurang-kurangnya 2 isyarat.']);
+            }
+
+            $requestedCamera = array_values(array_unique(array_intersect(
+                array_map('intval', $data['camera_sign_ids'] ?? []),
+                $items
+            )));
+
+            if ($requestedCamera !== []) {
+                $readyIndex = Sign::cameraReadyIndex();
+                $cameraItems = Sign::whereIn('id', $requestedCamera)
+                    ->get()
+                    ->filter(fn (Sign $sign) => $sign->isCameraReady($readyIndex))
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->values()
+                    ->all();
+                $cameraItems = $cameraItems !== [] ? $cameraItems : null;
             }
         } else {
             $items = collect(preg_split('/[\r\n,]+/', (string) ($data['words'] ?? '')))
@@ -66,6 +98,7 @@ class TeacherExerciseController extends Controller
             'title' => $data['title'],
             'type' => $data['type'],
             'items' => $items,
+            'camera_items' => $cameraItems,
             'is_active' => true,
         ]);
 
@@ -86,14 +119,27 @@ class TeacherExerciseController extends Controller
             ->take(50)
             ->get();
 
-        $words = $exercise->type === Exercise::TYPE_CHOICE
-            ? Sign::whereIn('id', $exercise->items ?? [])->pluck('word')->all()
-            : ($exercise->items ?? []);
+        $cameraIdSet = array_flip($exercise->cameraItemIds());
+        if ($exercise->type === Exercise::TYPE_CHOICE) {
+            $signList = Sign::whereIn('id', $exercise->items ?? [])->get();
+            $words = $signList->pluck('word')->all();
+            $questionSummary = $signList->map(fn (Sign $s) => [
+                'word' => $s->word,
+                'camera' => isset($cameraIdSet[$s->id]),
+            ])->values()->all();
+        } else {
+            $words = $exercise->items ?? [];
+            $questionSummary = collect($words)->map(fn ($w) => [
+                'word' => $w,
+                'camera' => false,
+            ])->values()->all();
+        }
 
         return view('guardian.exercises.show', [
             'exercise' => $exercise,
             'attempts' => $attempts,
             'words' => $words,
+            'questionSummary' => $questionSummary,
         ]);
     }
 

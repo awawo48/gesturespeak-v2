@@ -106,6 +106,8 @@ Route::middleware(['auth:web', 'role:admin'])->name('admin.')->prefix('admin')->
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
     Route::patch('/users/{user}/approve', [AdminController::class, 'approveUser'])->name('users.approve');
     Route::patch('/users/{user}/reject', [AdminController::class, 'rejectUser'])->name('users.reject');
+    Route::patch('/settings/teacher-limit', [AdminController::class, 'updateTeacherLimit'])->name('settings.teacher_limit');
+    Route::post('/teachers/rebalance', [AdminController::class, 'rebalanceTeachers'])->name('teachers.rebalance');
     Route::get('/students', [AdminController::class, 'students'])->name('students');
     Route::get('/students/{student}', [AdminController::class, 'showStudent'])->name('students.show');
     Route::delete('/students/{student}', [AdminController::class, 'deleteStudent'])->name('students.delete');

@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Teacher-made practice (Latihan): multiple-choice sign quiz or word spelling.
- * - choice   : `items` = list of sign IDs
+ * Teacher-made practice (Latihan): multiple-choice sign quiz (with optional camera sign questions) or word spelling.
+ * - choice   : `items` = list of sign IDs, `camera_items` = subset of `items` answered via AI camera
  * - spelling : `items` = list of words (A-Z only)
  */
-#[Fillable(['user_id', 'title', 'type', 'items', 'is_active'])]
+#[Fillable(['user_id', 'title', 'type', 'items', 'camera_items', 'is_active'])]
 class Exercise extends Model
 {
     public const TYPE_CHOICE = 'choice';
@@ -22,6 +22,7 @@ class Exercise extends Model
     {
         return [
             'items' => 'array',
+            'camera_items' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -36,9 +37,46 @@ class Exercise extends Model
         return $this->hasMany(ExerciseAttempt::class);
     }
 
+    /**
+     * Normalized integer sign IDs configured to use the AI camera.
+     *
+     * @return list<int>
+     */
+    public function cameraItemIds(): array
+    {
+        if ($this->type !== self::TYPE_CHOICE) {
+            return [];
+        }
+
+        $allowed = array_map('intval', $this->items ?? []);
+        $camera = array_map('intval', $this->camera_items ?? []);
+
+        return array_values(array_unique(array_intersect($camera, $allowed)));
+    }
+
+    public function cameraCount(): int
+    {
+        return count($this->cameraItemIds());
+    }
+
     public function typeLabel(): string
     {
-        return $this->type === self::TYPE_SPELLING ? 'Mengeja Perkataan' : 'Pilihan Jawapan';
+        if ($this->type === self::TYPE_SPELLING) {
+            return 'Mengeja Perkataan';
+        }
+
+        $total = count($this->items ?? []);
+        $camCount = $this->cameraCount();
+
+        if ($camCount > 0 && $total > 0 && $camCount >= $total) {
+            return 'Isyarat Kamera';
+        }
+
+        if ($camCount > 0) {
+            return 'Pilihan + Kamera';
+        }
+
+        return 'Pilihan Jawapan';
     }
 }
 

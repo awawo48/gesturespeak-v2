@@ -25,7 +25,9 @@ class QuizController extends Controller
     public function index(): View
     {
         $student = Auth::guard('student')->user();
-        $categories = Category::withCount('signs')
+        $readyIndex = Sign::cameraReadyIndex();
+        $categories = Category::with('signs:id,category_id,label,word,is_static')
+            ->withCount('signs')
             ->having('signs_count', '>=', 4)
             ->orderBy('sort_order')
             ->get();
@@ -37,12 +39,15 @@ class QuizController extends Controller
             ->get()
             ->keyBy('category_id');
 
-        $categories->each(function ($cat) use ($attempts) {
+        $categories->each(function ($cat) use ($attempts, $readyIndex) {
             $record = $attempts->get($cat->id);
             $cat->best_stars = $record ? (int) $record->best_stars : 0;
             $cat->best_score = $record ? (int) $record->best_score : 0;
             $cat->attempt_count = $record ? (int) $record->attempt_count : 0;
             $cat->can_spell = $this->spellableSigns($cat->signs)->count() >= 3;
+            $cat->camera_ready_count = $cat->signs
+                ->filter(fn (Sign $s) => $s->isCameraReady($readyIndex))
+                ->count();
         });
 
         $exercises = $student->teacherExercises()->get();
@@ -71,8 +76,23 @@ class QuizController extends Controller
             abort_if($pool->count() < 1, 404);
             $questions = $pool->shuffle()->take(5)->map(fn (Sign $s) => $this->spellQuestion($s->word, $s))->values();
         } else {
-            $signs = $allSigns->shuffle()->take(5);
-            $questions = $signs->map(fn (Sign $s) => $this->choiceQuestion($s, $allSigns))->values();
+            $readyIndex = Sign::cameraReadyIndex();
+            $targetTotal = min(5, $allSigns->count());
+            $cameraCandidates = $allSigns->filter(fn (Sign $s) => $s->isCameraReady($readyIndex))->values();
+            $cameraGoal = min(2, $cameraCandidates->count(), max(0, $targetTotal - 1));
+
+            $cameraSigns = $cameraCandidates->shuffle()->take($cameraGoal);
+            $cameraSignIds = $cameraSigns->pluck('id')->all();
+
+            $choiceSigns = $allSigns
+                ->whereNotIn('id', $cameraSignIds)
+                ->shuffle()
+                ->take(max(0, $targetTotal - $cameraSigns->count()));
+
+            // Choice questions first, followed by consecutive camera questions so webcam opens once
+            $choiceQuestions = $choiceSigns->map(fn (Sign $s) => $this->choiceQuestion($s, $allSigns));
+            $cameraQuestions = $cameraSigns->map(fn (Sign $s) => $this->cameraQuestion($s, $allSigns));
+            $questions = $choiceQuestions->concat($cameraQuestions)->values();
         }
 
         return view('quiz.play', [
@@ -80,6 +100,7 @@ class QuizController extends Controller
             'title' => ($mode === 'spelling' ? 'Mengeja: ' : 'Kuiz: ').$category->name,
             'questions' => $questions,
             'mode' => $mode,
+            'hasCameraQuestions' => $questions->contains(fn ($q) => ($q['type'] ?? null) === 'camera'),
             'submitUrl' => route('quiz.submit', $category),
             'replayUrl' => route('quiz.play', ['category' => $category, 'mode' => $mode]),
         ]);
@@ -99,12 +120,29 @@ class QuizController extends Controller
                 return $this->spellQuestion($word, $sign);
             })->values();
         } else {
+            $cameraIdSet = array_flip($exercise->cameraItemIds());
             $signs = Sign::whereIn('id', $items)->get()->shuffle();
-            $questions = $signs->map(function (Sign $s) {
-                $siblings = Sign::where('category_id', $s->category_id)->get();
+            $siblingsByCat = Sign::whereIn('category_id', $signs->pluck('category_id')->unique())
+                ->get()
+                ->groupBy('category_id');
 
-                return $this->choiceQuestion($s, $siblings);
-            })->values();
+            $choiceQuestions = collect();
+            $cameraQuestions = collect();
+
+            foreach ($signs as $s) {
+                $siblings = $siblingsByCat->get($s->category_id, collect([$s]));
+                $optionPool = $siblings->count() >= 4
+                    ? $siblings
+                    : $siblings->concat($signs)->unique('id');
+                if (isset($cameraIdSet[$s->id])) {
+                    $cameraQuestions->push($this->cameraQuestion($s, $optionPool));
+                } else {
+                    $choiceQuestions->push($this->choiceQuestion($s, $optionPool));
+                }
+            }
+
+            // Place choice questions first, then camera questions consecutively
+            $questions = $choiceQuestions->concat($cameraQuestions)->values();
         }
 
         abort_if($questions->isEmpty(), 404);
@@ -114,6 +152,7 @@ class QuizController extends Controller
             'title' => 'Latihan: '.$exercise->title,
             'questions' => $questions,
             'mode' => $exercise->type === Exercise::TYPE_SPELLING ? 'spelling' : 'choice',
+            'hasCameraQuestions' => $questions->contains(fn ($q) => ($q['type'] ?? null) === 'camera'),
             'submitUrl' => route('quiz.exercise.submit', $exercise),
             'replayUrl' => route('quiz.exercise', $exercise),
         ]);
@@ -192,12 +231,32 @@ class QuizController extends Controller
         return [
             'type' => 'choice',
             'id' => $sign->id,
-            'label' => $sign->label,
+            'label' => strtoupper($sign->label),
             'word' => $sign->word,
             'meaning_en' => $sign->meaning_en,
             'video' => $sign->video,
             'image' => $sign->image,
-            'is_static' => $sign->is_static,
+            'is_static' => (bool) $sign->is_static,
+            'options' => $options,
+        ];
+    }
+
+    private function cameraQuestion(Sign $sign, Collection $pool): array
+    {
+        $wrong = $pool->where('id', '!=', $sign->id)->shuffle()->take(3)->pluck('word')->all();
+        $options = array_merge([$sign->word], $wrong);
+        shuffle($options);
+
+        return [
+            'type' => 'camera',
+            'id' => $sign->id,
+            'label' => strtoupper($sign->label),
+            'word' => $sign->word,
+            'meaning_en' => $sign->meaning_en,
+            'video' => $sign->video,
+            'image' => $sign->image,
+            'instructions' => $sign->instructions,
+            'is_static' => (bool) $sign->is_static,
             'options' => $options,
         ];
     }
