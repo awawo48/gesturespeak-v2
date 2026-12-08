@@ -1,0 +1,628 @@
+/* ============================================================
+   Sign Cilik — Student, Home, Quiz & Arcade Figma Sync (Pixel v2)
+   Scoped overrides following docs/UI-RULEBOOK.md
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Home Page (Pixel v2 Hero Console + Quiet Chrome Cards)
+   ------------------------------------------------------------ */
+.hero-headline,
+.section-title,
+.cta-banner h2 {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.hero-kicker {
+  font-family: var(--font-main);
+  font-weight: 700;
+  color: var(--secondary-text, #166891);
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 6px;
+}
+
+.hero-console {
+  border: 3px solid var(--primary, #16324f);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 var(--primary, #16324f);
+}
+
+.console-pill,
+.console-match-pill {
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.console-answer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--primary, #16324f);
+}
+
+.world-card {
+  background: var(--bg-card, #ffffff);
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.world-card h3 {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--primary, #16324f);
+  margin: 0;
+}
+
+.world-badge-box {
+  border-radius: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .world-card:hover {
+    border-color: var(--secondary-text, #166891);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 rgba(22, 50, 79, 0.12);
+  }
+}
+
+.world-card:active {
+  transform: translateY(2px);
+}
+
+.features-grid-3 .card,
+.roles-grid-3 .card {
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.features-grid-3 .card h3,
+.roles-grid-3 .card h3 {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  color: var(--primary, #16324f);
+}
+
+.cta-banner {
+  border: 3px solid var(--primary-dark, #0e2238);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 var(--primary-dark, #0e2238);
+}
+
+/* ------------------------------------------------------------
+   2. Student Hub (Pusat Belajar Murid — Hero HUD + Quiet Chrome)
+   ------------------------------------------------------------ */
+.hero-master-console {
+  background: var(--primary, #16324f);
+  border: 3px solid var(--primary-dark, #0e2238);
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 5px 0 var(--primary-dark, #0e2238);
+}
+
+.hero-greeting {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  letter-spacing: 0.01em;
+}
+
+.student-stars-box {
+  border-radius: 8px;
+  border: 2px solid rgba(88, 202, 243, 0.35);
+}
+
+.student-stars-box .pixel-stat-num {
+  font-family: var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-tile {
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+}
+
+.mission-tile--homework {
+  border-color: rgba(88, 202, 243, 0.55);
+}
+
+.mission-tile--quiz {
+  border-color: rgba(255, 233, 66, 0.55);
+}
+
+.mission-icon-box {
+  border-radius: 8px;
+}
+
+.mission-title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.15rem;
+}
+
+.btn-mission-homework {
+  background: var(--secondary-text, #166891);
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-weight: 700;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 3px 0 #0e2238;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-mission-homework:hover {
+    background: #125678;
+  }
+}
+
+.btn-mission-quiz {
+  font-family: var(--font-main);
+  font-weight: 700;
+  border-radius: 6px;
+  border: 2px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 3px 0 var(--primary-dark, #0e2238);
+}
+
+.btn-kiko-cheer {
+  border-radius: 6px;
+  border: 2px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 3px 0 var(--primary-dark, #0e2238);
+}
+
+.hero-arcade-strip {
+  margin-top: var(--space-2);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fffdf7;
+  border: 2px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 3px 0 var(--primary-dark, #0e2238);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-arcade-strip__lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-arcade-strip__title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.08rem;
+  color: var(--primary, #16324f);
+}
+
+.hero-arcade-strip__sub {
+  font-size: 0.86rem;
+  color: var(--text-muted, #475569);
+}
+
+.hub-section-title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.7rem);
+  color: var(--primary, #16324f);
+  margin: 0;
+}
+
+.module-card {
+  container-type: inline-size;
+  background: #ffffff;
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: none;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.module-card.is-assigned {
+  border: 3px solid var(--secondary-text, #166891);
+  box-shadow: 0 4px 0 var(--secondary-text, #166891);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .module-card:hover {
+    border-color: var(--secondary-text, #166891);
+    box-shadow: 0 4px 0 rgba(22, 50, 79, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .module-card.is-assigned:hover {
+    box-shadow: 0 6px 0 var(--secondary-text, #166891);
+  }
+}
+
+.module-icon-box {
+  border-radius: 8px;
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  background: #f8fafc;
+}
+
+.module-card-title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--primary, #16324f);
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.module-card-pct {
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  color: var(--secondary-text, #166891);
+}
+
+.module-card-pct.is-done {
+  color: var(--success-text, #047857);
+}
+
+.module-progress-track {
+  height: 10px;
+  background: #f1f5f9;
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.module-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--secondary-light, #58caf3);
+}
+
+.module-progress-fill.is-done {
+  background: var(--pixel-green, #28c76f);
+}
+
+.assigned-module-badge {
+  background: var(--secondary-text, #166891);
+  color: #ffffff;
+  border-radius: 4px;
+  border: 2px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 2px 0 var(--primary-dark, #0e2238);
+}
+
+.btn-module-cta {
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 0.94rem;
+  min-block-size: var(--touch-kid, 54px);
+  border-radius: 6px;
+  background: var(--primary, #16324f);
+  color: #ffffff;
+  border: 2px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 3px 0 var(--primary-dark, #0e2238);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.btn-module-cta--assigned {
+  background: var(--accent, #ffe942);
+  color: var(--primary, #16324f);
+  border-color: var(--primary, #16324f);
+  box-shadow: 0 3px 0 var(--primary, #16324f);
+}
+
+.btn-module-cta--done {
+  background: #ecfdf5;
+  color: var(--success-text, #047857);
+  border-color: var(--success-text, #047857);
+  box-shadow: 0 3px 0 rgba(4, 120, 87, 0.25);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-module-cta:hover {
+    background: #1d4065;
+  }
+
+  .btn-module-cta--assigned:hover {
+    background: #fff070;
+  }
+
+  .btn-module-cta--done:hover {
+    background: #d1fae5;
+  }
+}
+
+.btn-module-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--primary-dark, #0e2238);
+}
+
+.recent-shelf-section {
+  padding: 20px;
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.recent-shelf-title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--primary, #16324f);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-shelf-card {
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  background: #fffdf7;
+}
+
+.recent-shelf-word {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--primary, #16324f);
+}
+
+/* ------------------------------------------------------------
+   3. Category & Sign Practice Views (Senarai Isyarat & Kamera AI)
+   ------------------------------------------------------------ */
+.category-hero-banner {
+  background: var(--primary, #16324f);
+  color: #ffffff;
+  padding: 24px;
+  border-radius: 10px;
+  border: 3px solid var(--primary-dark, #0e2238);
+  box-shadow: 0 5px 0 var(--primary-dark, #0e2238);
+  margin-bottom: var(--space-6);
+}
+
+.category-hero-title {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: clamp(1.55rem, 1.3rem + 1vw, 2.2rem);
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.category-hero-icon {
+  background: #fffdf7;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid var(--primary-dark, #0e2238);
+}
+
+.category-hero-stat {
+  text-align: right;
+  background: var(--primary-dark, #0e2238);
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: 2px solid rgba(88, 202, 243, 0.35);
+}
+
+.sign-card {
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+  background: #ffffff;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.sign-card--done {
+  border-color: var(--pixel-green, #28c76f);
+  background: #f0fdf4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sign-card:hover {
+    border-color: var(--secondary-text, #166891);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 rgba(22, 50, 79, 0.12);
+  }
+}
+
+.sign-card-word {
+  font-size: clamp(1.65rem, 1.4rem + 0.8vw, 2.2rem);
+  font-weight: 500;
+  font-family: var(--font-pixel);
+  color: var(--primary, #16324f);
+  margin-bottom: var(--space-1);
+  line-height: 1.15;
+}
+
+.sign-card--done .sign-card-word {
+  color: var(--success-text, #047857);
+}
+
+.status-pill {
+  border-radius: 4px;
+}
+
+.status-pill--done {
+  background: #dcfce7;
+  color: var(--success-text, #047857);
+}
+
+.status-pill--video {
+  background: #e0f2fe;
+  color: var(--secondary-text, #166891);
+}
+
+.practice-panel-card {
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+  background: #ffffff;
+}
+
+.sign-practice-title {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.65rem);
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  color: var(--primary, #16324f);
+  margin: 0;
+  line-height: 1.08;
+}
+
+.sign-camera-heading {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.35rem;
+  color: var(--primary, #16324f);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------
+   4. Quiz Lobby & Quiz Play (Pixel v2 Navy HUD + Tactile Options)
+   ------------------------------------------------------------ */
+.quiz-banner {
+  background: var(--primary, #16324f);
+  color: #ffffff;
+  border: 3px solid var(--primary-dark, #0e2238);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 var(--primary-dark, #0e2238);
+  padding: 24px;
+}
+
+.quiz-banner h1 {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2.1rem);
+  color: #ffffff;
+  margin: 0;
+}
+
+.quiz-star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quiz-star-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.quiz-section-heading {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.5rem;
+  color: var(--primary, #16324f);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.quiz-card {
+  background: #ffffff;
+  border: 3px solid var(--primary, #16324f);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 rgba(22, 50, 79, 0.16);
+}
+
+#question-title,
+#results-title,
+.quiz-camera-prompt__word {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  color: var(--primary, #16324f);
+}
+
+.option-btn {
+  min-block-size: 60px;
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 1.12rem;
+  background: #fffdf7;
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(22, 50, 79, 0.12);
+}
+
+.option-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 rgba(22, 50, 79, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--secondary-text, #166891);
+    background: #f0f9ff;
+    transform: translateY(-2px);
+  }
+}
+
+/* ------------------------------------------------------------
+   5. Arcade Bubble Game (Pixel v2 Contrast & Quiet Chrome)
+   ------------------------------------------------------------ */
+.game-lobby-hero {
+  border: 3px solid var(--primary, #16324f);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 var(--primary, #16324f);
+}
+
+.game-lobby-kicker {
+  color: var(--secondary-text, #166891);
+  border-radius: 6px;
+}
+
+.game-stage-card {
+  border: 2px solid var(--border-quiet, #cbd9e8);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-stage-card:hover {
+    border-color: var(--secondary-text, #166891);
+    box-shadow: 0 4px 0 rgba(22, 50, 79, 0.12);
+  }
+}
+
+.game-stage-index,
+.arcade-progress-count,
+.arcade-status-note,
+.victory-stat-value--combo {
+  color: var(--secondary-text, #166891);
+}
+
+.arcade-hud,
+.arcade-stage-box,
+.arcade-start-card,
+#game-victory-dialog {
+  border-radius: 10px;
+}
+
+.arcade-stage-box,
+.arcade-start-card,
+#game-victory-dialog {
+  border: 3px solid var(--primary, #16324f);
+}

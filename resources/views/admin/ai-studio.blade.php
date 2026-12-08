@@ -484,7 +484,7 @@
 {{-- NATIVE POPOVER: CAMERA & RECORDING SETTINGS (On-Demand Disclosure) --}}
 <div id="studio-settings-popover" popover="auto" aria-label="Tetapan kamera dan rakaman">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
-        <h2 style="font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; margin: 0; color: var(--primary);">Tetapan kamera &amp; rakaman</h2>
+        <h2 style="font-family: var(--font-pixel); font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--primary);">Tetapan kamera &amp; rakaman</h2>
         <button type="button" class="icon-btn" popovertarget="studio-settings-popover" popovertargetaction="hide" aria-label="Tutup tetapan">&times;</button>
     </div>
 
@@ -778,7 +778,7 @@
     <div class="studio-side-col">
         <div class="card" style="padding: 1.15rem; margin-bottom: 1rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem;">
-                <h2 style="font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; margin: 0; color: var(--primary);">Senarai isyarat</h2>
+                <h2 style="font-family: var(--font-pixel); font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--primary);">Senarai isyarat</h2>
                 <button type="button" class="cam-tool-btn" id="btn-toggle-new-sign">
                     <i class="fa-solid fa-plus"></i> Baru
                 </button>
@@ -910,7 +910,7 @@
                     <p style="color: var(--text-muted); font-size: 0.78rem; margin: 0 0 0.6rem;">
                         Tindakan ini akan memadam semua sampel dalam pangkalan data AI.
                     </p>
-                    <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all" @if(!$totalSamples) style="display:none" @endif style="width: 100%;">
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all" style="width: 100%;{{ !$totalSamples ? ' display: none;' : '' }}">
                         <i class="fa-solid fa-trash"></i> Padam semua sampel
                     </button>
                 </div>

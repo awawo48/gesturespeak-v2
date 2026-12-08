@@ -26,6 +26,15 @@
 
     <!-- Core Design System -->
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @if(file_exists(public_path('css/student-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/student-figma-sync.css') }}">
+    @endif
+    @if(file_exists(public_path('css/guardian-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/guardian-figma-sync.css') }}">
+    @endif
+    @if(file_exists(public_path('css/admin-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}">
+    @endif
 
     <!-- Alpine.js (Lightweight reactive UI) -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
@@ -35,44 +44,50 @@
 <body>
     <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
 
-    <header class="site-header">
+    @php
+        $isAdultRoute = request()->routeIs('admin.*', 'guardian.*');
+        $hasStudent = Auth::guard('student')->check();
+        $hasAdult = Auth::guard('web')->check();
+        $isKidNav = $hasStudent && !($isAdultRoute && $hasAdult);
+    @endphp
+
+    <header class="site-header {{ $isKidNav ? 'site-header--kid' : '' }}">
         <div class="header-container">
             <a href="{{ route('home') }}" class="brand-link">
                 @if(file_exists(public_path('media/brand/signcilik-logo.svg')))
-                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}" alt="Sign Cilik Logo" class="brand-logo">
+                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}" alt="Sign Cilik" class="brand-logo">
                 @else
                     <span class="pixel-brand-fallback">Sign Cilik</span>
                 @endif
             </a>
 
             <nav class="nav-links" aria-label="Utama">
-                @php
-                    $isAdultRoute = request()->routeIs('admin.*', 'guardian.*');
-                    $hasStudent = Auth::guard('student')->check();
-                    $hasAdult = Auth::guard('web')->check();
-                @endphp
-
-                @if($hasStudent && !($isAdultRoute && $hasAdult))
-                    {{-- Child Learner Navbar --}}
+                @if($isKidNav)
+                    {{-- Child Learner Navbar (SC / Navbar) --}}
                     @php $currentStudent = Auth::guard('student')->user(); @endphp
-                    <a href="{{ route('learn.hub') }}" class="nav-item nav-item--kid {{ request()->routeIs('learn.*') ? 'active' : '' }}">
-                        <x-sc-icon name="abjad-nombor" :size="22" /> <span>Belajar</span>
+                    <a href="{{ route('learn.hub') }}" class="nav-item nav-item--kid {{ request()->routeIs('learn.hub', 'learn.category') ? 'active' : '' }}">
+                        <x-sc-icon name="abjad-nombor" :size="20" /> <span>Pusat Belajar</span>
                     </a>
                     <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('quiz.*') ? 'active' : '' }}">
-                        <x-sc-icon name="trofi" :size="22" /> <span>Kuiz</span>
+                        <x-sc-icon name="trofi" :size="20" /> <span>Kuiz Bintang</span>
+                    </a>
+                    <a href="{{ route('learn.hub') }}#dunia-pembelajaran" class="nav-item nav-item--kid {{ request()->routeIs('learn.sign') ? 'active' : '' }}">
+                        <x-sc-icon name="kamera-ai" :size="20" /> <span>Kamera AI</span>
                     </a>
                     <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('game.*') ? 'active' : '' }}">
-                        <x-sc-icon name="permainan" :size="22" /> <span>Permainan</span>
+                        <x-sc-icon name="permainan" :size="20" /> <span>Permainan</span>
                     </a>
 
-                    <div class="star-pill" style="min-height: var(--touch-min);" title="Jumlah Bintang Dikumpul">
-                        <x-sc-icon name="bintang-kuiz" :size="20" />
-                        <span id="nav-star-count">{{ $currentStudent->stars }}</span>
+                    <div class="student-code-pill" title="Profil & Kod Pelajar">
+                        <span class="student-code-pill__avatar" aria-hidden="true">{{ $currentStudent->avatarEmoji() }}</span>
+                        <span class="student-code-pill__name">{{ $currentStudent->name }}</span>
+                        <span class="student-code-pill__code">{{ $currentStudent->student_code }}</span>
                     </div>
 
-                    <div class="nav-item nav-item--kid" style="background: rgba(38, 176, 229, 0.1);">
-                        <span style="font-size: 1.35rem;" aria-hidden="true">{{ $currentStudent->avatarEmoji() }}</span>
-                        <span>{{ $currentStudent->name }}</span>
+                    <div class="star-pill" title="Jumlah Bintang & XP Dikumpul">
+                        <x-sc-icon name="bintang-kuiz" :size="18" />
+                        <span id="nav-star-count">{{ $currentStudent->stars }}</span>
+                        <span class="star-pill__unit">XP</span>
                     </div>
 
                     <form action="{{ route('student.logout') }}" method="POST" style="display: inline;">
@@ -99,7 +114,7 @@
                         <a href="{{ route('admin.signs') }}" class="nav-item {{ request()->routeIs('admin.signs') ? 'active' : '' }}">
                             <x-sc-icon name="ucapan" :size="20" /> Isyarat
                         </a>
-                        <a href="{{ route('admin.ai.studio') }}" class="nav-item {{ request()->routeIs('admin.ai.*') ? 'active' : '' }}" @unless(request()->routeIs('admin.ai.*')) style="color: var(--secondary-dark); font-weight: 800;" @endunless>
+                        <a href="{{ route('admin.ai.studio') }}" class="nav-item {{ request()->routeIs('admin.ai.*') ? 'active' : 'nav-item--ai' }}">
                             <x-sc-icon name="robot-ai" :size="20" /> AI Studio
                         </a>
                     @else
@@ -115,7 +130,7 @@
                         @endif
                     @endif
 
-                    <div class="nav-item" style="background: #f1f5f9;">
+                    <div class="nav-user-pill">
                         <span class="role-badge {{ $currentUser->role }}">{{ $currentUser->role }}</span>
                         <span>{{ $currentUser->name }}</span>
                     </div>

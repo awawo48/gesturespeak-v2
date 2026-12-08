@@ -1,13 +1,20 @@
 @extends('layouts.app', ['title' => 'Cipta Latihan - Sign Cilik'])
 
 @section('content')
-<a href="{{ route('guardian.exercises.index') }}" style="color: var(--secondary-text); font-weight: 700; font-size: 0.9rem;">
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Senarai Latihan
-</a>
-<h1 style="font-size: 1.8rem; margin: 0.4rem 0 1.2rem;">Cipta Latihan Baharu</h1>
+<header class="sc-portal-header" style="margin-bottom: 20px;">
+    <div>
+        <a href="{{ route('guardian.exercises.index') }}" class="sc-back-link">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Senarai Latihan
+        </a>
+        <div class="sc-portal-header__title-row" style="margin-top: 6px;">
+            <x-sc-icon name="buku" :size="30" />
+            <h1 class="sc-portal-header__title">Cipta latihan baharu</h1>
+        </div>
+    </div>
+</header>
 
 @if($errors->any())
-    <div class="card" style="border-color: rgba(214, 48, 49, 0.35); background: #fff5f5; margin-bottom: 1rem; color: var(--danger);">
+    <div class="sc-quiet-card" style="border-color: var(--danger); background: #fef2f2; margin-bottom: 16px; color: var(--danger); max-width: 920px;">
         @foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach
     </div>
 @endif
@@ -17,22 +24,22 @@
     $oldCameraIds = array_map('intval', old('camera_sign_ids', []));
 @endphp
 
-<form method="POST" action="{{ route('guardian.exercises.store') }}" class="card" style="max-width: 920px;">
+<form method="POST" action="{{ route('guardian.exercises.store') }}" class="sc-quiet-card" style="max-width: 920px;">
     @csrf
 
-    <div style="margin-bottom: 1.2rem;">
-        <label for="exercise-title" style="font-weight: 700; display: block; margin-bottom: 0.3rem;">Tajuk Latihan</label>
-        <input id="exercise-title" type="text" name="title" class="form-input" value="{{ old('title') }}" maxlength="120" required placeholder="cth: Kuiz Minggu 3 - Keluarga" autocomplete="off">
+    <div class="form-group">
+        <label for="exercise-title" class="form-label">Tajuk latihan</label>
+        <input id="exercise-title" type="text" name="title" class="form-input" value="{{ old('title') }}" maxlength="120" required placeholder="Contoh: Kuiz Minggu 3 - Keluarga" autocomplete="off">
     </div>
 
-    <div style="margin-bottom: 1.2rem;">
-        <span style="font-weight: 700; display: block; margin-bottom: 0.5rem;">Jenis Latihan</span>
-        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
-            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 44px;">
+    <div class="form-group">
+        <span class="form-label" style="display: block;">Jenis latihan</span>
+        <div class="sc-ex-type-grid">
+            <label class="sc-ex-type-pill">
                 <input type="radio" name="type" value="choice" {{ old('type', 'choice') === 'choice' ? 'checked' : '' }} onchange="toggleType()">
                 <span>Pilihan Jawapan &amp; Kamera AI</span>
             </label>
-            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 44px;">
+            <label class="sc-ex-type-pill">
                 <input type="radio" name="type" value="spelling" {{ old('type') === 'spelling' ? 'checked' : '' }} onchange="toggleType()">
                 <span>Mengeja Perkataan</span>
             </label>
@@ -54,20 +61,20 @@
                 @php
                     $camReadyInCat = $cat->signs->where('camera_ready', true)->count();
                 @endphp
-                <details style="margin-bottom: 0.75rem; border: 2px solid var(--border-quiet, #cbd9e8); border-radius: 10px; padding: 0.75rem 1rem;">
-                    <summary style="cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-                        <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                <details style="margin-bottom: 12px; border: 2px solid var(--border-quiet, #cbd9e8); border-radius: 10px; padding: 12px 16px; background: #ffffff;">
+                    <summary style="cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <span style="display: inline-flex; align-items: center; gap: 8px; color: var(--primary);">
                             <x-sc-category-icon :category="$cat" :size="24" />
                             <span>{{ $cat->name }} ({{ $cat->signs->count() }})</span>
                         </span>
                         @if($camReadyInCat > 0)
-                            <span style="font-size: 0.8rem; color: var(--secondary-text); font-weight: 700;">
+                            <span style="font-size: 0.82rem; color: var(--secondary-text); font-weight: 700;">
                                 {{ $camReadyInCat }} sedia kamera AI
                             </span>
                         @endif
                     </summary>
 
-                    <div style="margin: 0.75rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" class="btn btn-outline btn-sm" onclick="pickAll(this, true)">Pilih semua</button>
                         <button type="button" class="btn btn-outline btn-sm" onclick="pickAll(this, false)">Kosongkan</button>
                         @if($camReadyInCat > 0)
@@ -124,15 +131,15 @@
     </div>
 
     <div id="box-spelling" style="display: none;">
-        <label for="exercise-words" style="font-weight: 700; display: block; margin-bottom: 0.3rem;">Senarai perkataan (satu setiap baris atau asingkan dengan koma)</label>
-        <p id="words-help" style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.5rem;">
+        <label for="exercise-words" class="form-label">Senarai perkataan (satu setiap baris atau asingkan dengan koma)</label>
+        <p id="words-help" class="sc-form-hint">
             Huruf A-Z sahaja, 2-12 huruf. Jika perkataan wujud dalam senarai isyarat, video isyarat akan dipaparkan sebagai petunjuk.
         </p>
         <textarea id="exercise-words" name="words" class="form-input" rows="6" aria-describedby="words-help" placeholder="BUKU&#10;AYAH&#10;SEKOLAH">{{ old('words') }}</textarea>
     </div>
 
-    <button type="submit" class="btn btn-primary" style="margin-top: 1.2rem;">
-        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan Latihan
+    <button type="submit" class="btn btn-primary" style="margin-top: 20px; background: var(--secondary-text);">
+        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan latihan
     </button>
 </form>
 

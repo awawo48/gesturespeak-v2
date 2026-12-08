@@ -16,14 +16,14 @@
     .camera-box {
         position: relative;
         background: var(--primary-dark);
-        border-radius: var(--radius-md);
+        border-radius: 10px;
         overflow: hidden;
         aspect-ratio: 4/3;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 3px solid var(--secondary);
-        box-shadow: 5px 5px 0 rgba(22, 50, 79, 0.2);
+        border: 3px solid var(--primary);
+        box-shadow: 0 5px 0 var(--primary-dark);
     }
     .camera-video, .camera-canvas {
         position: absolute;
@@ -42,16 +42,16 @@
         left: 12px;
         right: 12px;
         padding: 0.8rem 1rem;
-        border-radius: var(--radius-md);
-        background: rgba(0, 0, 0, 0.75);
+        border-radius: 8px;
+        background: rgba(14, 34, 56, 0.84);
         color: #fff;
-        font-weight: 800;
+        font-weight: 700;
         text-align: center;
         backdrop-filter: blur(8px);
-        transition: all 0.3s ease;
+        transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
     }
     .feedback-success {
-        background: rgba(0, 184, 148, 0.9) !important;
+        background: rgba(4, 120, 87, 0.94) !important;
         transform: scale(1.02);
     }
     .face-hud-pill {
@@ -60,7 +60,7 @@
         left: 10px;
         z-index: 3;
         padding: 0.35rem 0.7rem;
-        border-radius: var(--radius-sm);
+        border-radius: 6px;
         border: 2px solid rgba(255, 255, 255, 0.28);
         font-family: var(--font-pixel);
         font-size: 0.94rem;
@@ -75,29 +75,29 @@
         pointer-events: none;
     }
     .face-hud-pill.ok {
-        background: rgba(5, 150, 105, 0.88);
+        background: rgba(4, 120, 87, 0.92);
     }
     .face-hud-pill.warn {
-        background: rgba(217, 119, 6, 0.85);
+        background: rgba(180, 83, 9, 0.9);
     }
     .face-toggle-btn {
-        border: 1.5px solid #cbd5e1;
+        border: 2px solid var(--border-quiet, #cbd9e8);
         background: #f8fafc;
         color: #475569;
-        font-size: 0.76rem;
-        font-weight: 800;
+        font-size: 0.78rem;
+        font-weight: 700;
         padding: 0.25rem 0.65rem;
-        border-radius: 999px;
+        border-radius: 6px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        transition: all 0.2s ease;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
     }
     .face-toggle-btn.active {
         background: #ecfdf5;
-        border-color: #10b981;
-        color: #047857;
+        border-color: var(--success-text, #047857);
+        color: var(--success-text, #047857);
     }
 </style>
 @endpush
@@ -136,24 +136,26 @@
 
     {{-- LEFT COLUMN: DEMO & INSTRUCTIONS --}}
     <div>
-        <div class="card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+        <div class="card practice-panel-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3);">
                 <div>
-                    <h1 style="font-size: 2.8rem; font-family: var(--font-display); color: var(--primary); margin: 0; line-height: 1;">
+                    <h1 class="sign-practice-title">
                         {{ $sign->word }}
                     </h1>
-                    <div style="font-size: 1.1rem; color: var(--text-muted); margin-top: 0.35rem; font-weight: 700;">
+                    <div style="font-size: 1.05rem; color: var(--text-muted); margin-top: 0.35rem; font-weight: 700;">
                         {{ $sign->meaning_en ?? $sign->word }}
                     </div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
                     <button type="button" class="btn btn-accent" onclick="speakWord('{{ $sign->word }}')" title="Dengar sebutan audio perkataan ini">
-                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Sebut Perkataan
+                        <x-sc-icon name="suara-bm" :size="20" />
+                        <span>Sebut Perkataan</span>
                     </button>
                     @if($progress->mastered)
                         <span class="star-pill">
-                            ✔ ⭐ Dikuasai!
+                            <x-sc-icon name="bintang-kuiz" :size="16" />
+                            <span>Dikuasai</span>
                         </span>
                     @endif
                 </div>
@@ -187,20 +189,20 @@
 
     {{-- RIGHT COLUMN: REAL-TIME AI CAMERA STUDIO --}}
     <div>
-        <div class="card" style="padding: 1.5rem;">
+        <div class="card practice-panel-card" style="padding: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
-                    <h2 style="font-size: 1.4rem; margin: 0; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                        <i class="fa-solid {{ $sign->is_static ? 'fa-hand' : 'fa-film' }}" style="color: {{ $sign->is_static ? 'var(--primary)' : '#0284c7' }};"></i>
+                    <h2 class="sign-camera-heading">
+                        <x-sc-icon :name="$sign->is_static ? 'kamera-ai' : 'robot-ai'" :size="24" />
                         <span>{{ $sign->is_static ? 'Kamera AI Statik (Pegun)' : 'Kamera AI Dinamik (Gerakan)' }}</span>
                     </h2>
-                    <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem;">
+                    <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">
                         {{ $sign->is_static ? 'Mod KNN Pegun: Bentuk jari dinilai apabila tangan dipegang diam.' : 'Mod Auto Mula–Gerak–Tamat: Lakukan gerakan lalu berhenti sekejap (2 Tangan + Bahu).' }}
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
                     <button type="button" id="btn-toggle-face" class="face-toggle-btn active" title="Aktifkan/Matikan Pengesan Wajah & Ekspresi BIM untuk ketepatan lebih tinggi">
-                        <i class="fa-solid fa-face-smile"></i> AI Wajah
+                        <i class="fa-solid fa-face-smile" aria-hidden="true"></i> AI Wajah
                     </button>
                     <span id="ai-status-badge" class="pixel-code">
                         Kamera Ditutup
@@ -209,13 +211,13 @@
             </div>
 
             @if($sign->label === 'J')
-                <div style="background: rgba(38, 176, 229, 0.12); border: 2px solid rgba(38, 176, 229, 0.45); padding: 0.6rem 1rem; border-radius: var(--radius-md); margin-bottom: 0.8rem; font-size: 0.85rem; color: #0369a1; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk "J" di udara lalu berhenti sekejap!</span>
+                <div style="background: rgba(38, 176, 229, 0.12); border: 2px solid rgba(22, 104, 145, 0.35); padding: 0.6rem 1rem; border-radius: 8px; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary-text, #166891); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk "J" di udara lalu berhenti sekejap.</span>
                 </div>
             @elseif(!$sign->is_static)
-                <div id="dynamic-mirror-banner" style="background: rgba(9, 132, 227, 0.1); border: 1px solid rgba(9, 132, 227, 0.3); padding: 0.6rem 1rem; border-radius: var(--radius-md); margin-bottom: 0.8rem; font-size: 0.85rem; color: #0984e3; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fa-solid fa-film"></i>
+                <div id="dynamic-mirror-banner" style="background: rgba(38, 176, 229, 0.1); border: 2px solid rgba(22, 104, 145, 0.3); padding: 0.6rem 1rem; border-radius: 8px; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary-text, #166891); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-film" aria-hidden="true"></i>
                     <span id="dynamic-banner-text">Isyarat Dinamik: Tiru gerakan tangan <strong>{{ $sign->word }}</strong> mengikut video panduan lalu berhenti sekejap.</span>
                 </div>
                 <div id="step-progress-bar" style="display: none; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem;"></div>
@@ -239,19 +241,21 @@
 
                 <div style="position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; flex-wrap: wrap; pointer-events: none;">
                     <div id="face-hud-pill" class="face-hud-pill" style="position: static;">
-                        <span>😊 Wajah: Memuat...</span>
+                        <span>Wajah: Memuat...</span>
                     </div>
 
                     @if(!$sign->is_static)
-                        <div id="dynamic-mode-pill" class="face-hud-pill" style="position: static; margin-left: auto; background: rgba(2, 132, 199, 0.88); display: inline-flex;">
-                            <span>🎬 Dinamik: Memuat AI...</span>
+                        <div id="dynamic-mode-pill" class="face-hud-pill" style="position: static; margin-left: auto; background: rgba(22, 104, 145, 0.92); display: inline-flex;">
+                            <span>Dinamik: Memuat AI...</span>
                         </div>
                     @endif
                 </div>
 
                 <div id="camera-placeholder" style="text-align: center; padding: 2rem; color: #fff; position: relative; z-index: 2;">
-                    <div style="font-size: 3rem; margin-bottom: 0.5rem; color: var(--secondary);">📷</div>
-                    <div style="font-weight: 800; font-size: 1.1rem; margin-bottom: 0.4rem;">Sedia untuk berlatih?</div>
+                    <div style="margin-bottom: 0.75rem; display: flex; justify-content: center;">
+                        <x-sc-icon name="kamera-ai" :size="56" />
+                    </div>
+                    <div style="font-weight: 700; font-size: 1.08rem; margin-bottom: 0.4rem;">Sedia untuk berlatih?</div>
                     <p style="font-size: 0.9rem; color: #e2e8f0; max-width: 290px; margin: 0 auto 1.1rem;">
                         Tekan butang di bawah untuk hidupkan kamera dan tunjukkan isyarat <strong>{{ $sign->word }}</strong>.
                     </p>

@@ -24,7 +24,8 @@
 
         <div class="hero-telemetry-group">
             <button type="button" onclick="window.Kiko?.randomCheer(true)" class="btn btn-kiko-cheer">
-                <i class="fa-solid fa-robot" aria-hidden="true"></i> Semangat Kiko!
+                <x-sc-icon name="robot-ai" :size="18" />
+                <span>Semangat Kiko!</span>
             </button>
 
             <div class="student-stars-box">
@@ -107,12 +108,12 @@
         </div>
     </div>
 
-    <div style="margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 14px; background: rgba(255, 252, 247, 0.96); border: 2px solid #16324f; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
+    <div class="hero-arcade-strip">
+        <div class="hero-arcade-strip__lead">
             <x-sc-icon name="permainan" :size="36" />
             <div>
-                <div style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.05rem; color: var(--primary);">Penembak Buih Bintang</div>
-                <div style="font-size: 0.86rem; color: var(--text-muted);">Permainan arked 8-bit Kamera AI &mdash; tembak buih isyarat BIM dengan avatar pilihan anda</div>
+                <div class="hero-arcade-strip__title">Penembak Buih Bintang</div>
+                <div class="hero-arcade-strip__sub">Permainan arked 8-bit Kamera AI &mdash; tembak buih isyarat BIM dengan avatar pilihan anda</div>
             </div>
         </div>
         <a href="{{ route('game.index') }}" class="btn btn-accent">
@@ -125,7 +126,7 @@
 <section style="margin-bottom: var(--space-6);">
     <div id="modul-pembelajaran" style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-2);">
         <div>
-            <h2 style="font-family: var(--font-display, 'Fredoka'); font-size: 1.6rem; color: var(--primary); margin: 0;">Pilih Dunia Pembelajaran</h2>
+            <h2 class="hub-section-title">Pilih Dunia Pembelajaran</h2>
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 2px;">Terokai dunia Bahasa Isyarat Malaysia bersama Kiko</p>
         </div>
         <span class="pixel-code">{{ $categories->count() }} Modul Lengkap</span>
@@ -133,11 +134,15 @@
 
     <div class="module-grid">
         @foreach($categories as $cat)
-            @php $isAssigned = (int) $student->assigned_category_id === (int) $cat->id; @endphp
-            <div class="card module-card" style="border-top: 5px solid {{ $cat->color }}; {{ $isAssigned ? 'box-shadow: 0 0 0 2px var(--role-teacher), var(--shadow-md);' : '' }}">
+            @php
+                $isAssigned = (int) $student->assigned_category_id === (int) $cat->id;
+                $isDone = $cat->percent >= 100;
+                $ctaClass = $isAssigned ? 'btn-module-cta--assigned' : ($isDone ? 'btn-module-cta--done' : '');
+            @endphp
+            <article class="card module-card {{ $isAssigned ? 'is-assigned' : '' }}">
                 @if($isAssigned)
                     <div class="assigned-module-badge">
-                        <x-sc-icon name="guru" :size="14" /> Tugasan Cikgu!
+                        <x-sc-icon name="guru" :size="14" /> Tugasan Cikgu
                     </div>
                 @endif
 
@@ -146,41 +151,41 @@
                         <x-sc-category-icon :category="$cat" :size="44" />
                     </div>
                     <div style="text-align: right;">
-                        <span class="pixel-stat-num" style="font-size: 1.15rem; font-weight: 700; color: {{ $cat->percent >= 100 ? 'var(--success-text, #047857)' : 'var(--secondary-text, #166891)' }}; display: block;">
+                        <span class="pixel-stat-num module-card-pct {{ $isDone ? 'is-done' : '' }}">
                             {{ $cat->percent }}%
                         </span>
-                        @if($cat->percent >= 100)
-                            <span class="status-pill status-pill--done" style="font-size: 0.72rem; padding: 2px 7px;">Selesai! ★</span>
+                        @if($isDone)
+                            <span class="status-pill status-pill--done" style="font-size: 0.72rem; padding: 2px 7px;">Selesai</span>
                         @endif
                     </div>
                 </div>
 
-                <h3 style="font-family: var(--font-display, 'Fredoka'); font-size: 1.3rem; margin-bottom: 2px; color: var(--primary);">{{ $cat->name }}</h3>
+                <h3 class="module-card-title">{{ $cat->name }}</h3>
                 <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-4); font-weight: 600;">
                     {{ $cat->name_en }} &bull; {{ $cat->signs_count }} Isyarat
                 </div>
 
-                <div class="progress-track" style="margin-bottom: var(--space-2); background: rgba(22, 50, 79, 0.08); height: 8px; border-radius: 9999px;">
-                    <div class="progress-fill" style="width: {{ $cat->percent }}%; background: {{ $cat->percent >= 100 ? 'var(--pixel-green, #28c76f)' : 'var(--secondary-light, #58caf3)' }}; height: 100%; border-radius: 9999px;"></div>
+                <div class="module-progress-track">
+                    <div class="module-progress-fill {{ $isDone ? 'is-done' : '' }}" style="width: {{ $cat->percent }}%;"></div>
                 </div>
 
                 <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: var(--space-5); font-weight: 600;">
                     {{ $cat->done }} daripada {{ $cat->signs_count }} selesai
                 </div>
 
-                <a href="{{ route('learn.category', $cat) }}" class="btn btn-block btn-module-cta" style="margin-top: auto; background: {{ $cat->color }}; color: #ffffff;">
+                <a href="{{ route('learn.category', $cat) }}" class="btn btn-block btn-module-cta {{ $ctaClass }}" style="margin-top: auto;">
                     <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Mula Modul Ini &rarr; <span class="visually-hidden">{{ $cat->name }}</span>
                 </a>
-            </div>
+            </article>
         @endforeach
     </div>
 </section>
 
 {{-- RECENT PRACTICE SHELF (FIGCRAFT FRAME #624 RECENT SECTION) --}}
 @if($recentProgress->isNotEmpty())
-    <section class="card" style="padding: var(--space-5); border: 1px solid var(--border-quiet, #cbd9e8); border-radius: 16px;">
+    <section class="card recent-shelf-section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-2);">
-            <h3 style="font-family: var(--font-display, 'Fredoka'); font-size: 1.25rem; color: var(--primary); margin: 0; display: flex; align-items: center; gap: 8px;">
+            <h3 class="recent-shelf-title">
                 <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);" aria-hidden="true"></i> Latihan Terkini Anda
             </h3>
             <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Sambung latihan isyarat bersama Kiko</span>
@@ -192,7 +197,7 @@
                     <div style="display: flex; justify-content: center; margin-bottom: var(--space-2);" aria-hidden="true">
                         <x-sc-icon :name="$p->sign->is_static ? 'kamera-ai' : 'robot-ai'" :size="36" />
                     </div>
-                    <div style="font-family: var(--font-display, 'Fredoka'); font-weight: 600; font-size: 1.15rem; color: var(--text-dark);">
+                    <div class="recent-shelf-word">
                         {{ $p->sign->word }}
                     </div>
                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">

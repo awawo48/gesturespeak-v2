@@ -711,6 +711,9 @@
     </style>
 
     @stack('styles')
+    @if(file_exists(public_path('css/admin-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}">
+    @endif
 </head>
 <body class="adm-body" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
     <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
@@ -720,6 +723,8 @@
         $pendingTeachersBadge = \App\Models\User::where('role', \App\Models\User::ROLE_TEACHER)
             ->where('status', \App\Models\User::STATUS_PENDING)
             ->count();
+        $pendingTransfersBadge = \App\Models\StudentTransferRequest::pending()->count();
+        $pendingUsersTotalBadge = $pendingTeachersBadge + $pendingTransfersBadge;
     @endphp
 
     <div class="adm-mobile-backdrop" :class="{ 'is-open': navOpen }" @click="navOpen = false" aria-hidden="true"></div>
@@ -734,7 +739,7 @@
                 <button type="button" class="adm-mobile-close" @click="navOpen = false" aria-label="Tutup menu">&times;</button>
             </div>
 
-            <nav class="adm-nav" aria-label="Navigasi pentadbir">
+            <nav class="adm-nav" aria-label="Portal pentadbir">
                 <div class="adm-nav-group-label" style="padding-top: 4px;">Pengurusan</div>
                 <a href="{{ route('admin.dashboard') }}" class="adm-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                     <span class="adm-nav-link-main">
@@ -747,8 +752,8 @@
                         <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         <span>Pengguna &amp; guru</span>
                     </span>
-                    @if($pendingTeachersBadge > 0)
-                        <span class="adm-nav-count" title="Guru menunggu kelulusan">{{ $pendingTeachersBadge }}</span>
+                    @if($pendingUsersTotalBadge > 0)
+                        <span class="adm-nav-count" title="Menunggu kelulusan">{{ $pendingUsersTotalBadge }}</span>
                     @endif
                 </a>
                 <a href="{{ route('admin.students') }}" class="adm-nav-link {{ request()->routeIs('admin.students*') ? 'active' : '' }}" @if(request()->routeIs('admin.students*')) aria-current="page" @endif>
@@ -823,6 +828,12 @@
                         <a href="{{ route('admin.users', ['role' => 'teacher', 'status' => 'pending']) }}" class="adm-status" style="text-decoration: none; color: var(--adm-ink);">
                             <span class="adm-dot adm-dot--warn" aria-hidden="true"></span>
                             <span>{{ $pendingTeachersBadge }} guru menunggu</span>
+                        </a>
+                    @endif
+                    @if($pendingTransfersBadge > 0)
+                        <a href="{{ route('admin.users') }}#transfer-requests" class="adm-status" style="text-decoration: none; color: var(--adm-ink);">
+                            <span class="adm-dot adm-dot--warn" aria-hidden="true"></span>
+                            <span>{{ $pendingTransfersBadge }} pertukaran guru</span>
                         </a>
                     @endif
                     @if(!request()->routeIs('admin.ai.*'))

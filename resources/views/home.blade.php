@@ -105,7 +105,7 @@
         <div class="console-answer-bar">
             <div>
                 <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Isyarat tangan dikesan</div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--primary);">
+                <div class="console-answer-title">
                     <x-sc-icon name="ucapan" :size="24" />
                     <span>Terima kasih</span>
                 </div>
@@ -132,11 +132,11 @@
                     ? route('learn.category', $category)
                     : route('student.login');
             @endphp
-            <a href="{{ $targetUrl }}" class="world-card" style="border-top: 4px solid {{ $category->color }};">
+            <a href="{{ $targetUrl }}" class="world-card">
                 <div class="world-badge-box">
                     <x-sc-category-icon :category="$category" :size="50" />
                 </div>
-                <h3 style="font-size: 1.15rem; color: var(--primary); margin: 0;">{{ $category->name }}</h3>
+                <h3>{{ $category->name }}</h3>
                 <div class="pixel-code">{{ $category->signs_count }} isyarat</div>
             </a>
         @endforeach

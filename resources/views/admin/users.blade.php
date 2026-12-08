@@ -18,24 +18,31 @@
 @endif
 
 {{-- Teacher Quota & Balanced Student Distribution Panel --}}
-<div class="adm-card" style="margin-bottom: 20px;">
+@php
+    $quotaPct = $maxTeachers > 0 ? min(100, (int) round(($approvedTeachersCount / $maxTeachers) * 100)) : 0;
+@endphp
+<div class="adm-card adm-quota-card">
     <div class="adm-card-head" style="margin-bottom: 12px;">
         <div>
             <h2 class="adm-card-title">Had guru &amp; agihan murid seimbang</h2>
-            <div style="font-size: 0.78rem; color: var(--adm-text-muted); margin-top: 2px;">
+            <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 2px;">
                 Hanya ibu bapa mencipta akaun murid. Setiap murid dipautkan secara automatik dan diseimbangkan merentas semua guru aktif.
             </div>
         </div>
-        <span class="adm-status">
+        <span class="adm-quota-badge {{ $teacherQuotaFull ? 'adm-quota-badge--full' : '' }}">
             <span class="adm-dot {{ $teacherQuotaFull ? 'adm-dot--warn' : 'adm-dot--ok' }}"></span>
-            <span class="adm-mono" style="color: var(--adm-ink);">{{ $approvedTeachersCount }}/{{ $maxTeachers }}</span>
+            <span class="adm-mono">{{ $approvedTeachersCount }}/{{ $maxTeachers }}</span>
             <span>guru aktif{{ $teacherQuotaFull ? ' (kuota penuh)' : '' }}</span>
         </span>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start;">
+    <div class="adm-pixel-track" style="margin-bottom: 14px;" title="Pengisian kuota guru: {{ $approvedTeachersCount }}/{{ $maxTeachers }} ({{ $quotaPct }}%)">
+        <div class="adm-pixel-fill {{ $teacherQuotaFull ? 'adm-pixel-fill--warn' : 'adm-pixel-fill--active' }}" style="width: {{ $quotaPct }}%;"></div>
+    </div>
+
+    <div class="adm-quota-grid">
         {{-- Teacher Limit Form --}}
-        <form action="{{ route('admin.settings.teacher_limit') }}" method="POST" style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px; background: var(--adm-canvas); border: 1px solid var(--adm-hairline); border-radius: 4px;">
+        <form action="{{ route('admin.settings.teacher_limit') }}" method="POST" class="adm-quota-box" style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
             @csrf
             @method('PATCH')
             <div style="min-width: 150px; flex: 1;">
@@ -56,9 +63,9 @@
         </form>
 
         {{-- Teacher Load Distribution & Rebalance Action --}}
-        <div style="padding: 12px; background: var(--adm-canvas); border: 1px solid var(--adm-hairline); border-radius: 4px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-                <span style="font-size: 0.8125rem; font-weight: 600; color: var(--adm-ink);">Agihan murid semasa</span>
+        <div class="adm-quota-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                <span style="font-size: 0.8125rem; font-weight: 700; color: var(--adm-ink);">Agihan murid semasa</span>
                 <form action="{{ route('admin.teachers.rebalance') }}" method="POST" style="margin: 0;">
                     @csrf
                     <button type="submit" class="btn btn-outline btn-sm" {{ $teacherDistribution->isEmpty() ? 'disabled' : '' }}>
@@ -69,27 +76,87 @@
 
             @if($teacherDistribution->isEmpty())
                 <div style="font-size: 0.8rem; color: var(--adm-text-muted);">
-                    Tiada guru aktif buat masa ini.
+                    Tiada guru aktif buat masa ini
                 </div>
             @else
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                     @foreach($teacherDistribution as $t)
-                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--adm-surface); border: 1px solid var(--adm-hairline-strong); border-radius: 4px; font-size: 0.8rem; color: var(--adm-ink);">
+                        <span class="adm-teacher-chip">
                             <span>{{ $t->name }}</span>
-                            <strong class="adm-mono" style="color: var(--adm-accent);">{{ $t->students_count }}</strong>
+                            <strong class="adm-teacher-chip-count">{{ $t->students_count }}</strong>
                         </span>
                     @endforeach
                 </div>
             @endif
 
             @if($unassignedStudentsCount > 0)
-                <div style="font-size: 0.78rem; color: var(--adm-warn); margin-top: 8px;">
-                    {{ $unassignedStudentsCount }} murid belum mempunyai guru aktif.
+                <div style="font-size: 0.78rem; font-weight: 600; color: var(--adm-warn); margin-top: 8px;">
+                    {{ $unassignedStudentsCount }} murid belum mempunyai guru aktif
                 </div>
             @endif
         </div>
     </div>
 </div>
+
+@if($pendingTransferRequests->isNotEmpty())
+    <div id="transfer-requests" class="adm-card adm-card-flush" style="margin-bottom: 20px;">
+        <div class="adm-card-head" style="padding: 16px 18px 12px; margin-bottom: 0; border-bottom: 1px solid var(--adm-hairline);">
+            <div>
+                <h2 class="adm-card-title">Permohonan pertukaran guru ({{ $pendingTransferRequests->count() }})</h2>
+                <div style="font-size: 0.78rem; color: var(--adm-text-muted); margin-top: 2px;">
+                    Guru memohon untuk mengambil alih murid melalui Kod Murid. Kelulusan anda akan menggantikan guru semasa murid tersebut.
+                </div>
+            </div>
+            <span class="adm-status">
+                <span class="adm-dot adm-dot--warn"></span>
+                <span>Menunggu kelulusan</span>
+            </span>
+        </div>
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Murid</th>
+                    <th>Guru semasa</th>
+                    <th>Guru pemohon</th>
+                    <th>Tarikh mohon</th>
+                    <th style="text-align: right;">Tindakan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($pendingTransferRequests as $req)
+                    <tr>
+                        <td>
+                            <div style="font-weight: 500; color: var(--adm-ink);">{{ $req->student?->name ?? '-' }}</div>
+                            <div class="adm-mono" style="font-size: 0.78rem; color: var(--adm-text-muted);">{{ $req->student?->student_code ?? '' }}</div>
+                        </td>
+                        <td style="color: var(--adm-text-secondary);">
+                            {{ $req->fromTeacher?->name ?? 'Tiada guru' }}
+                        </td>
+                        <td>
+                            <div style="font-weight: 500; color: var(--adm-ink);">{{ $req->toTeacher?->name ?? '-' }}</div>
+                            <div style="font-size: 0.78rem; color: var(--adm-text-muted);">{{ $req->toTeacher?->email ?? '' }}</div>
+                        </td>
+                        <td class="adm-mono" style="color: var(--adm-text-muted); font-size: 0.78rem;">
+                            {{ $req->created_at->format('d/m/Y H:i') }}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <form action="{{ route('admin.transfer_requests.approve', $req) }}" method="POST" style="display: inline-block;">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-primary btn-sm">Luluskan</button>
+                            </form>
+                            <form action="{{ route('admin.transfer_requests.reject', $req) }}" method="POST" style="display: inline-block; margin-left: 4px;">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-outline btn-sm">Tolak</button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
 
 <div class="adm-filter-bar">
     <nav class="adm-tabs" aria-label="Tapis pengguna">

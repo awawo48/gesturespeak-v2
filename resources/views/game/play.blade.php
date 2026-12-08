@@ -80,7 +80,7 @@
         font-weight: 500;
         font-size: 0.98rem;
         font-variant-numeric: tabular-nums;
-        color: #0284c7;
+        color: var(--secondary-text, #166891);
         min-inline-size: 52px;
     }
 
@@ -268,7 +268,7 @@
     .arcade-status-note {
         font-size: 0.88rem;
         font-weight: 600;
-        color: #0284c7;
+        color: var(--secondary-text, #166891);
         margin: 0 0 var(--space-3);
     }
 
@@ -712,7 +712,7 @@
     }
 
     .victory-stat-value--combo {
-        color: #0284c7;
+        color: var(--secondary-text, #166891);
     }
 
     .victory-actions {

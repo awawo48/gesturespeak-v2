@@ -12,9 +12,9 @@
     <div style="display: flex; align-items: center; gap: var(--space-4);">
         <x-sc-icon name="trofi" :size="58" />
         <div>
-            <h1 style="font-size: 2.15rem; color: #fff; margin: 0;">Cabaran Kuiz &amp; Ejaan BIM</h1>
-            <p style="opacity: 0.95; font-size: 1rem; margin: var(--space-1) 0 0;">
-                Jawab soalan dengan betul untuk kumpul sehingga 3 bintang setiap kuiz!
+            <h1>Cabaran Kuiz &amp; Ejaan BIM</h1>
+            <p style="color: #e2e8f0; font-size: 0.98rem; margin: var(--space-1) 0 0;">
+                Jawab soalan dengan betul untuk kumpul sehingga 3 bintang setiap kuiz.
             </p>
         </div>
     </div>
@@ -29,7 +29,7 @@
 <section aria-label="Senarai Kuiz Kategori">
     <div class="module-grid">
         @foreach($categories as $cat)
-            <div class="card card-hover module-card" style="border-top: 6px solid {{ $cat->color }};">
+            <article class="card card-hover module-card">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4);">
                     <div class="module-icon-box" aria-hidden="true">
                         <x-sc-category-icon :category="$cat" :size="50" />
@@ -37,28 +37,31 @@
 
                     {{-- VISUAL 3-STAR PROGRESS SLOTS --}}
                     <div style="text-align: right;">
-                        <div style="font-size: 1.25rem; font-weight: 900; letter-spacing: 2px;" aria-label="Pencapaian {{ $cat->best_stars }} daripada 3 bintang">
+                        <div class="quiz-star-row" aria-label="Pencapaian {{ $cat->best_stars }} daripada 3 bintang">
                             @for($i = 1; $i <= 3; $i++)
-                                @if($i <= $cat->best_stars)
-                                    <span style="color: #f39c12;">⭐</span>
-                                @else
-                                    <span style="color: #cbd5e1;">☆</span>
-                                @endif
+                                <img
+                                    src="{{ asset($i <= $cat->best_stars ? 'media/icons/star-gold-pixel.svg' : 'media/icons/star-empty-pixel.svg') }}"
+                                    alt=""
+                                    width="20"
+                                    height="20"
+                                    decoding="async"
+                                    class="quiz-star-icon"
+                                >
                             @endfor
                         </div>
                         @if($cat->attempt_count > 0)
-                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-top: 2px;">
                                 Skor Terbaik: {{ $cat->best_score }}
                             </div>
                         @else
-                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-top: 2px;">
                                 Belum Cuba
                             </div>
                         @endif
                     </div>
                 </div>
 
-                <h3 style="font-size: 1.35rem; margin-bottom: var(--space-1);">Kuiz {{ $cat->name }}</h3>
+                <h3 class="module-card-title" style="margin-bottom: var(--space-1);">Kuiz {{ $cat->name }}</h3>
                 <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: var(--space-4);">
                     5 soalan mencabar untuk menguji ingatan isyarat {{ $cat->name }}.
                 </p>
@@ -81,7 +84,7 @@
                         </a>
                     @endif
                 </div>
-            </div>
+            </article>
         @endforeach
     </div>
 </section>
@@ -89,7 +92,7 @@
 {{-- TEACHER EXERCISES --}}
 @if($exercises->isNotEmpty())
     <section aria-label="Latihan daripada Cikgu" style="margin-top: var(--space-8);">
-        <h2 style="font-size: 1.55rem; margin-bottom: var(--space-4); display: flex; align-items: center; gap: 0.6rem;">
+        <h2 class="quiz-section-heading">
             <x-sc-icon name="guru" :size="30" />
             <span>Latihan daripada Cikgu</span>
         </h2>
@@ -99,30 +102,33 @@
                     $best = $exerciseBest->get($ex->id);
                     $bestStars = $best ? (int) $best->best_stars : 0;
                 @endphp
-                <div class="card card-hover module-card" style="border-top: 6px solid var(--role-teacher);">
+                <article class="card card-hover module-card is-assigned">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3);">
                         <span class="role-badge teacher">{{ $ex->typeLabel() }}</span>
-                        <div style="font-size: 1.2rem; font-weight: 900; letter-spacing: 2px;" aria-label="Pencapaian {{ $bestStars }} daripada 3 bintang">
+                        <div class="quiz-star-row" aria-label="Pencapaian {{ $bestStars }} daripada 3 bintang">
                             @for($i = 1; $i <= 3; $i++)
-                                @if($i <= $bestStars)
-                                    <span style="color: #f39c12;">⭐</span>
-                                @else
-                                    <span style="color: #cbd5e1;">☆</span>
-                                @endif
+                                <img
+                                    src="{{ asset($i <= $bestStars ? 'media/icons/star-gold-pixel.svg' : 'media/icons/star-empty-pixel.svg') }}"
+                                    alt=""
+                                    width="20"
+                                    height="20"
+                                    decoding="async"
+                                    class="quiz-star-icon"
+                                >
                             @endfor
                         </div>
                     </div>
-                    <h3 style="font-size: 1.3rem; margin-bottom: var(--space-1);">{{ $ex->title }}</h3>
+                    <h3 class="module-card-title" style="margin-bottom: var(--space-1);">{{ $ex->title }}</h3>
                     <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: var(--space-5); font-weight: 700;">
                         Oleh {{ $ex->teacher->name ?? 'Cikgu' }} &bull; {{ count($ex->items ?? []) }} soalan
                         @if($ex->cameraCount() > 0)
                             &bull; {{ $ex->cameraCount() }} kamera AI
                         @endif
                     </p>
-                    <a href="{{ route('quiz.exercise', $ex) }}" class="btn btn-info btn-block" style="margin-top: auto;">
+                    <a href="{{ route('quiz.exercise', $ex) }}" class="btn btn-primary btn-block" style="margin-top: auto;">
                         <i class="fa-solid fa-play" aria-hidden="true"></i> Mula Latihan <span class="visually-hidden">{{ $ex->title }}</span>
                     </a>
-                </div>
+                </article>
             @endforeach
         </div>
     </section>

@@ -44,17 +44,19 @@
             @forelse($signs as $sign)
                 <tr>
                     <td>
-                        <div style="font-weight: 500; color: var(--adm-ink);">{{ $sign->word }}</div>
-                        <div style="font-size: 0.78rem; color: var(--adm-text-muted);">
-                            <span class="adm-mono">{{ $sign->label }}</span>
-                            @if($sign->meaning_en) &middot; {{ $sign->meaning_en }} @endif
+                        <div style="font-weight: 700; color: var(--adm-ink);">{{ $sign->word }}</div>
+                        <div style="font-size: 0.78rem; color: var(--adm-text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span class="adm-code-pill">{{ $sign->label }}</span>
+                            @if($sign->meaning_en) <span>&middot; {{ $sign->meaning_en }}</span> @endif
                         </div>
                     </td>
-                    <td style="color: var(--adm-text-secondary); font-size: 0.84rem;">
+                    <td style="color: var(--adm-text-secondary); font-size: 0.84rem; font-weight: 600;">
                         {{ $sign->category->name }}
                     </td>
-                    <td style="color: var(--adm-text-secondary); font-size: 0.84rem;">
-                        {{ $sign->is_static ? 'Statik' : 'Dinamik' }}
+                    <td>
+                        <span class="adm-type-tag {{ $sign->is_static ? '' : 'adm-type-tag--dynamic' }}">
+                            {{ $sign->is_static ? 'Statik' : 'Dinamik' }}
+                        </span>
                     </td>
                     <td>
                         @if($sign->video)

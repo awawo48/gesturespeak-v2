@@ -250,10 +250,20 @@
     </div>
 @endif
 
+@if(($stats['pending_transfer_requests'] ?? 0) > 0)
+    <div class="adm-notice" role="status">
+        <span><strong>{{ $stats['pending_transfer_requests'] }} permohonan pertukaran guru</strong> menunggu kelulusan pentadbir</span>
+        <a href="{{ route('admin.users') }}#transfer-requests" class="btn btn-outline btn-sm">
+            Semak permohonan
+        </a>
+    </div>
+@endif
+
 <div class="dash-metrics">
     <div class="dash-metric">
         <div class="dash-metric-top">
             <span class="dash-metric-label">Pengguna dewasa</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="keluarga-guru" size="20" /></span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_users']) }}</div>
         <div class="dash-metric-sub">{{ $stats['total_parents'] }} ibu bapa &middot; {{ $stats['approved_teachers'] }}/{{ $stats['max_teachers'] }} guru aktif</div>
@@ -261,6 +271,7 @@
     <div class="dash-metric">
         <div class="dash-metric-top">
             <span class="dash-metric-label">Profil murid</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="pelajar" size="20" /></span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_students']) }}</div>
         <div class="dash-metric-sub">{{ number_format($stats['total_practices'] ?? 0) }} jumlah latihan</div>
@@ -268,6 +279,7 @@
     <div class="dash-metric">
         <div class="dash-metric-top">
             <span class="dash-metric-label">Isyarat dikuasai</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="buku" size="20" /></span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_mastered']) }}</div>
         <div class="dash-metric-sub">Daripada {{ $stats['total_signs'] }} isyarat BIM</div>
@@ -275,6 +287,7 @@
     <div class="dash-metric">
         <div class="dash-metric-top">
             <span class="dash-metric-label">Sesi kuiz selesai</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="bintang-kuiz" size="20" /></span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_quizzes']) }}</div>
         <div class="dash-metric-sub">Rekod percubaan murid</div>

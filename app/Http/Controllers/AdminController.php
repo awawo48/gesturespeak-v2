@@ -8,10 +8,12 @@ use App\Models\QuizAttempt;
 use App\Models\Sign;
 use App\Models\SignProgress;
 use App\Models\Student;
+use App\Models\StudentTransferRequest;
 use App\Models\User;
 use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -33,6 +35,7 @@ class AdminController extends Controller
             'approved_teachers' => $this->teacherAssignment->approvedTeacherCount(),
             'max_teachers' => $this->teacherAssignment->getMaxTeachers(),
             'pending_teachers' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
+            'pending_transfer_requests' => StudentTransferRequest::pending()->count(),
             'total_students' => Student::count(),
             'total_signs' => Sign::count(),
             'total_practices' => SignProgress::sum('practice_count'),
@@ -157,6 +160,10 @@ class AdminController extends Controller
             'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
             'teacherDistribution' => $this->teacherAssignment->teacherDistribution(),
             'unassignedStudentsCount' => $this->teacherAssignment->unassignedStudentsCount(),
+            'pendingTransferRequests' => StudentTransferRequest::pending()
+                ->with(['student:id,name,student_code', 'fromTeacher:id,name', 'toTeacher:id,name,email'])
+                ->latest()
+                ->get(),
         ]);
     }
 
@@ -240,6 +247,69 @@ class AdminController extends Controller
         }
 
         return back()->with('success', "Agihan murid selesai diseimbangkan merentas {$result['teachers']} guru ({$result['assigned']} murid baharu dipautkan, {$result['moved']} murid diagih semula).");
+    }
+
+    public function approveTransferRequest(Request $request, StudentTransferRequest $transferRequest): RedirectResponse
+    {
+        if (! $transferRequest->isPending()) {
+            return back()->with('error', 'Permohonan pertukaran guru ini telah diproses sebelum ini.');
+        }
+
+        $transferRequest->loadMissing(['student', 'toTeacher']);
+        $student = $transferRequest->student;
+        $toTeacher = $transferRequest->toTeacher;
+
+        if (! $student || ! $toTeacher || ! $toTeacher->isTeacher() || ! $toTeacher->isApproved()) {
+            $transferRequest->update([
+                'status' => StudentTransferRequest::STATUS_REJECTED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return back()->with('error', 'Permohonan tidak dapat diluluskan kerana murid atau akaun guru pemohon tidak lagi aktif.');
+        }
+
+        DB::transaction(function () use ($request, $transferRequest, $student, $toTeacher) {
+            $this->teacherAssignment->transferStudentToTeacher($student, $toTeacher);
+
+            $now = now();
+            $transferRequest->update([
+                'status' => StudentTransferRequest::STATUS_APPROVED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => $now,
+            ]);
+
+            // Close any other competing pending requests for the same student.
+            StudentTransferRequest::pending()
+                ->where('student_id', $student->id)
+                ->whereKeyNot($transferRequest->id)
+                ->update([
+                    'status' => StudentTransferRequest::STATUS_REJECTED,
+                    'reviewed_by' => $request->user()->id,
+                    'reviewed_at' => $now,
+                ]);
+        });
+
+        return back()->with('success', "Permohonan diluluskan. {$student->name} ({$student->student_code}) kini dipautkan kepada {$toTeacher->name}.");
+    }
+
+    public function rejectTransferRequest(Request $request, StudentTransferRequest $transferRequest): RedirectResponse
+    {
+        if (! $transferRequest->isPending()) {
+            return back()->with('error', 'Permohonan pertukaran guru ini telah diproses sebelum ini.');
+        }
+
+        $transferRequest->loadMissing(['student', 'toTeacher']);
+
+        $transferRequest->update([
+            'status' => StudentTransferRequest::STATUS_REJECTED,
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ]);
+
+        $studentName = $transferRequest->student?->name ?? 'murid';
+
+        return back()->with('success', "Permohonan pertukaran guru bagi {$studentName} telah ditolak.");
     }
 
     public function students(Request $request): View

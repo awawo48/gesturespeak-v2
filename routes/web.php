@@ -115,6 +115,8 @@ Route::middleware(['auth:web', 'role:admin'])->name('admin.')->prefix('admin')->
     Route::patch('/users/{user}/reject', [AdminController::class, 'rejectUser'])->name('users.reject');
     Route::patch('/settings/teacher-limit', [AdminController::class, 'updateTeacherLimit'])->name('settings.teacher_limit');
     Route::post('/teachers/rebalance', [AdminController::class, 'rebalanceTeachers'])->name('teachers.rebalance');
+    Route::patch('/transfer-requests/{transferRequest}/approve', [AdminController::class, 'approveTransferRequest'])->name('transfer_requests.approve');
+    Route::patch('/transfer-requests/{transferRequest}/reject', [AdminController::class, 'rejectTransferRequest'])->name('transfer_requests.reject');
     Route::get('/students', [AdminController::class, 'students'])->name('students');
     Route::get('/students/{student}', [AdminController::class, 'showStudent'])->name('students.show');
     Route::delete('/students/{student}', [AdminController::class, 'deleteStudent'])->name('students.delete');

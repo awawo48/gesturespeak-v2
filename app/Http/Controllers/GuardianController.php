@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Student;
+use App\Models\StudentTransferRequest;
 use App\Models\User;
 use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
@@ -17,9 +18,10 @@ use Illuminate\View\View;
  * Parent / Teacher dashboard:
  * - Parent : creates child profiles (auto-linked to a balanced teacher), links by Student Code,
  *            sees teacher notes/homework, manages child profile & resets PIN.
- * - Teacher: receives auto-linked students evenly balanced across teachers. As an alternative, may take
- *            over a student by Student Code (replaces the current teacher; rebalance won't move it),
- *            views class analytics, writes feedback notes & assigns homework.
+ * - Teacher: receives auto-linked students evenly balanced across teachers. As an alternative, may request
+ *            to take over a student by Student Code (requires Admin approval before replacing the current
+ *            teacher; once approved, rebalance won't move it), views class analytics, writes feedback notes
+ *            & assigns homework.
  * - Only parents may create student profiles; only the creator (or Admin) may delete them permanently.
  */
 class GuardianController extends Controller
@@ -72,8 +74,9 @@ class GuardianController extends Controller
             default => $children,
         };
 
-        // Class analytics (teacher view)
+        // Class analytics & pending transfer requests (teacher view)
         $classStats = null;
+        $pendingTransferRequests = collect();
         if ($user->isTeacher()) {
             $count = $children->count();
             $top = $children->sortByDesc(fn ($c) => $c->summary['overall'])->first();
@@ -84,12 +87,19 @@ class GuardianController extends Controller
                 'needs_help' => $children->filter(fn ($c) => $c->summary['overall'] < 30)->count(),
                 'without_parent' => $children->where('has_parent', false)->count(),
             ];
+
+            $pendingTransferRequests = StudentTransferRequest::pending()
+                ->where('to_teacher_id', $user->id)
+                ->with(['student:id,name,student_code', 'fromTeacher:id,name'])
+                ->latest()
+                ->get();
         }
 
         return view('guardian.dashboard', [
             'children' => $children,
             'avatars' => Student::AVATARS,
             'classStats' => $classStats,
+            'pendingTransferRequests' => $pendingTransferRequests,
             'search' => $search,
             'sort' => $sort,
         ]);
@@ -145,24 +155,35 @@ class GuardianController extends Controller
         $user = $request->user();
         $alreadyLinked = $child->guardians()->whereKey($user->id)->exists();
 
-        // Teacher: alternative to auto-link — take over the student and replace the current teacher.
-        if ($user->isTeacher()) {
-            $previousTeachers = $this->teacherAssignment->transferStudentToTeacher($child, $user);
-
-            if ($previousTeachers->isNotEmpty()) {
-                $names = $previousTeachers->pluck('name')->join(', ');
-                $message = "{$child->name} ({$child->student_code}) kini dipindahkan daripada {$names} kepada anda.";
-            } elseif ($alreadyLinked) {
-                $message = "{$child->name} sudah dipautkan dengan akaun anda.";
-            } else {
-                $message = "{$child->name} ({$child->student_code}) kini dipautkan dengan akaun anda melalui Kod Murid.";
-            }
-
-            return redirect()->route('guardian.dashboard')->with('success', $message);
-        }
-
         if ($alreadyLinked) {
             return back()->with('success', "{$child->name} sudah dipautkan dengan akaun anda.");
+        }
+
+        // Teacher: alternative to auto-link — submit a transfer request for Admin approval.
+        if ($user->isTeacher()) {
+            $existingPending = StudentTransferRequest::pending()
+                ->where('student_id', $child->id)
+                ->where('to_teacher_id', $user->id)
+                ->exists();
+
+            if ($existingPending) {
+                return back()->with('success', "Permohonan untuk menjadi guru baharu bagi {$child->name} ({$child->student_code}) sedang menunggu kelulusan pentadbir.");
+            }
+
+            $currentTeacher = $child->guardians()
+                ->wherePivot('relationship', User::ROLE_TEACHER)
+                ->orderBy('users.id')
+                ->first();
+
+            StudentTransferRequest::create([
+                'student_id' => $child->id,
+                'from_teacher_id' => $currentTeacher?->id,
+                'to_teacher_id' => $user->id,
+                'status' => StudentTransferRequest::STATUS_PENDING,
+            ]);
+
+            return redirect()->route('guardian.dashboard')
+                ->with('success', "Permohonan untuk menjadi guru baharu bagi {$child->name} ({$child->student_code}) telah dihantar dan menunggu kelulusan pentadbir.");
         }
 
         $child->guardians()->attach($user->id, [

@@ -21,11 +21,11 @@
         flex-wrap: wrap;
         background: linear-gradient(180deg, #e8f7fe 0%, #f0f9ff 72%, #e6f6e9 72%, #d8f0dc 100%);
         color: #16324f;
-        border-radius: var(--radius-lg);
+        border-radius: 10px;
         padding: var(--space-6);
         margin-bottom: var(--space-6);
-        border: 2px solid #16324f;
-        box-shadow: 0 4px 0 #16324f;
+        border: 3px solid #16324f;
+        box-shadow: 0 5px 0 #16324f;
     }
 
     .game-cabinet-tick {
@@ -149,10 +149,10 @@
         font-weight: 400;
         font-size: 0.9rem;
         line-height: 1.2;
-        color: #0e6f99;
+        color: var(--secondary-text, #166891);
         background: #fffcf7;
-        border: 1.5px solid rgba(22, 50, 79, 0.2);
-        border-radius: 999px;
+        border: 2px solid var(--border-quiet, #cbd9e8);
+        border-radius: 6px;
         padding: 4px 12px;
         margin-bottom: var(--space-2);
     }
@@ -261,18 +261,18 @@
         display: flex;
         flex-direction: column;
         background: #fffcf7;
-        border: 2px solid #16324f;
-        border-radius: var(--radius-lg);
+        border: 2px solid var(--border-quiet, #cbd9e8);
+        border-radius: 10px;
         padding: var(--space-5);
-        box-shadow: 0 4px 0 rgba(22, 50, 79, 0.14);
+        box-shadow: none;
         transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
     }
 
     @media (hover: hover) and (pointer: fine) {
         .game-stage-card:hover {
-            border-color: #26b0e5;
+            border-color: var(--secondary-text, #166891);
             transform: translateY(-2px);
-            box-shadow: 0 6px 0 rgba(22, 50, 79, 0.18);
+            box-shadow: 0 4px 0 rgba(22, 50, 79, 0.14);
         }
     }
 
@@ -319,7 +319,7 @@
         font-weight: 400;
         font-size: 0.9rem;
         line-height: 1.2;
-        color: var(--secondary-dark);
+        color: var(--secondary-text, #166891);
         font-variant-numeric: tabular-nums;
     }
 

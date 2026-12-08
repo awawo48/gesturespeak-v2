@@ -10,11 +10,11 @@
 <div class="adm-page-head" style="margin-bottom: 16px;">
     <div>
         <h1>{{ $student->name }}</h1>
-        <p class="adm-page-sub">
-            <span class="adm-mono">{{ $student->student_code }}</span>
-            &middot; {{ $student->age ? $student->age.' tahun' : 'Umur tidak dinyatakan' }}
-            &middot; Didaftar {{ $student->created_at->format('d M Y') }}
-            @if($student->creator) &middot; oleh {{ $student->creator->name }} @endif
+        <p class="adm-page-sub" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="adm-code-pill">{{ $student->student_code }}</span>
+            <span>&middot; {{ $student->age ? $student->age.' tahun' : 'Umur tidak dinyatakan' }}</span>
+            <span>&middot; Didaftar {{ $student->created_at->format('d M Y') }}</span>
+            @if($student->creator) <span>&middot; oleh {{ $student->creator->name }}</span> @endif
         </p>
     </div>
     <form action="{{ route('admin.students.delete', $student) }}" method="POST" onsubmit="return confirm('Padam profil murid ini? Semua rekod kemajuan akan turut dipadam.')">
@@ -26,22 +26,34 @@
     </form>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--adm-surface); border: 1px solid var(--adm-hairline-strong); border-radius: 6px; box-shadow: 0 2px 0 rgba(22, 50, 79, 0.05); margin-bottom: 20px;">
-    <div style="padding: 16px 20px; border-inline-end: 1px solid var(--adm-hairline);">
-        <div style="font-size: 0.8rem; color: var(--adm-text-muted);">Penguasaan BIM</div>
-        <div class="adm-mono" style="font-size: 2rem; font-weight: 500; line-height: 1.08; margin-top: 8px;">{{ $summary['overall'] }}%</div>
+<div class="adm-kpi-grid">
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Penguasaan BIM</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="trofi" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ $summary['overall'] }}%</div>
     </div>
-    <div style="padding: 16px 20px; border-inline-end: 1px solid var(--adm-hairline);">
-        <div style="font-size: 0.8rem; color: var(--adm-text-muted);">Isyarat dikuasai</div>
-        <div class="adm-mono" style="font-size: 2rem; font-weight: 500; line-height: 1.08; margin-top: 8px;">{{ $stats['mastered'] }}</div>
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Isyarat dikuasai</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="buku" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ $stats['mastered'] }}</div>
     </div>
-    <div style="padding: 16px 20px; border-inline-end: 1px solid var(--adm-hairline);">
-        <div style="font-size: 0.8rem; color: var(--adm-text-muted);">Jumlah latihan</div>
-        <div class="adm-mono" style="font-size: 2rem; font-weight: 500; line-height: 1.08; margin-top: 8px;">{{ $stats['practices'] }}</div>
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Jumlah latihan</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="kamera-ai" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ $stats['practices'] }}</div>
     </div>
-    <div style="padding: 16px 20px;">
-        <div style="font-size: 0.8rem; color: var(--adm-text-muted);">Bintang dikumpul</div>
-        <div class="adm-mono" style="font-size: 2rem; font-weight: 500; line-height: 1.08; margin-top: 8px;">{{ $student->stars }}</div>
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Bintang dikumpul</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="bintang-kuiz" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ $student->stars }}</div>
     </div>
 </div>
 
@@ -91,7 +103,7 @@
                     <span class="adm-mono" style="color: var(--adm-text-muted);">{{ $row['done'] }}/{{ $row['total'] }} ({{ $row['percent'] }}%)</span>
                 </div>
                 <div class="adm-pixel-track">
-                    <div class="adm-pixel-fill" style="width: {{ $row['percent'] }}%;"></div>
+                    <div class="adm-pixel-fill {{ $row['percent'] >= 100 ? 'adm-pixel-fill--complete' : 'adm-pixel-fill--active' }}" style="width: {{ $row['percent'] }}%;"></div>
                 </div>
             </div>
         @endforeach

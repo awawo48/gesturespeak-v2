@@ -44,7 +44,7 @@
                         </div>
                     </td>
                     <td>
-                        <span class="adm-mono" style="color: var(--adm-ink);">{{ $st->student_code }}</span>
+                        <span class="adm-code-pill">{{ $st->student_code }}</span>
                     </td>
                     <td class="adm-mono" style="text-align: right; color: var(--adm-ink);">
                         {{ $st->stars }}

@@ -180,7 +180,7 @@
         <div style="margin-bottom: var(--space-3);" id="results-icon" aria-hidden="true">
             <x-sc-icon name="trofi" :size="68" />
         </div>
-        <h2 style="font-size: 2rem; margin-bottom: var(--space-2);" id="results-title">Tahniah!</h2>
+        <h2 style="font-size: 2rem; margin-bottom: var(--space-2);" id="results-title">Tahniah</h2>
         <div id="results-stars" class="pixel-code" style="font-size: 1.5rem; margin-bottom: var(--space-3); color: var(--primary);">3 / 3 Bintang</div>
         <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: var(--space-6);" id="results-score-text">
             Anda menjawab 5 daripada 5 soalan dengan tepat.

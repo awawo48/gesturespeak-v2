@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Student;
+use App\Models\StudentTransferRequest;
 use App\Models\User;
 use App\Services\TeacherAssignmentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -199,7 +200,7 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $this->assertSame(4, $t1->students()->count());
     }
 
-    public function test_teacher_can_take_over_student_by_code_replacing_auto_linked_teacher_and_rebalance_preserves_it(): void
+    public function test_teacher_code_link_requires_admin_approval_and_rebalance_preserves_approved_transfer(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'status' => User::STATUS_APPROVED]);
         $parent = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED]);
@@ -223,11 +224,47 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $this->assertTrue($sara->guardians()->whereKey($t1->id)->exists());
         $this->assertFalse($sara->guardians()->whereKey($t2->id)->exists());
 
-        // Teacher 2 enters Sara's Student Code -> becomes Sara's new teacher, Teacher 1 is replaced.
+        // Teacher 2 submits Sara's Student Code -> creates a pending request; does NOT transfer yet.
         $this->actingAs($t2)
             ->post(route('guardian.child.link'), ['student_code' => $sara->student_code])
             ->assertRedirect(route('guardian.dashboard'))
-            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'dipindahkan daripada '.$t1->name));
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'menunggu kelulusan pentadbir'));
+
+        $this->assertTrue($sara->guardians()->whereKey($t1->id)->exists());
+        $this->assertFalse($sara->guardians()->whereKey($t2->id)->exists());
+        $this->assertSame(1, StudentTransferRequest::pending()->count());
+
+        // Submitting again while pending does not create duplicate pending requests.
+        $this->actingAs($t2)
+            ->post(route('guardian.child.link'), ['student_code' => $sara->student_code])
+            ->assertSessionHas('success');
+        $this->assertSame(1, StudentTransferRequest::pending()->count());
+
+        $transferRequest = StudentTransferRequest::pending()->firstOrFail();
+        $this->assertSame($sara->id, $transferRequest->student_id);
+        $this->assertSame($t1->id, $transferRequest->from_teacher_id);
+        $this->assertSame($t2->id, $transferRequest->to_teacher_id);
+
+        // Non-admin cannot approve.
+        $this->actingAs($t2)
+            ->patch(route('admin.transfer_requests.approve', $transferRequest))
+            ->assertRedirect();
+        $this->assertTrue($transferRequest->fresh()->isPending());
+
+        // Admin sees the request and approves it -> Sara moves from T1 to T2.
+        $this->actingAs($admin)
+            ->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('Permohonan pertukaran guru', false)
+            ->assertSee($sara->student_code, false);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.transfer_requests.approve', $transferRequest))
+            ->assertSessionHas('success');
+
+        $transferRequest->refresh();
+        $this->assertSame(StudentTransferRequest::STATUS_APPROVED, $transferRequest->status);
+        $this->assertSame($admin->id, $transferRequest->reviewed_by);
 
         $this->assertFalse($sara->guardians()->whereKey($t1->id)->exists());
         $this->assertTrue($sara->guardians()->whereKey($t2->id)->exists());
@@ -237,11 +274,44 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $pivot = $sara->guardians()->whereKey($t2->id)->first()->pivot;
         $this->assertFalse((bool) $pivot->is_auto_assigned);
 
-        // Rebalance must not move Sara away from her manually chosen teacher.
+        // Rebalance must not move Sara away from her approved manual teacher.
         $this->actingAs($admin)->post(route('admin.teachers.rebalance'))->assertSessionHas('success');
         $sara->refresh();
         $this->assertTrue($sara->guardians()->whereKey($t2->id)->exists());
         $this->assertFalse($sara->guardians()->whereKey($t1->id)->exists());
+    }
+
+    public function test_admin_can_reject_teacher_transfer_request_keeping_current_teacher(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'status' => User::STATUS_APPROVED]);
+        $parent = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED]);
+        $t1 = User::factory()->create(['role' => User::ROLE_TEACHER, 'status' => User::STATUS_APPROVED, 'approved_at' => now()]);
+        $t2 = User::factory()->create(['role' => User::ROLE_TEACHER, 'status' => User::STATUS_APPROVED, 'approved_at' => now()]);
+
+        $this->actingAs($parent)->post(route('guardian.child.store'), [
+            'name' => 'Amir',
+            'age' => 7,
+            'pin' => '1234',
+            'avatar' => 'lion',
+        ]);
+
+        $amir = Student::where('name', 'Amir')->firstOrFail();
+        $this->assertTrue($amir->guardians()->whereKey($t1->id)->exists());
+
+        $this->actingAs($t2)
+            ->post(route('guardian.child.link'), ['student_code' => $amir->student_code])
+            ->assertRedirect(route('guardian.dashboard'));
+
+        $transferRequest = StudentTransferRequest::pending()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.transfer_requests.reject', $transferRequest))
+            ->assertSessionHas('success');
+
+        $transferRequest->refresh();
+        $this->assertSame(StudentTransferRequest::STATUS_REJECTED, $transferRequest->status);
+        $this->assertTrue($amir->guardians()->whereKey($t1->id)->exists());
+        $this->assertFalse($amir->guardians()->whereKey($t2->id)->exists());
     }
 
     public function test_students_created_before_any_teacher_exists_are_auto_linked_when_first_teacher_is_approved(): void

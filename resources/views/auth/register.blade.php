@@ -1,16 +1,16 @@
 @extends('layouts.app', ['title' => 'Daftar Akaun Baru - Sign Cilik'])
 
 @section('content')
-<div style="max-width: 520px; margin: 1.5rem auto;">
-    <div class="card pixel-card" style="padding: 2.25rem 2rem;">
+<div class="sc-auth-single-wrap">
+    <div class="sc-auth-single-card">
 
-        <div style="text-align: center; margin-bottom: 1.75rem;">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: center; margin-bottom: 0.75rem;">
-                <x-sc-icon name="keluarga-guru" :size="62" />
+                <x-sc-icon name="keluarga-guru" :size="56" />
             </div>
-            <h1 style="font-size: 1.8rem; margin-bottom: 0.3rem;">Daftar Akaun Dewasa</h1>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">
-                Daftar sebagai Ibu Bapa untuk mendaftar anak, atau sebagai Guru untuk memantau kelas
+            <h1 style="font-size: 1.75rem; margin: 0 0 0.35rem;">Daftar akaun dewasa</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">
+                Daftar sebagai ibu bapa untuk mendaftar anak, atau sebagai guru untuk memantau kelas
             </p>
         </div>
 
@@ -18,7 +18,7 @@
             @csrf
 
             <div class="form-group">
-                <label for="name" class="form-label">Nama Penuh:</label>
+                <label for="name" class="form-label">Nama penuh</label>
                 <input
                     type="text"
                     id="name"
@@ -26,6 +26,8 @@
                     class="form-input"
                     value="{{ old('name') }}"
                     placeholder="Contoh: Puan Siti / Cikgu Tan"
+                    autocomplete="name"
+                    enterkeyhint="next"
                     required
                     autofocus
                 >
@@ -35,7 +37,7 @@
             </div>
 
             <div class="form-group">
-                <label for="email" class="form-label">Alamat Emel:</label>
+                <label for="email" class="form-label">Alamat emel</label>
                 <input
                     type="email"
                     id="email"
@@ -43,6 +45,12 @@
                     class="form-input"
                     value="{{ old('email') }}"
                     placeholder="nama@contoh.com"
+                    inputmode="email"
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="next"
                     required
                 >
                 @error('email')
@@ -55,16 +63,14 @@
                 $selectedRole = $teacherQuotaFull ? 'parent' : old('role', 'parent');
             @endphp
             <div class="form-group">
-                <label class="form-label">Peranan Anda:</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <span class="form-label" id="role-group-label" style="display: block;">Peranan anda</span>
+                <div class="sc-role-grid" role="radiogroup" aria-labelledby="role-group-label">
                     <label style="cursor: pointer;">
-                        <input type="radio" name="role" value="parent" {{ $selectedRole === 'parent' ? 'checked' : '' }} style="display: none;" id="role-parent">
-                        <div class="card" style="text-align: center; padding: 1rem; border: 2px solid var(--border-quiet);" id="role-box-parent">
-                            <div style="display: flex; justify-content: center; margin-bottom: 0.25rem;">
-                                <x-sc-icon name="ibu-bapa" :size="36" />
-                            </div>
-                            <div style="font-weight: 700; margin-top: 0.25rem;">Ibu Bapa / Penjaga</div>
-                            <div style="font-size: 0.78rem; color: var(--success-text, #047857); font-weight: 700; margin-top: 0.2rem;">Aktif serta-merta</div>
+                        <input type="radio" name="role" value="parent" {{ $selectedRole === 'parent' ? 'checked' : '' }} class="visually-hidden" id="role-parent">
+                        <div class="sc-role-option" id="role-box-parent">
+                            <x-sc-icon name="ibu-bapa" :size="36" />
+                            <div class="sc-role-option__title">Ibu Bapa / Penjaga</div>
+                            <div class="sc-role-option__meta sc-role-option__meta--ok">Aktif serta-merta</div>
                         </div>
                     </label>
 
@@ -75,32 +81,29 @@
                             value="teacher"
                             {{ $selectedRole === 'teacher' ? 'checked' : '' }}
                             {{ $teacherQuotaFull ? 'disabled' : '' }}
-                            style="display: none;"
+                            class="visually-hidden"
                             id="role-teacher"
                         >
                         <div
-                            class="card"
-                            style="text-align: center; padding: 1rem; border: 2px solid var(--border-quiet); {{ $teacherQuotaFull ? 'opacity: 0.6; background: #f8fafc;' : '' }}"
+                            class="sc-role-option {{ $teacherQuotaFull ? 'is-disabled' : '' }}"
                             id="role-box-teacher"
                         >
-                            <div style="display: flex; justify-content: center; margin-bottom: 0.25rem;">
-                                <x-sc-icon name="guru" :size="36" />
-                            </div>
-                            <div style="font-weight: 700; margin-top: 0.25rem;">Guru Sekolah</div>
+                            <x-sc-icon name="guru" :size="36" />
+                            <div class="sc-role-option__title">Guru Sekolah</div>
                             @if($teacherQuotaFull)
-                                <div style="font-size: 0.78rem; color: var(--danger); font-weight: 700; margin-top: 0.2rem;">
-                                    Kuota guru penuh (<span style="font-family: var(--font-pixel); font-variant-numeric: tabular-nums;">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
+                                <div class="sc-role-option__meta sc-role-option__meta--danger">
+                                    Kuota guru penuh (<span class="sc-num-pixel">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
                                 </div>
                             @else
-                                <div style="font-size: 0.78rem; color: #92400e; font-weight: 700; margin-top: 0.2rem;">
-                                    Perlu kelulusan Admin (<span style="font-family: var(--font-pixel); font-variant-numeric: tabular-nums;">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
+                                <div class="sc-role-option__meta sc-role-option__meta--warn">
+                                    Perlu kelulusan Admin (<span class="sc-num-pixel">{{ $teacherCount }}/{{ $maxTeachers }}</span>)
                                 </div>
                             @endif
                         </div>
                     </label>
                 </div>
                 @if($teacherQuotaFull)
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; margin-bottom: 0;">
                         Had maksimum bilangan guru dalam sistem telah dipenuhi buat masa ini. Pendaftaran Ibu Bapa dibuka seperti biasa.
                     </p>
                 @endif
@@ -110,13 +113,17 @@
             </div>
 
             <div class="form-group">
-                <label for="password" class="form-label">Kata Laluan (Minima 8 aksara):</label>
+                <label for="password" class="form-label">Kata laluan</label>
+                <p id="register-password-help" class="sc-form-hint">Minimum 8 aksara</p>
                 <input
                     type="password"
                     id="password"
                     name="password"
                     class="form-input"
                     placeholder="••••••••"
+                    autocomplete="new-password"
+                    enterkeyhint="next"
+                    aria-describedby="register-password-help"
                     required
                 >
                 @error('password')
@@ -125,53 +132,49 @@
             </div>
 
             <div class="form-group">
-                <label for="password_confirmation" class="form-label">Sahkan Kata Laluan:</label>
+                <label for="password_confirmation" class="form-label">Sahkan kata laluan</label>
                 <input
                     type="password"
                     id="password_confirmation"
                     name="password_confirmation"
                     class="form-input"
                     placeholder="••••••••"
+                    autocomplete="new-password"
+                    enterkeyhint="done"
                     required
                 >
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
-                <i class="fa-solid fa-user-check"></i> Cipta Akaun
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">
+                <i class="fa-solid fa-user-check" aria-hidden="true"></i> Cipta akaun
             </button>
         </form>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.95rem;">
+        <div style="text-align: center; margin-top: 1.25rem; font-size: 0.94rem;">
             Sudah ada akaun?
-            <a href="{{ route('login') }}" style="color: var(--primary); font-weight: 800;">Log masuk di sini</a>
+            <a href="{{ route('login') }}" style="color: var(--secondary-text); font-weight: 700;">Log masuk di sini</a>
         </div>
     </div>
 </div>
 
+@push('scripts')
 <script>
-    // Visual styling for role selector
-    function updateRoleBoxes() {
+    (() => {
         const parentInput = document.getElementById('role-parent');
         const teacherInput = document.getElementById('role-teacher');
         const boxParent = document.getElementById('role-box-parent');
         const boxTeacher = document.getElementById('role-box-teacher');
-        const isParent = parentInput.checked || teacherInput.disabled;
 
-        if (isParent) {
-            boxParent.style.borderColor = 'var(--primary)';
-            boxParent.style.background = '#f0f8fd';
-            boxTeacher.style.borderColor = 'var(--border-quiet)';
-            boxTeacher.style.background = teacherInput.disabled ? '#f8fafc' : '#fff';
-        } else {
-            boxTeacher.style.borderColor = 'var(--primary)';
-            boxTeacher.style.background = '#f0f8fd';
-            boxParent.style.borderColor = 'var(--border-quiet)';
-            boxParent.style.background = '#fff';
+        function updateRoleBoxes() {
+            const isParent = parentInput.checked || teacherInput.disabled;
+            boxParent.classList.toggle('is-selected', isParent);
+            boxTeacher.classList.toggle('is-selected', !isParent);
         }
-    }
 
-    document.getElementById('role-parent').addEventListener('change', updateRoleBoxes);
-    document.getElementById('role-teacher').addEventListener('change', updateRoleBoxes);
-    updateRoleBoxes();
+        parentInput?.addEventListener('change', updateRoleBoxes);
+        teacherInput?.addEventListener('change', updateRoleBoxes);
+        updateRoleBoxes();
+    })();
 </script>
+@endpush
 @endsection
