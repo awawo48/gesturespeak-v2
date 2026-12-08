@@ -95,7 +95,7 @@
         </h2>
         <p style="color: var(--text-muted); max-width: 52ch; margin: 0 auto 1.5rem;">
             @if($isTeacher)
-                Murid baharu yang didaftarkan oleh ibu bapa akan diagihkan kepada anda secara automatik dan seimbang. Anda juga boleh <strong>masukkan Kod Murid</strong> untuk memautkan murid secara manual.
+                Murid baharu yang didaftarkan oleh ibu bapa akan diagihkan kepada anda secara automatik dan seimbang. Sebagai alternatif, anda boleh <strong>masukkan Kod Murid</strong> untuk mengambil alih murid dan menjadi guru baharunya.
             @else
                 Anda boleh <strong>cipta profil untuk anak anda</strong> (sistem akan memautkan guru secara automatik), atau <strong>masukkan Kod Murid</strong> anak sedia ada.
             @endif
@@ -294,7 +294,7 @@
         <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Pautkan Kod Murid Sedia Ada</h2>
         <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
             @if($isTeacher)
-                Masukkan Kod Murid yang diberikan oleh ibu bapa untuk memautkan murid ini ke kelas anda.
+                Masukkan Kod Murid untuk menjadi guru baharu murid ini. Guru semasa (yang dipautkan secara automatik) akan digantikan dengan anda.
             @else
                 Masukkan Kod Murid anak sedia ada untuk berkongsi akses pantauan bersama pasangan atau penjaga lain.
             @endif

@@ -199,7 +199,7 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $this->assertSame(4, $t1->students()->count());
     }
 
-    public function test_teacher_can_manually_link_student_by_code_as_co_teacher_and_rebalance_preserves_manual_link(): void
+    public function test_teacher_can_take_over_student_by_code_replacing_auto_linked_teacher_and_rebalance_preserves_it(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'status' => User::STATUS_APPROVED]);
         $parent = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED]);
@@ -223,20 +223,25 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $this->assertTrue($sara->guardians()->whereKey($t1->id)->exists());
         $this->assertFalse($sara->guardians()->whereKey($t2->id)->exists());
 
-        // Teacher 2 manually links Sara using Student Code -> added as co-teacher.
+        // Teacher 2 enters Sara's Student Code -> becomes Sara's new teacher, Teacher 1 is replaced.
         $this->actingAs($t2)
             ->post(route('guardian.child.link'), ['student_code' => $sara->student_code])
-            ->assertRedirect(route('guardian.dashboard'));
+            ->assertRedirect(route('guardian.dashboard'))
+            ->assertSessionHas('success', fn ($msg) => str_contains($msg, 'dipindahkan daripada '.$t1->name));
 
-        $this->assertTrue($sara->guardians()->whereKey($t1->id)->exists());
+        $this->assertFalse($sara->guardians()->whereKey($t1->id)->exists());
         $this->assertTrue($sara->guardians()->whereKey($t2->id)->exists());
+        $this->assertTrue($sara->guardians()->whereKey($parent->id)->exists(), 'Parent link must be kept.');
+        $this->assertSame(1, $sara->guardians()->where('users.role', User::ROLE_TEACHER)->count());
 
         $pivot = $sara->guardians()->whereKey($t2->id)->first()->pivot;
         $this->assertFalse((bool) $pivot->is_auto_assigned);
 
-        // Manual rebalance preserves Teacher 2's manual code link.
+        // Rebalance must not move Sara away from her manually chosen teacher.
         $this->actingAs($admin)->post(route('admin.teachers.rebalance'))->assertSessionHas('success');
-        $this->assertTrue($sara->fresh()->guardians()->whereKey($t2->id)->exists());
+        $sara->refresh();
+        $this->assertTrue($sara->guardians()->whereKey($t2->id)->exists());
+        $this->assertFalse($sara->guardians()->whereKey($t1->id)->exists());
     }
 
     public function test_students_created_before_any_teacher_exists_are_auto_linked_when_first_teacher_is_approved(): void

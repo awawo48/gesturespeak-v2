@@ -111,6 +111,36 @@ class TeacherAssignmentService
     }
 
     /**
+     * Teacher takes over a student via Student Code (alternative to auto-link):
+     * removes the student's current teacher link(s) and links $teacher instead.
+     * The new link is manual (is_auto_assigned = false) so rebalancing never moves it.
+     *
+     * @return Collection<int, User> the previous teachers that were replaced
+     */
+    public function transferStudentToTeacher(Student $student, User $teacher): Collection
+    {
+        return DB::transaction(function () use ($student, $teacher) {
+            $previousTeachers = $student->guardians()
+                ->wherePivot('relationship', User::ROLE_TEACHER)
+                ->where('users.id', '!=', $teacher->id)
+                ->get();
+
+            if ($previousTeachers->isNotEmpty()) {
+                $student->guardians()->detach($previousTeachers->modelKeys());
+            }
+
+            $student->guardians()->syncWithoutDetaching([
+                $teacher->id => [
+                    'relationship' => User::ROLE_TEACHER,
+                    'is_auto_assigned' => false,
+                ],
+            ]);
+
+            return $previousTeachers;
+        });
+    }
+
+    /**
      * Ensure every student has an approved teacher (if any exist) and balance
      * auto-assigned students across all approved teachers so loads differ by at most 1.
      * Manual code-linked teacher relationships (is_auto_assigned = false) are preserved.

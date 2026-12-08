@@ -17,8 +17,9 @@ use Illuminate\View\View;
  * Parent / Teacher dashboard:
  * - Parent : creates child profiles (auto-linked to a balanced teacher), links by Student Code,
  *            sees teacher notes/homework, manages child profile & resets PIN.
- * - Teacher: receives auto-linked students evenly balanced across teachers, may also link a student
- *            manually by Student Code, views class analytics, writes feedback notes & assigns homework.
+ * - Teacher: receives auto-linked students evenly balanced across teachers. As an alternative, may take
+ *            over a student by Student Code (replaces the current teacher; rebalance won't move it),
+ *            views class analytics, writes feedback notes & assigns homework.
  * - Only parents may create student profiles; only the creator (or Admin) may delete them permanently.
  */
 class GuardianController extends Controller
@@ -142,8 +143,25 @@ class GuardianController extends Controller
         }
 
         $user = $request->user();
+        $alreadyLinked = $child->guardians()->whereKey($user->id)->exists();
 
-        if ($child->guardians()->whereKey($user->id)->exists()) {
+        // Teacher: alternative to auto-link — take over the student and replace the current teacher.
+        if ($user->isTeacher()) {
+            $previousTeachers = $this->teacherAssignment->transferStudentToTeacher($child, $user);
+
+            if ($previousTeachers->isNotEmpty()) {
+                $names = $previousTeachers->pluck('name')->join(', ');
+                $message = "{$child->name} ({$child->student_code}) kini dipindahkan daripada {$names} kepada anda.";
+            } elseif ($alreadyLinked) {
+                $message = "{$child->name} sudah dipautkan dengan akaun anda.";
+            } else {
+                $message = "{$child->name} ({$child->student_code}) kini dipautkan dengan akaun anda melalui Kod Murid.";
+            }
+
+            return redirect()->route('guardian.dashboard')->with('success', $message);
+        }
+
+        if ($alreadyLinked) {
             return back()->with('success', "{$child->name} sudah dipautkan dengan akaun anda.");
         }
 
@@ -152,11 +170,8 @@ class GuardianController extends Controller
             'is_auto_assigned' => false,
         ]);
 
-        $message = $user->isTeacher()
-            ? "{$child->name} ({$child->student_code}) kini dipautkan dengan akaun anda melalui Kod Murid."
-            : "{$child->name} kini dipautkan dengan akaun anda. Anda akan melihat kemajuan yang sama seperti penjaga lain.";
-
-        return redirect()->route('guardian.dashboard')->with('success', $message);
+        return redirect()->route('guardian.dashboard')
+            ->with('success', "{$child->name} kini dipautkan dengan akaun anda. Anda akan melihat kemajuan yang sama seperti penjaga lain.");
     }
 
     public function showChild(Request $request, Student $student): View
