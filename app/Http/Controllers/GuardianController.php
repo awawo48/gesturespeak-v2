@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InactiveStudentReminderMail;
 use App\Models\Category;
 use App\Models\Student;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -55,7 +58,16 @@ class GuardianController extends Controller
             ->get()
             ->map(function (Student $child) {
                 $child->summary = $child->progressSummary();
-                $child->last_active = $child->progress()->max('updated_at');
+                $lastDates = array_filter([
+                    $child->progress()->max('updated_at'),
+                    $child->quizAttempts()->max('created_at'),
+                    $child->gameAttempts()->max('created_at'),
+                ]);
+                $child->last_active = $lastDates ? max($lastDates) : null;
+                $child->inactive_days = $child->last_active
+                    ? (int) Carbon::parse($child->last_active)->diffInDays(now())
+                    : null;
+                $child->is_inactive = $child->last_active === null || $child->inactive_days >= 7;
                 $child->has_parent = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_PARENT);
                 $child->has_teacher = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_TEACHER);
 
@@ -66,8 +78,11 @@ class GuardianController extends Controller
             'stars' => $children->sortByDesc('stars')->values(),
             'progress' => $children->sortByDesc(fn ($c) => $c->summary['overall'])->values(),
             'progress_low' => $children->sortBy(fn ($c) => $c->summary['overall'])->values(),
+            'inactive' => $children->sortByDesc(fn ($c) => $c->inactive_days ?? 9999)->values(),
             default => $children,
         };
+
+        $inactiveChildren = $children->filter(fn ($c) => $c->is_inactive)->values();
 
         // Class analytics (teacher view)
         $classStats = null;
@@ -79,12 +94,14 @@ class GuardianController extends Controller
                 'average' => $count ? (int) round($children->avg(fn ($c) => $c->summary['overall'])) : 0,
                 'top' => $top,
                 'needs_help' => $children->filter(fn ($c) => $c->summary['overall'] < 30)->count(),
+                'inactive_count' => $inactiveChildren->count(),
                 'without_parent' => $children->where('has_parent', false)->count(),
             ];
         }
 
         return view('guardian.dashboard', [
             'children' => $children,
+            'inactiveChildren' => $inactiveChildren,
             'avatars' => Student::AVATARS,
             'classStats' => $classStats,
             'search' => $search,
@@ -277,6 +294,49 @@ class GuardianController extends Controller
         $student->delete();
 
         return redirect()->route('guardian.dashboard')->with('success', "Profil {$name} telah dipadam sepenuhnya.");
+    }
+
+    /** Send an inactive-student reminder email to linked parent(s). */
+    public function sendReminder(Request $request, Student $student): RedirectResponse
+    {
+        $user = $request->user();
+        $this->authorizeGuardian($user, $student);
+
+        $recipients = $student->guardians()
+            ->where('role', User::ROLE_PARENT)
+            ->whereNotNull('email')
+            ->get();
+
+        if ($recipients->isEmpty() && ! $user->isTeacher() && $user->email) {
+            $recipients = collect([$user]);
+        }
+
+        if ($recipients->isEmpty()) {
+            return back()->withErrors([
+                'reminder' => "Tiada emel ibu bapa dipautkan pada akaun {$student->name}. Minta ibu bapa pautkan kod {$student->student_code} terlebih dahulu.",
+            ]);
+        }
+
+        $lastDates = array_filter([
+            $student->progress()->max('updated_at'),
+            $student->quizAttempts()->max('created_at'),
+            $student->gameAttempts()->max('created_at'),
+        ]);
+        $lastActive = $lastDates ? max($lastDates) : null;
+        $inactiveDays = $lastActive ? (int) Carbon::parse($lastActive)->diffInDays(now()) : null;
+
+        foreach ($recipients as $parent) {
+            Mail::to($parent->email)->send(new InactiveStudentReminderMail(
+                student: $student,
+                inactiveDays: $inactiveDays,
+                recipientName: $parent->name,
+                senderName: $user->name,
+            ));
+        }
+
+        $emails = $recipients->pluck('email')->implode(', ');
+
+        return back()->with('success', "Emel peringatan untuk {$student->name} telah dihantar ke {$emails}.");
     }
 
     private function authorizeGuardian(User $user, Student $student): void

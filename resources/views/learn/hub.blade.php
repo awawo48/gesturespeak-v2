@@ -1,5 +1,115 @@
 @extends('layouts.app', ['title' => 'Pusat Pembelajaran - Sign Cilik'])
 
+@push('styles')
+<style>
+    .hub-arcade-banner {
+        position: relative;
+        background: var(--primary-dark);
+        color: #ffffff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+        padding: var(--space-5);
+        margin-bottom: var(--space-5);
+        border: 1px solid rgba(88, 202, 243, 0.24);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 160ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .hub-arcade-banner:hover {
+            border-color: rgba(88, 202, 243, 0.5);
+        }
+    }
+
+    .hub-arcade-tick {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+        border-color: var(--secondary-light);
+        border-style: solid;
+        border-width: 0;
+    }
+
+    .hub-arcade-tick--tl { top: 12px; left: 12px; border-top-width: 2px; border-left-width: 2px; }
+    .hub-arcade-tick--tr { top: 12px; right: 12px; border-top-width: 2px; border-right-width: 2px; }
+    .hub-arcade-tick--bl { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; }
+    .hub-arcade-tick--br { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
+
+    .hub-arcade-main {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        flex: 1 1 280px;
+        min-width: 0;
+    }
+
+    .hub-arcade-emblem {
+        width: 64px;
+        height: 64px;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(88, 202, 243, 0.28);
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+
+    .hub-arcade-emblem img {
+        width: 56px;
+        height: 56px;
+        display: block;
+        image-rendering: pixelated;
+    }
+
+    .hub-arcade-copy {
+        min-width: 0;
+    }
+
+    .hub-arcade-kicker {
+        font-family: var(--font-pixel);
+        font-weight: 400;
+        font-size: 0.88rem;
+        line-height: 1.2;
+        color: var(--secondary-light);
+        margin-bottom: var(--space-1);
+    }
+
+    .hub-arcade-title {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.6rem);
+        color: #ffffff;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .hub-arcade-desc {
+        font-family: var(--font-main);
+        font-weight: 400;
+        font-size: 0.94rem;
+        line-height: 1.5;
+        color: #cbd5e1;
+        margin: var(--space-1) 0 0;
+        max-width: 52ch;
+    }
+
+    .hub-arcade-cta {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        min-block-size: var(--touch-kid);
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+</style>
+@endpush
+
 @section('content')
 {{-- HERO WELCOME CARD --}}
 <section class="card pixel-card student-banner">
@@ -31,6 +141,43 @@
     </div>
 </section>
 
+{{-- GENTLE WELCOME-BACK REMINDER FOR INACTIVE STUDENTS (7+ DAYS) --}}
+@php
+    $studentLastDates = array_filter([
+        $student->progress()->max('updated_at'),
+        $student->quizAttempts()->max('created_at'),
+        $student->gameAttempts()->max('created_at'),
+    ]);
+    $studentLastActive = $studentLastDates ? max($studentLastDates) : null;
+    $studentInactiveDays = $studentLastActive
+        ? (int) \Carbon\Carbon::parse($studentLastActive)->diffInDays(now())
+        : null;
+@endphp
+@if($studentLastActive === null || $studentInactiveDays >= 7)
+<section class="card" role="status" aria-label="Peringatan latihan Kiko" style="background: #fffbeb; border: 2px solid #d97706; box-shadow: 0 3px 0 #132f4c; margin-bottom: var(--space-5); display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: var(--space-4); flex: 1 1 280px;">
+        <x-sc-icon name="mascot" :size="48" />
+        <div>
+            <div style="font-size: 0.82rem; font-weight: 800; color: #92400e;">Peringatan Mesra Kiko</div>
+            <h2 style="font-size: 1.25rem; color: #132f4c; margin: 0.15rem 0;">
+                @if($studentInactiveDays !== null)
+                    Kiko rindu anda, {{ $student->name }} — sudah {{ $studentInactiveDays }} hari tidak berlatih.
+                @else
+                    Jom mulakan isyarat pertama anda hari ini, {{ $student->name }}.
+                @endif
+            </h2>
+            <p style="margin: 0; color: #78350f; font-size: 0.9rem;">
+                Luangkan 5 minit untuk berlatih 1 modul atau main Penembak Buih Bintang bagi kumpul bintang baharu.
+            </p>
+        </div>
+    </div>
+    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid" style="border: 2px solid #132f4c; box-shadow: 0 3px 0 #132f4c;">
+        <x-sc-icon name="permainan" :size="20" />
+        <span>Mula Latihan Sekarang</span>
+    </a>
+</section>
+@endif
+
 {{-- TEACHER HOMEWORK BANNER (IF ASSIGNED) --}}
 @if($student->assignedCategory || $student->teacher_note)
 <section class="card homework-banner" aria-label="Tugasan Cikgu">
@@ -59,20 +206,32 @@
 @endif
 
 {{-- ARCADE CAMERA AI GAME BANNER --}}
-<section class="card card-hover" aria-label="Arked Penembak Buih Bintang" style="background: var(--primary-dark); color: #ffffff; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); border: 1px solid rgba(88, 202, 243, 0.3);">
-    <div style="display: flex; align-items: center; gap: var(--space-4); min-width: 0;">
-        <x-sc-icon name="kamera-ai" :size="54" />
-        <div style="min-width: 0;">
-            <h2 style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.55rem; color: #ffffff; margin: 0;">
-                Main Penembak Buih Bintang (8-Bit Kamera AI)!
-            </h2>
-            <p style="color: #e2e8f0; font-size: 0.95rem; margin: var(--space-1) 0 0;">
-                Buat isyarat BIM di hadapan kamera untuk tembak buih bintang bersama Kiko!
+<section class="hub-arcade-banner" aria-label="Arked Penembak Buih Bintang">
+    <span class="hub-arcade-tick hub-arcade-tick--tl" aria-hidden="true"></span>
+    <span class="hub-arcade-tick hub-arcade-tick--tr" aria-hidden="true"></span>
+    <span class="hub-arcade-tick hub-arcade-tick--bl" aria-hidden="true"></span>
+    <span class="hub-arcade-tick hub-arcade-tick--br" aria-hidden="true"></span>
+
+    <div class="hub-arcade-main">
+        <div class="hub-arcade-emblem" aria-hidden="true">
+            <img
+                src="{{ asset('media/game/stage-campuran.svg') }}"
+                alt=""
+                width="56"
+                height="56"
+                decoding="async"
+            >
+        </div>
+        <div class="hub-arcade-copy">
+            <div class="hub-arcade-kicker">Arked Kamera AI &middot; 3 tahap</div>
+            <h2 class="hub-arcade-title">Penembak Buih Bintang</h2>
+            <p class="hub-arcade-desc">
+                Tunjukkan isyarat BIM di hadapan kamera untuk meletupkan buih bintang bersama Kiko
             </p>
         </div>
     </div>
-    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid" style="font-family: var(--font-pixel);">
-        <x-sc-icon name="bintang-kuiz" :size="22" />
+    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid hub-arcade-cta">
+        <x-sc-icon name="permainan" :size="20" />
         <span>Buka Arked 8-Bit</span>
     </a>
 </section>

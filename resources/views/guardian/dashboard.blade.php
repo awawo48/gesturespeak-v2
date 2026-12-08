@@ -65,14 +65,44 @@
             <div style="font-size: 0.8rem; color: var(--text-muted);">Penguasaan bawah 30%</div>
         </div>
     </div>
+@endif
 
+{{-- INACTIVE STUDENT REMINDER BANNER (7+ DAYS) --}}
+@if(($inactiveChildren ?? collect())->isNotEmpty())
+    <div class="card" role="status" style="background: #fffbeb; border: 2px solid #d97706; box-shadow: 0 3px 0 #132f4c; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1 1 320px;">
+            <div style="font-weight: 900; color: #92400e; font-size: 1rem; margin-bottom: 0.25rem;">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                Peringatan Murid Tidak Aktif ({{ $inactiveChildren->count() }} orang)
+            </div>
+            <p style="margin: 0; color: #78350f; font-size: 0.88rem; line-height: 1.5;">
+                @foreach($inactiveChildren->take(4) as $ic)
+                    <strong>{{ $ic->name }}</strong>
+                    ({{ $ic->inactive_days !== null ? $ic->inactive_days.' hari' : 'belum mula' }})@if(! $loop->last), @endif
+                @endforeach
+                @if($inactiveChildren->count() > 4)
+                    dan {{ $inactiveChildren->count() - 4 }} lagi
+                @endif
+                tidak berlatih lebih 7 hari. Hantar peringatan mesra untuk menggalakkan latihan 5 minit hari ini.
+            </p>
+        </div>
+        @if($isTeacher)
+            <a href="{{ route('guardian.dashboard', ['sort' => 'inactive']) }}" class="btn btn-outline btn-sm" style="border-color: #132f4c; background: #ffffff; color: #132f4c; font-weight: 800;">
+                Susun Tidak Aktif Dahulu
+            </a>
+        @endif
+    </div>
+@endif
+
+@if($isTeacher && $classStats)
     <form method="GET" action="{{ route('guardian.dashboard') }}" class="card" style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; padding: 0.9rem 1.2rem; margin-bottom: 1.5rem;">
         <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
         <input type="text" name="search" value="{{ $search }}" class="form-input" placeholder="Cari nama atau kod murid..." style="flex: 1; min-width: 200px; padding: 0.5rem 0.8rem;">
-        <select name="sort" class="form-select" style="width: 200px; padding: 0.5rem 0.8rem;">
+        <select name="sort" class="form-select" style="width: 220px; padding: 0.5rem 0.8rem;">
             <option value="name" {{ $sort === 'name' ? 'selected' : '' }}>Susun: Nama (A-Z)</option>
             <option value="progress" {{ $sort === 'progress' ? 'selected' : '' }}>Kemajuan Tertinggi</option>
             <option value="progress_low" {{ $sort === 'progress_low' ? 'selected' : '' }}>Kemajuan Terendah</option>
+            <option value="inactive" {{ $sort === 'inactive' ? 'selected' : '' }}>Tidak Aktif Paling Lama</option>
             <option value="stars" {{ $sort === 'stars' ? 'selected' : '' }}>Bintang Terbanyak</option>
         </select>
         <button type="submit" class="btn btn-primary btn-sm" style="background: {{ $accent }};">Tapis</button>
@@ -126,6 +156,44 @@
                         ⭐ {{ $child->stars }}
                     </div>
                 </div>
+
+                @if($child->is_inactive)
+                    @php
+                        $reminderLabel = $child->inactive_days !== null
+                            ? "Tidak aktif {$child->inactive_days} hari"
+                            : 'Belum mula berlatih';
+                        $waText = $child->inactive_days !== null
+                            ? "Assalamualaikum! Peringatan mesra Sign Cilik: {$child->name} sudah {$child->inactive_days} hari tidak berlatih BIM. Jom luangkan 5 minit hari ini untuk kumpul bintang bersama Kiko (Kod: {$child->student_code})."
+                            : "Assalamualaikum! Peringatan mesra Sign Cilik: Jom bantu {$child->name} mulakan latihan pertama BIM hari ini bersama Kiko (Kod: {$child->student_code}).";
+                    @endphp
+                    <div style="background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 0.55rem 0.75rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #92400e;">
+                            <i class="fa-regular fa-clock" aria-hidden="true"></i> {{ $reminderLabel }}
+                        </span>
+                        <div style="display: inline-flex; gap: 0.4rem; align-items: center;">
+                            <form action="{{ route('guardian.child.remind', $child) }}" method="POST" style="margin: 0;">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm"
+                                    style="background: #ffe14d; color: #132f4c; border: 1.5px solid #132f4c; font-weight: 800; padding: 4px 10px; font-size: 0.78rem; cursor: pointer;"
+                                    title="Hantar emel peringatan kepada ibu bapa"
+                                >
+                                    <i class="fa-regular fa-envelope" aria-hidden="true"></i> Hantar Emel
+                                </button>
+                            </form>
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-sm"
+                                style="padding: 4px 8px; font-size: 0.78rem;"
+                                onclick="navigator.clipboard.writeText(@js($waText)); this.textContent='Disalin'; setTimeout(() => this.textContent='Salin', 1800);"
+                                title="Salin teks peringatan"
+                            >
+                                Salin
+                            </button>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- LINK STATUS (teacher sees parent link, parent sees teacher link) --}}
                 <div style="margin-bottom: 0.8rem; font-size: 0.8rem; font-weight: 800;">

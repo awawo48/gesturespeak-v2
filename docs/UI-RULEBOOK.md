@@ -13,9 +13,10 @@ Setiap perubahan atau pembinaan paparan baharu (`home`, `auth/*`, `learn/*`, `qu
   1. **Mod Awam & Pintu Masuk (`home`, `auth/*`):** Kanvas terang dan tenang, susun atur lapang tanpa lambakan lencana bertindan, dengan **Konsol Kamera AI** atau **Kad Pelajar** sebagai fokus visual tunggal.
   2. **Mod Pembelajaran Kanak-Kanak (`learn/*`, `quiz/*`):** Ceria, mesra sentuhan (`>= 54px` untuk butang utama kanak-kanak), paparan angka ganjaran jelas, dan maskot bimbingan **Kiko** dibenarkan aktif.
   3. **Mod Portal Dewasa (`guardian/*`, `admin/*`):** Padat data, berfokus tugasan, hierarki kad sekata, tanpa dekorasi kartun berlebihan atau pop-up Kiko.
-- **Peraturan Maskot Kiko (`partials/kiko-mascot.blade.php`):**
-  - Hanya dimuatkan pada laluan `learn.*` dan `quiz.*` melalui [layouts/app.blade.php](file:///f:/gesture%20speak/gesturespeak-v2/resources/views/layouts/app.blade.php).
-  - **Dilarang** dipaparkan pada halaman utama (`/`), log masuk (`/student/login`, `/login`), pendaftaran (`/register`), atau portal dewasa.
+- **Peraturan Maskot Kiko (`public/media/brand/mascot/kiko-pixel-*.svg` & `partials/kiko-mascot.blade.php`):**
+  - **10 reaksi rasmi Kiko:** `happy`, `celebrate`, `encourage`, `coach`, `poke`, `speaking`, `camera`, `thinking`, `locked`, `trophy` (sumber vektor: `public/media/brand/kiko-mascot-pixel.vectorcraft`).
+  - Widget bimbingan terapung `partials/kiko-mascot.blade.php` hanya dimuatkan pada laluan `learn.*` dan `quiz.*` melalui [layouts/app.blade.php](file:///f:/gesture%20speak/gesturespeak-v2/resources/views/layouts/app.blade.php).
+  - Ilustrasi statik Kiko dibenarkan pada **Laman Utama** (Konsol Kamera AI `happy` & Kad Peranan Murid `trophy`), **Halaman 404** (`thinking`), **Kebenaran Kamera** (`camera`/`locked`), dan **Tamat Kuiz** (`trophy`). **Dilarang** pada portal dewasa (`guardian/*`, `admin/*`) dan borang log masuk/daftar dewasa.
 
 ---
 
@@ -51,17 +52,16 @@ Sign Cilik menggabungkan tiga keluarga fon daripada [layouts/app.blade.php](file
 
 | Fon | Token CSS | Berat Dibenarkan | Kegunaan Sah |
 | :--- | :--- | :--- | :--- |
-| **Fredoka** | `--font-display` | `500`, `600` (elak `700`–`900` kecuali legasi belum dikemas kini) | Tajuk `<h1>`–`<h4>`, jenama teks, nama modul |
-| **Nunito** | `--font-main` | `400`, `600`, `700` (elak `800`–`900` baru) | Teks perenggan, label input, navigasi, butang, senarai |
-| **CutePixel** | `--font-pixel` | `500` (`size-adjust: 140%`, `letter-spacing: 0.04em`, `tabular-nums`) | **KHUSUS** untuk telemetri pendek & kod |
+| **CutePixel** | `--font-pixel` | `400` / `500` (`size-adjust: 140%`, `tabular-nums`) | **Fon paparan utama Pixel v2:** Tajuk `<h1>`–`<h3>`, butang CTA utama, tajuk konsol AI, nama nod peta dunia BIM, tajuk kad peranan, telemetri HUD & kod pelajar (`ADAM-1234`, `96%`, `+10 XP`) |
+| **Nunito** | `--font-main` | `400`, `600`, `700` | Teks perenggan penerangan, kapsyen jumlah isyarat, label borang, pautan navigasi & kandungan padat portal dewasa |
+| **Fredoka** | `--font-display` | `500`, `600` | Sandaran (*fallback*) apabila `CutePixel` tidak tersedia (cth. skrin kecil tertentu atau persekitaran tanpa fon lokal) |
 
 ### Peraturan Wajib Fon Piksel (`CutePixel.ttf`)
-1. **Di mana `CutePixel` MESTI digunakan:**
-   - Telemetri kamera & kuiz: contoh `AI BIM | 30 FPS`, `Padanan tepat | 96%`, `.pixel-hud`, `.pixel-stat-num`.
-   - Kod pelajar & token data: contoh `ADAM-1234`, `DEMO-1234`, `.pixel-code`, slot digit `.pin-box`.
-   - Bilangan ringkas pada kad modul: contoh `27 isyarat`.
+1. **Di mana `CutePixel` MESTI digunakan (Pixel v2):**
+   - Tajuk utama & seksyen (`<h1>`–`<h3>`), butang CTA utama (`Mula Belajar Percuma`, `Cuba Kamera AI`, `Log Masuk`, `Daftar`), nama nod Peta Dunia BIM, dan tajuk kad peranan.
+   - Telemetri kamera & kuiz (`SIGN CILIK AI · KAMERA BIM`, `Sasaran: "TERIMA KASIH"`, `Syabas! +10 XP`, `96%`), kod pelajar (`ADAM-1234`), dan slot digit `.pin-box`.
 2. **Di mana `CutePixel` DILARANG digunakan:**
-   - Perenggan penerangan, arahan borang panjang, butang navigasi umum, atau tajuk halaman utama `<h1>` (untuk menjaga kebolehbacaan kanak-kanak dan pengguna skrin kecil).
+   - Perenggan penerangan berbilang baris, arahan borang panjang, jadual data portal dewasa (`guardian/*`, `admin/*`), atau kapsyen mikro di bawah `14px` — sentiasa guna **`Nunito`** untuk kebolehbacaan kanak-kanak dan pengguna PPKI.
 3. **Skala Saiz Responsif:**
    - Gunakan `clamp(min, fluid, max)` dengan syarat **`max <= 2.5 * min`** (WCAG 1.4.4 supaya zum pelayar 200% tidak terhalang).
    - Hadkan panjang baris perenggan utama kepada `50ch`–`62ch` (`max-width: 52ch`).
@@ -146,10 +146,65 @@ Sentiasa guna komponen Blade [sc-icon.blade.php](file:///f:/gesture%20speak/gest
 Sebelum menamatkan sebarang kerja UI baharu atau penyelarasan halaman sedia ada (`learn/*`, `quiz/*`, `guardian/*`, `admin/*`):
 
 1. **Semak Token & Jenama:** Tiada nama *GestureSpeak*, tiada ungu generik `#6c5ce7`/`#8b5cf6`, tiada emoji UI gantian kepada `<x-sc-icon>`.
-2. **Semak Tipografi & Sudut:** Berat fon tajuk `600`, `CutePixel` hanya pada kod/telemetri pendek, jejari tersarang mematuhi skala (`20 -> 16/12 -> 8/10`).
+2. **Semak Tipografi & Sudut:** `CutePixel` digunakan secara konsisten untuk tajuk, butang CTA, nod peta & telemetri pendek, manakala `Nunito` digunakan untuk perenggan & label borang; jejari tersarang mematuhi skala (`20 -> 16/12 -> 8/10`).
 3. **Semak Responsif & Visual:** Ujian paparan pada lebar `1440px` dan `390px` menunjukkan `scrollWidth === clientWidth`, tiada butang terkeluar daripada bekasnya, dan tiada teks terpotong.
 4. **Semak Kebolehcapaian & Teks Entiti:** Label `<label for>` lengkap, `:focus-visible` jelas, dan patuhi jangkaan teks ujian Laravel (maklumkan atau selaraskan dengan teliti jika ujian sedia ada seperti [ExampleTest.php](file:///f:/gesture%20speak/gesturespeak-v2/tests/Feature/ExampleTest.php) memeriksa rentetan HTML khusus).
 5. **Jalankan Verifikasi:**
    - `php artisan view:cache` & `php artisan view:clear`
    - `php artisan test`
    - `node --test tests/js/*.test.mjs` (jika menyentuh JS kamera/kuiz)
+
+---
+
+## 9. Keputusan Reka Bentuk Pixel v2, 7 Modul BIM & Aliran Kuiz (*Project Memory*)
+
+Seksyen ini merekodkan keputusan seni bina UX & visual yang telah dipersetujui bagi mengelakkan reka bentuk kembali menjadi templat generik dan memastikan konsistensi merentas FigCraft dan kod Laravel.
+
+### A. Rujukan Fail Reka Bentuk Rasmi
+- **Master Design System (FigCraft):** `F:\figcraft\sign cilik.figcraft` (37 skrin Desktop tersusun mengikut peranan merentas 5 baris + Page 2: 10 skrin Mobile `390px`).
+- **Aset Bintang Piksel:** `public/media/icons/star-gold-pixel.svg`, `star-empty-pixel.svg`, `star-sparkle-pixel.svg`.
+- **Avatar Chibi Pakaian Tradisional Malaysia (6 watak):** `Faris` (Baju Melayu), `Aisyah` (Baju Kurung), `Mei` (Cheongsam), `Kavya` (Saree), `Elvin` (Baju Iban), `Elena` (Sinuangga). Guna versi **kepala sahaja (*head-only*)** di dalam lencana kecil dan avatar profil supaya wajah kekal jelas.
+
+### B. Laman Utama (`Home` — Pixel v2 Unslopped)
+1. **Pentas Hero Konsol Kamera AI GBA:** Fokus tunggal di sebelah kanan yang memaparkan mod `LANGSUNG`, sasaran isyarat (`Sasaran: "TERIMA KASIH"`), ganjaran (`Syabas! +10 XP`), pemprosesan dalam pelayar mesra PDPA, maskot `Kiko Happy`, dan meter padanan `96%`.
+2. **Barisan 6 Avatar Chibi:** Dipaparkan kemas di bawah 2 butang CTA hero (`Mula Belajar Percuma` + `Cuba Kamera AI`).
+3. **Peta Perjalanan Dunia BIM Gaya Overworld GBA** *(menggantikan grid kad putih rata)*:
+   - Latar langit lembut `#F0F9FF`, sempadan `#BAE6FD`, awan piksel putih & semak piksel hijau 2-lapis.
+   - Laluan titik melengkung mengikut status: hijau selesai (`#22C55E`) → biru aktif (`#38BDF8`) → kelabu akan datang (`#CBD5E1`).
+   - 7 nod bulatan 3D gaya Duolingo + 1 nod segiempat emas **`Piala Kuiz`** di hujung laluan.
+4. **Susunan Peranan Asimetri:** Kad sorotan besar biru laut (`#132F4C`) bersama `Kiko Trophy` untuk **Murid (5–12 tahun)** di kiri, dan 2 kad padat bertingkat untuk **Ibu Bapa** serta **Guru PPKI & KPM** di kanan.
+
+### C. Senarai Rasmi 7 Modul BIM (90 Isyarat — Rujuk `LearningContentSeeder.php`)
+Jangan tertinggal modul ke-7 (**Perkataan Asas**). Semua peta dunia, Pusat Belajar, dan Lobi Kuiz wajib memaparkan **7 modul** ini:
+
+| # | Modul | Slug | Jumlah Isyarat | Ikon Piksel |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | **Huruf A–Z** | `huruf` | 26 isyarat | `icon-abjad-nombor` |
+| 2 | **Nombor 0–10** | `nombor` | 11 isyarat | `icon-nombor` |
+| 3 | **Salam & Ucapan** | `salam` | 7 isyarat | `icon-ucapan` |
+| 4 | **Keluarga** | `keluarga` | 8 isyarat | `icon-keluarga` |
+| 5 | **Perasaan** | `perasaan` | 7 isyarat | `icon-perasaan` |
+| 6 | **Soalan** | `soalan` | 7 isyarat | `icon-soalan` |
+| 7 | **Perkataan Asas** | `perkataan` | 24 isyarat | `icon-buku` |
+| — | **Piala Kuiz** *(Cabaran Akhir)* | `quiz` | Campuran 7 modul | `icon-trofi` |
+
+### D. Aliran 2 Lapisan Kuiz & Peraturan Mesra Kanak-Kanak
+- **TIDAK perlu tamat semua 7 modul untuk bermain kuiz:**
+  1. **Lapisan 1 — Kuiz Per Modul & Lobi Kuiz (Sentiasa Terbuka):** Tab **Kuiz** di navbar sentiasa membenarkan murid memilih mana-mana daripada 7 modul **serta Latihan Khas Guru** pada bila-bila masa. Selain itu, nod terakhir di dalam **Laluan Langkah Duolingo** bagi *setiap modul* terus menghubungkan murid ke **Mini-Kuiz Modul** tersebut untuk meraih 1–3 bintang.
+  2. **Lapisan 2 — `Piala Kuiz` (`Cabaran Akhir`) di Hujung Peta Dunia BIM:** Melambangkan **Kuiz Campuran Master BIM** merentas kesemua 7 modul sebagai matlamat penutup perjalanan.
+- **Tiada Sistem Nyawa / Hati (`No Hearts ♥`):** Dilarang menggunakan penalti nyawa dalam kuiz. Gunakan pengukuhan positif sahaja: **Kombo + `+XP` + `1–3 Bintang`** supaya murid 5–12 tahun (termasuk PPKI) tidak takut mencuba.
+- **4 Mod Kuiz Rasmi:**
+  1. **Pilihan Jawapan** *(Choice)*
+  2. **Mengeja** *(Spelling — tema Warm Amber/Woodblock `#D97706` / `#FEF3C7`, bukan ungu)*
+  3. **Kamera AI** *(MediaPipe 21 titik sendi dalam pelayar)*
+  4. **Padan Pasangan** *(Match Pair — susun atur 3 lajur di desktop dengan pemain video BIM besar di tengah; pemain video di atas + 2 lajur di mudah alih)*
+- **Pematuhan PDPA:** Tiada medan MyKad/IC pada mana-mana borang pendaftaran atau profil; pemprosesan kamera AI berlaku 100% dalam pelayar tanpa menghantar video muka kanak-kanak ke pelayan.
+
+### E. Portal Ibu Bapa & Portal Guru (Mod Dewasa — Pixel v2)
+- **Asingkan Baris & Pengalaman:** Ibu Bapa (Baris 3, `18–23`) dan Guru PPKI/KPM (Baris 4, `24–30`) mempunyai papan pemuka tersendiri yang tenang (`#FFFDF7` + kad putih halus `1px`, tiada maskot Kiko, tiada ungu `#6c5ce7`, tiada emoji UI).
+- **Portal Ibu Bapa (`Profile Switcher` + 1 Kad Fokus Aktif):**
+  - Gunakan bar butang **Pilih Profil Anak** di atas (`Adam · 8 thn ●`, `Siti · 6 thn`, `Amir · 10 thn`, `+ Tambah Anak`) supaya paparan kekal kemas dan tinggi skrin sentiasa tetap sama ada keluarga mempunyai 1 hingga 6+ orang anak.
+  - Memilih profil anak akan menukar **Kad Fokus Anak** (kemajuan BIM, kod pelajar sebaris `ADAM-1234`, `Buka Mod Murid`, `Laporan Terperinci`, `Urus Profil & PIN`) **dan** senarai **Aktiviti Latihan Terkini** di bawah kepada anak yang dipilih sahaja.
+- **Popover Natif untuk Mesej & Bimbingan (`modern-web-guidance`):**
+  - Pindahkan teks panjang **Pesanan Guru** (Ibu Bapa) dan **Nota Perlu Bimbingan** (Guru) ke dalam HTML `popover="auto"` atas permintaan (dicetus oleh butang `● Pesanan Guru (1)` / `● Bimbingan` dengan `popovertarget`, tanpa mencampur `popovertarget` + `commandfor` pada butang sama, dan polyfill `@oddbird/popover-polyfill` bersyarat hanya jika `!Object.hasOwn(HTMLElement.prototype, "popover")`).
+- **Dialog & Pengurusan Murid:** Borang `Tulis Ulasan & Kerja Rumah` (7 modul BIM + templat pantas) menggunakan `<dialog>` natif; pengurusan anak (`Urus Profil, PIN & Pautan`) membezakan tindakan selamat (`Nyahpaut daripada portal saya`) dengan tindakan kekal (`Padam Akaun Murid Secara Kekal`); guru juga mempunyai paparan **Slip Kod Pelajar Sedia Cetak A4** dengan ruang PIN tulis tangan (`_ _ _ _`).

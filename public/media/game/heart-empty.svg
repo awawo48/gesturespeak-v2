@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <title>Sign Cilik 8-Bit Heart Empty</title>
+  <rect x="4" y="3" width="6" height="2" fill="#16324f"/>
+  <rect x="14" y="3" width="6" height="2" fill="#16324f"/>
+  <rect x="2" y="5" width="2" height="6" fill="#16324f"/>
+  <rect x="10" y="5" width="4" height="2" fill="#16324f"/>
+  <rect x="20" y="5" width="2" height="6" fill="#16324f"/>
+  <rect x="4" y="11" width="2" height="3" fill="#16324f"/>
+  <rect x="18" y="11" width="2" height="3" fill="#16324f"/>
+  <rect x="6" y="14" width="2" height="2" fill="#16324f"/>
+  <rect x="16" y="14" width="2" height="2" fill="#16324f"/>
+  <rect x="8" y="16" width="2" height="2" fill="#16324f"/>
+  <rect x="14" y="16" width="2" height="2" fill="#16324f"/>
+  <rect x="10" y="18" width="4" height="3" fill="#16324f"/>
+  <!-- Hollow Interior -->
+  <rect x="4" y="5" width="6" height="6" fill="#334155"/>
+  <rect x="14" y="5" width="6" height="6" fill="#334155"/>
+  <rect x="10" y="7" width="4" height="11" fill="#334155"/>
+  <rect x="6" y="11" width="12" height="3" fill="#334155"/>
+  <rect x="8" y="14" width="8" height="2" fill="#334155"/>
+  <rect x="10" y="16" width="4" height="2" fill="#334155"/>
+</svg>

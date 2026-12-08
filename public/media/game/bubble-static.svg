@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="144" height="64" viewBox="0 0 144 64">
+  <title>bubble-static</title>
+  <g id="bubble-static">
+    <rect id="outline-core" x="10" y="2" width="124" height="60" fill="#16324f"/>
+    <rect id="outline-step1" x="6" y="4" width="132" height="56" fill="#16324f"/>
+    <rect id="outline-step2" x="4" y="6" width="136" height="52" fill="#16324f"/>
+    <rect id="outline-step3" x="2" y="10" width="140" height="44" fill="#16324f"/>
+    <rect id="rim-core" x="10" y="4" width="124" height="56" fill="#26b0e5"/>
+    <rect id="rim-step1" x="6" y="6" width="132" height="52" fill="#26b0e5"/>
+    <rect id="rim-step2" x="4" y="10" width="136" height="44" fill="#26b0e5"/>
+    <rect id="top-highlight-1" x="12" y="4" width="120" height="4" fill="#58caf3"/>
+    <rect id="top-highlight-2" x="8" y="6" width="128" height="2" fill="#58caf3"/>
+    <rect id="plate-bevel-1" x="14" y="10" width="116" height="44" fill="#58caf3"/>
+    <rect id="plate-bevel-2" x="10" y="12" width="124" height="40" fill="#58caf3"/>
+    <rect id="center-plate-1" x="16" y="12" width="112" height="40" fill="#ffffff"/>
+    <rect id="center-plate-2" x="12" y="14" width="120" height="36" fill="#ffffff"/>
+    <rect id="shine-top-1" x="12" y="6" width="16" height="4" fill="#ffffff"/>
+    <rect id="shine-top-2" x="8" y="10" width="6" height="4" fill="#ffffff"/>
+    <rect id="shine-tail" x="28" y="6" width="10" height="4" fill="#58caf3"/>
+    <rect id="shine-dot" x="32" y="6" width="4" height="2" fill="#ffffff"/>
+    <rect id="shine-br-1" x="124" y="54" width="8" height="4" fill="#58caf3"/>
+    <rect id="shine-br-2" x="128" y="54" width="4" height="2" fill="#ffffff"/>
+  </g>
+</svg>

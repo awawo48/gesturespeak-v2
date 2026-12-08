@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+  <title>cannon-turret</title>
+  <g id="cannon-turret">
+    <rect id="muzzle-tip-bg" x="30" y="2" width="4" height="4" fill="#16324f"/>
+    <rect id="muzzle-mid-bg" x="26" y="4" width="12" height="4" fill="#16324f"/>
+    <rect id="muzzle-base-bg" x="22" y="6" width="20" height="8" fill="#16324f"/>
+    <rect id="muzzle-star-tip" x="30" y="4" width="4" height="2" fill="#ffe942"/>
+    <rect id="muzzle-star-mid" x="26" y="6" width="12" height="6" fill="#ffe942"/>
+    <rect id="muzzle-star-wide" x="24" y="8" width="16" height="4" fill="#ffe942"/>
+    <rect id="muzzle-star-shade" x="24" y="10" width="16" height="2" fill="#eab308"/>
+    <rect id="muzzle-glint" x="28" y="6" width="4" height="2" fill="#ffffff"/>
+    <rect id="barrel-bg" x="24" y="14" width="16" height="18" fill="#16324f"/>
+    <rect id="barrel-fill" x="26" y="14" width="12" height="18" fill="#26b0e5"/>
+    <rect id="barrel-hi" x="26" y="14" width="4" height="18" fill="#58caf3"/>
+    <rect id="barrel-glint" x="28" y="16" width="2" height="8" fill="#ffffff"/>
+    <rect id="barrel-band-bg" x="22" y="20" width="20" height="6" fill="#16324f"/>
+    <rect id="barrel-band-gold" x="24" y="22" width="16" height="2" fill="#ffe942"/>
+    <rect id="dome-bg-1" x="20" y="28" width="24" height="22" fill="#16324f"/>
+    <rect id="dome-bg-2" x="16" y="32" width="32" height="18" fill="#16324f"/>
+    <rect id="dome-bg-3" x="12" y="36" width="40" height="14" fill="#16324f"/>
+    <rect id="dome-fill-1" x="20" y="30" width="24" height="18" fill="#26b0e5"/>
+    <rect id="dome-fill-2" x="16" y="34" width="32" height="14" fill="#26b0e5"/>
+    <rect id="dome-fill-3" x="14" y="38" width="36" height="10" fill="#26b0e5"/>
+    <rect id="dome-hi-1" x="20" y="30" width="10" height="4" fill="#58caf3"/>
+    <rect id="dome-hi-2" x="16" y="34" width="8" height="8" fill="#58caf3"/>
+    <rect id="dome-hi-3" x="14" y="38" width="4" height="8" fill="#58caf3"/>
+    <rect id="dome-glint-1" x="20" y="32" width="4" height="2" fill="#ffffff"/>
+    <rect id="dome-glint-2" x="18" y="34" width="2" height="4" fill="#ffffff"/>
+    <rect id="emblem-bg-v" x="28" y="36" width="8" height="10" fill="#16324f"/>
+    <rect id="emblem-bg-h" x="26" y="38" width="12" height="6" fill="#16324f"/>
+    <rect id="emblem-star-v" x="30" y="38" width="4" height="6" fill="#ffe942"/>
+    <rect id="emblem-star-h" x="28" y="40" width="8" height="2" fill="#ffe942"/>
+    <rect id="emblem-center" x="30" y="40" width="2" height="2" fill="#ffffff"/>
+    <rect id="base-upper" x="10" y="48" width="44" height="6" fill="#16324f"/>
+    <rect id="base-lower" x="6" y="54" width="52" height="8" fill="#16324f"/>
+    <rect id="base-shadow" x="8" y="58" width="48" height="2" fill="#0f2238"/>
+    <rect id="base-trim" x="12" y="50" width="40" height="2" fill="#26b0e5"/>
+    <rect id="rivet-left" x="12" y="56" width="4" height="2" fill="#22c55e"/>
+    <rect id="rivet-center" x="30" y="56" width="4" height="2" fill="#ffe942"/>
+    <rect id="rivet-right" x="48" y="56" width="4" height="2" fill="#22c55e"/>
+  </g>
+</svg>

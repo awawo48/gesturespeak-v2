@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <g id="icon-permainan-pixel">
+    <!-- Row 2 (y=16): Shoulder bumper top outlines -->
+    <rect x="16" y="16" width="24" height="8" fill="#132F4C"/>
+    <rect x="88" y="16" width="24" height="8" fill="#132F4C"/>
+
+    <!-- Row 3 (y=24): Gold shoulder bumpers + top bridge outline -->
+    <rect x="8" y="24" width="8" height="8" fill="#132F4C"/>
+    <rect x="16" y="24" width="24" height="8" fill="#FFE14D"/>
+    <rect x="40" y="24" width="48" height="8" fill="#132F4C"/>
+    <rect x="88" y="24" width="24" height="8" fill="#FFE14D"/>
+    <rect x="112" y="24" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 4 (y=32): Top controller rim + crisp highlight -->
+    <rect x="0" y="32" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="32" width="104" height="8" fill="#7DD3FC"/>
+    <rect x="112" y="32" width="8" height="8" fill="#0284C7"/>
+    <rect x="120" y="32" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 5 (y=40): D-pad top + Gold top button -->
+    <rect x="0" y="40" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="40" width="8" height="8" fill="#7DD3FC"/>
+    <rect x="16" y="40" width="8" height="8" fill="#38BDF8"/>
+    <rect x="24" y="40" width="8" height="8" fill="#132F4C"/>
+    <rect x="32" y="40" width="64" height="8" fill="#38BDF8"/>
+    <rect x="96" y="40" width="8" height="8" fill="#FFE14D"/>
+    <rect x="104" y="40" width="8" height="8" fill="#38BDF8"/>
+    <rect x="112" y="40" width="8" height="8" fill="#0284C7"/>
+    <rect x="120" y="40" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 6 (y=48): D-pad center bar + Left/Right action buttons -->
+    <rect x="0" y="48" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="48" width="8" height="8" fill="#38BDF8"/>
+    <rect x="16" y="48" width="24" height="8" fill="#132F4C"/>
+    <rect x="40" y="48" width="48" height="8" fill="#38BDF8"/>
+    <rect x="88" y="48" width="8" height="8" fill="#FFFDF7"/>
+    <rect x="96" y="48" width="8" height="8" fill="#38BDF8"/>
+    <rect x="104" y="48" width="8" height="8" fill="#22C55E"/>
+    <rect x="112" y="48" width="8" height="8" fill="#0284C7"/>
+    <rect x="120" y="48" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 7 (y=56): D-pad bottom + Start/Select + Gold bottom button -->
+    <rect x="0" y="56" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="56" width="16" height="8" fill="#38BDF8"/>
+    <rect x="24" y="56" width="8" height="8" fill="#132F4C"/>
+    <rect x="32" y="56" width="24" height="8" fill="#38BDF8"/>
+    <rect x="56" y="56" width="16" height="8" fill="#132F4C"/>
+    <rect x="72" y="56" width="24" height="8" fill="#38BDF8"/>
+    <rect x="96" y="56" width="8" height="8" fill="#FFE14D"/>
+    <rect x="104" y="56" width="8" height="8" fill="#38BDF8"/>
+    <rect x="112" y="56" width="8" height="8" fill="#0284C7"/>
+    <rect x="120" y="56" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 8 (y=64): Lower body -->
+    <rect x="0" y="64" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="64" width="96" height="8" fill="#38BDF8"/>
+    <rect x="104" y="64" width="16" height="8" fill="#0284C7"/>
+    <rect x="120" y="64" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 9 (y=72): Center bridge bottom outline -->
+    <rect x="0" y="72" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="72" width="32" height="8" fill="#38BDF8"/>
+    <rect x="40" y="72" width="48" height="8" fill="#132F4C"/>
+    <rect x="88" y="72" width="16" height="8" fill="#38BDF8"/>
+    <rect x="104" y="72" width="16" height="8" fill="#0284C7"/>
+    <rect x="120" y="72" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 10 (y=80): Left & right pixel grips -->
+    <rect x="0" y="80" width="8" height="8" fill="#132F4C"/>
+    <rect x="8" y="80" width="16" height="8" fill="#38BDF8"/>
+    <rect x="24" y="80" width="8" height="8" fill="#0284C7"/>
+    <rect x="32" y="80" width="8" height="8" fill="#132F4C"/>
+    <rect x="88" y="80" width="8" height="8" fill="#132F4C"/>
+    <rect x="96" y="80" width="24" height="8" fill="#0284C7"/>
+    <rect x="120" y="80" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 11 (y=88): Grip lower taper -->
+    <rect x="8" y="88" width="8" height="8" fill="#132F4C"/>
+    <rect x="16" y="88" width="16" height="8" fill="#0284C7"/>
+    <rect x="32" y="88" width="8" height="8" fill="#132F4C"/>
+    <rect x="88" y="88" width="8" height="8" fill="#132F4C"/>
+    <rect x="96" y="88" width="16" height="8" fill="#0284C7"/>
+    <rect x="112" y="88" width="8" height="8" fill="#132F4C"/>
+
+    <!-- Row 12 (y=96): Grip bottom outlines -->
+    <rect x="16" y="96" width="16" height="8" fill="#132F4C"/>
+    <rect x="96" y="96" width="16" height="8" fill="#132F4C"/>
+  </g>
+</svg>

@@ -73,6 +73,15 @@ function createRetroAudio() {
             tone(880, 1175, 0.12, "square", 0.06, 0.12);
         },
         playBounce: () => tone(210, 310, 0.13, "triangle", 0.06),
+        playHurt: () => {
+            tone(260, 120, 0.14, "sawtooth", 0.08);
+            tone(160, 90, 0.16, "square", 0.06, 0.09);
+        },
+        playGameOver: () => {
+            [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
+                tone(f, f * 0.94, 0.18, "sawtooth", 0.07, idx * 0.14);
+            });
+        },
         playVictory: () => {
             [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
                 tone(f, f, 0.16, "square", 0.07, idx * 0.12);
@@ -81,8 +90,8 @@ function createRetroAudio() {
     };
 }
 
-function speakMalay(text) {
-    if (!text) return;
+function speakMalay(text, isMuted = false) {
+    if (!text || isMuted) return;
     if (window.Kiko && typeof window.Kiko.speak === "function") {
         window.Kiko.speak(text);
         return;
@@ -108,8 +117,10 @@ export async function initBubbleGame(config) {
 
     const hudPoppedEl = document.getElementById("hud-popped-count");
     const hudSegmentsEl = document.getElementById("hud-segments");
+    const hudLivesEl = document.getElementById("hud-lives");
     const hudComboEl = document.getElementById("hud-combo");
     const hudScoreEl = document.getElementById("hud-score");
+    const btnPause = document.getElementById("btn-pause-toggle");
     const btnSound = document.getElementById("btn-sound-toggle");
 
     const pipContainer = document.getElementById("pip-container");
@@ -124,6 +135,7 @@ export async function initBubbleGame(config) {
 
     const hintCard = document.getElementById("pip-hint-card");
     const hintWordEl = document.getElementById("hint-word");
+    const hintCountdownEl = document.getElementById("hint-countdown");
     const hintInstrEl = document.getElementById("hint-instructions");
     const hintImgEl = document.getElementById("hint-img");
     const hintVideoEl = document.getElementById("hint-video");
@@ -146,8 +158,9 @@ export async function initBubbleGame(config) {
         pool,
         totalBubbles: 10,
         maxActive: 3,
+        maxLives: 3,
         holdDurationMs: 750,
-        baseFallSpeed: config.stage === "huruf" ? 44 : (config.stage === "nombor" ? 40 : 36),
+        baseFallSpeed: config.stage === "huruf" ? 28 : (config.stage === "nombor" ? 25 : 22),
     });
 
     const knn = new KnnClassifier(5);
@@ -155,19 +168,38 @@ export async function initBubbleGame(config) {
     const segmenter = new MotionSegmenter();
     const dynamicEngine = new DynamicGestureEngine({ audience: "student" });
 
-    const kikoHappyImg = new Image();
-    const kikoCelebrateImg = new Image();
-    if (config.assets?.kikoHappy) kikoHappyImg.src = config.assets.kikoHappy;
-    if (config.assets?.kikoCelebrate) kikoCelebrateImg.src = config.assets.kikoCelebrate;
+    const loadSprite = src => {
+        const img = new Image();
+        if (src) img.src = src;
+        return img;
+    };
+    const isSpriteReady = img => Boolean(img && img.complete && img.naturalWidth > 0);
+
+    const avatarIdleImg = loadSprite(config.assets?.avatarIdle);
+    const avatarSideImg = loadSprite(config.assets?.avatarSide || config.assets?.avatarIdle);
+    const avatarMoveImg = loadSprite(config.assets?.avatarMove);
+    const avatarBackImg = loadSprite(config.assets?.avatarBack || config.assets?.avatarIdle);
+    const avatarFireImg = loadSprite(config.assets?.avatarFire);
+    const bubbleStaticImg = loadSprite(config.assets?.bubbleStatic);
+    const bubbleLockedImg = loadSprite(config.assets?.bubbleLocked);
+    const bubbleDynamicImg = loadSprite(config.assets?.bubbleDynamic);
+    const starWandImg = loadSprite(config.assets?.starWand || config.assets?.cannonTurret);
+    const pixelCloudImg = loadSprite(config.assets?.pixelCloud);
+    const birdUpImg = loadSprite(config.assets?.birdUp);
+    const birdDownImg = loadSprite(config.assets?.birdDown);
 
     let cssW = 960;
     let cssH = 520;
-    let isDesktopPip = window.innerWidth >= 900;
+    const isDesktopPip = false; // Camera & hint rail are docked flush on the right outside the canvas
+    let avatarX = 340;
+    let avatarFacing = 1;
+    let avatarMoving = false;
     let activeStream = null;
     let handLandmarker = null;
     let faceLandmarker = null;
     let poseLandmarker = null;
     let running = false;
+    let manualPaused = false;
     let submitting = false;
     let lastFrameMs = 0;
     let lastInferMs = 0;
@@ -175,17 +207,37 @@ export async function initBubbleGame(config) {
     let latestFaceCtx = null;
     let latestPoseCtx = null;
     let prevPrimaryWrist = null;
-    let celebrateUntilMs = 0;
+    let fireUntilMs = 0;
+    let recoilUntilMs = 0;
+    let hurtUntilMs = 0;
     let aimAngle = -Math.PI / 2;
     let activeHintBubbleId = null;
+    let hintAutoCloseTimer = null;
+    let hintCountdownInterval = null;
 
     const lasers = [];
     const particles = [];
+    const popRings = [];
     const popTexts = [];
     const clouds = [
-        { x: 0.12, y: 42, w: 68, speed: 7 },
-        { x: 0.44, y: 74, w: 54, speed: 5 },
-        { x: 0.76, y: 36, w: 62, speed: 6 },
+        { x: 0.1, y: 36, w: 84, h: 34, speed: 7 },
+        { x: 0.44, y: 68, w: 68, h: 28, speed: 5 },
+        { x: 0.76, y: 28, w: 76, h: 30, speed: 6 },
+    ];
+    const birds = [
+        { x: 0.16, y: 88, speed: 34, dir: 1, phase: 0, scale: 1 },
+        { x: 0.62, y: 54, speed: 26, dir: -1, phase: 110, scale: 0.85 },
+        { x: 0.38, y: 126, speed: 40, dir: 1, phase: 220, scale: 0.9 },
+    ];
+    const grassFlowers = [
+        { x: 0.06, color: "#ffe942" },
+        { x: 0.16, color: "#ffffff" },
+        { x: 0.28, color: "#fb7185" },
+        { x: 0.43, color: "#ffe942" },
+        { x: 0.57, color: "#ffffff" },
+        { x: 0.72, color: "#fb7185" },
+        { x: 0.85, color: "#ffe942" },
+        { x: 0.94, color: "#58caf3" },
     ];
     const nightStars = Array.from({ length: 28 }, (_, i) => ({
         x: ((i * 97) % 94) / 100 + 0.03,
@@ -201,8 +253,47 @@ export async function initBubbleGame(config) {
     };
     syncSoundBtn();
     btnSound?.addEventListener("click", () => {
-        audio.toggleMute();
+        const mutedNow = audio.toggleMute();
+        if (mutedNow && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
         syncSoundBtn();
+    });
+
+    const isHintOpen = () => Boolean(hintCard && !hintCard.hidden);
+    const isGamePaused = () => running && (manualPaused || document.hidden || isHintOpen());
+
+    const syncPauseBtn = () => {
+        if (!btnPause) return;
+        const pausedNow = manualPaused || isHintOpen();
+        btnPause.setAttribute("aria-pressed", pausedNow ? "true" : "false");
+        btnPause.textContent = pausedNow ? "Sambung" : "Jeda";
+    };
+
+    btnPause?.addEventListener("click", () => {
+        if (!running) return;
+        if (isHintOpen()) {
+            renderHintCard(null);
+            manualPaused = false;
+        } else {
+            manualPaused = !manualPaused;
+        }
+        syncPauseBtn();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && running && !manualPaused) {
+            manualPaused = true;
+            syncPauseBtn();
+        }
+    });
+
+    window.addEventListener("keydown", e => {
+        if (!running || e.repeat || e.target?.matches?.("input, textarea, select")) return;
+        if (e.key === "p" || e.key === "P") {
+            manualPaused = !manualPaused;
+            syncPauseBtn();
+        }
     });
 
     const resizeStage = () => {
@@ -214,7 +305,6 @@ export async function initBubbleGame(config) {
         stageCanvas.height = Math.round(cssH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = false;
-        isDesktopPip = window.innerWidth >= 900;
     };
     window.addEventListener("resize", resizeStage);
     resizeStage();
@@ -222,24 +312,38 @@ export async function initBubbleGame(config) {
     btnPipSize?.addEventListener("click", () => {
         if (!pipContainer) return;
         const expanded = pipContainer.classList.toggle("is-expanded");
+        stageCanvas.closest(".arcade-stage-box")?.classList.toggle("is-pip-expanded", expanded);
         btnPipSize.textContent = expanded ? "Kecilkan" : "Besarkan";
+        resizeStage();
     });
+
+    const clearHintTimers = () => {
+        if (hintAutoCloseTimer) {
+            clearTimeout(hintAutoCloseTimer);
+            hintAutoCloseTimer = null;
+        }
+        if (hintCountdownInterval) {
+            clearInterval(hintCountdownInterval);
+            hintCountdownInterval = null;
+        }
+    };
 
     const renderHintCard = bubble => {
         if (!hintCard) return;
+        clearHintTimers();
         if (!bubble) {
             hintCard.hidden = true;
+            if (hintVideoEl) hintVideoEl.pause();
             activeHintBubbleId = null;
+            syncPauseBtn();
             return;
         }
         activeHintBubbleId = bubble.id;
         hintCard.hidden = false;
+        syncPauseBtn();
         if (hintWordEl) hintWordEl.textContent = `Sasaran: ${bubble.word}`;
         if (hintInstrEl) {
-            hintInstrEl.textContent = bubble.instructions ||
-                (bubble.is_static
-                    ? "Tiru bentuk jari di bawah dan tahan pegun ~0.8 saat di hadapan kamera."
-                    : "Ikuti gerakan tangan mengikut panduan lalu berhenti sekejap.");
+            hintInstrEl.textContent = "Tiru gaya ini";
         }
         if (hintVideoEl) {
             if (bubble.video) {
@@ -263,6 +367,18 @@ export async function initBubbleGame(config) {
         if (btnSwapBubble) {
             btnSwapBubble.hidden = !bubble.canSwap;
         }
+
+        let remainingSec = 5;
+        if (hintCountdownEl) hintCountdownEl.textContent = `${remainingSec}s`;
+        hintCountdownInterval = setInterval(() => {
+            remainingSec -= 1;
+            if (hintCountdownEl && remainingSec > 0) {
+                hintCountdownEl.textContent = `${remainingSec}s`;
+            }
+        }, 1000);
+        hintAutoCloseTimer = setTimeout(() => {
+            renderHintCard(null);
+        }, 5000);
     };
 
     const lowestActiveBubble = () => {
@@ -296,6 +412,19 @@ export async function initBubbleGame(config) {
         if (hudPoppedEl) hudPoppedEl.textContent = `${st.poppedCount} / ${st.totalBubbles}`;
         if (hudComboEl) hudComboEl.textContent = `${st.combo}x Kombo`;
         if (hudScoreEl) hudScoreEl.textContent = `+${st.score} XP`;
+        if (hudLivesEl && config.assets?.heartFull && config.assets?.heartEmpty) {
+            hudLivesEl.setAttribute("aria-label", `Nyawa: ${st.lives} daripada ${st.maxLives}`);
+            hudLivesEl.innerHTML = "";
+            for (let i = 1; i <= st.maxLives; i++) {
+                const img = document.createElement("img");
+                img.src = i <= st.lives ? config.assets.heartFull : config.assets.heartEmpty;
+                img.alt = "";
+                img.width = 20;
+                img.height = 20;
+                img.style.imageRendering = "pixelated";
+                hudLivesEl.appendChild(img);
+            }
+        }
         if (hudSegmentsEl) {
             const children = hudSegmentsEl.children;
             for (let i = 0; i < children.length; i++) {
@@ -314,35 +443,55 @@ export async function initBubbleGame(config) {
         }
     };
 
+    const setHoldBarRatio = ratio => {
+        if (!pipHoldFill) return;
+        const clamped = Math.max(0, Math.min(1, ratio));
+        pipHoldFill.style.transform = `scaleX(${clamped})`;
+    };
+
+    const getAvatarRunwayBounds = () => {
+        const minX = 56;
+        const maxX = isDesktopPip
+            ? Math.max(minX, Math.min(cssW * 0.64, cssW - 300))
+            : Math.max(minX, cssW - 56);
+        return { minX, maxX };
+    };
+
     const triggerPopVisuals = (bubble, xpGained) => {
         const grassY = cssH - 46;
-        const turretX = isDesktopPip ? cssW * 0.37 : cssW * 0.5;
+        const turretX = Math.round(avatarX + avatarFacing * 18);
         const turretY = grassY - 18;
         aimAngle = Math.atan2(bubble.y - turretY, bubble.x - turretX);
-        celebrateUntilMs = performance.now() + 750;
+        const now = performance.now();
+        fireUntilMs = now + 520;
+        if (!prefersReducedMotion) {
+            recoilUntilMs = now + 110;
+        }
 
-        lasers.push({ x1: turretX, y1: turretY - 12, x2: bubble.x, y2: bubble.y, ttl: 0.22 });
-        popTexts.push({ x: bubble.x, y: bubble.y, text: `+${xpGained} XP!`, ttl: 0.75 });
+        lasers.push({ x1: turretX, y1: turretY - 14, x2: bubble.x, y2: bubble.y, ttl: 0.22, maxTtl: 0.22 });
+        popTexts.push({ x: bubble.x, y: bubble.y - 6, text: `+${xpGained} XP`, ttl: 0.78 });
 
         if (!prefersReducedMotion) {
+            popRings.push({ x: bubble.x, y: bubble.y, r: 16, maxR: Math.max(bubble.width * 0.58, 48), ttl: 0.26, maxTtl: 0.26 });
             const colors = ["#ffe942", "#58caf3", "#22c55e", "#ffffff"];
-            for (let i = 0; i < 14; i++) {
-                const ang = (Math.PI * 2 * i) / 14;
-                const spd = 55 + (i % 3) * 35;
+            for (let i = 0; i < 16; i++) {
+                const ang = (Math.PI * 2 * i) / 16;
+                const spd = 64 + (i % 3) * 38;
                 particles.push({
                     x: bubble.x,
                     y: bubble.y,
                     vx: Math.cos(ang) * spd,
-                    vy: Math.sin(ang) * spd - 20,
+                    vy: Math.sin(ang) * spd - 26,
                     color: colors[i % colors.length],
-                    ttl: 0.48,
+                    size: i % 2 === 0 ? 6 : 4,
+                    ttl: 0.46,
                 });
             }
         }
 
         audio.playPew();
         audio.playPop();
-        speakMalay(bubble.word);
+        speakMalay(bubble.word, audio.isMuted());
         syncHud();
     };
 
@@ -549,7 +698,7 @@ export async function initBubbleGame(config) {
         const staticRes = session.applyStaticDetection({ detectedKey, confidence, dtMs });
         if (staticRes.poppedBubble) {
             if (pipDetectedEl) pipDetectedEl.textContent = `Tepat: ${staticRes.poppedBubble.word} (${confidence}%)`;
-            if (pipHoldFill) pipHoldFill.style.width = "100%";
+            setHoldBarRatio(1);
             triggerPopVisuals(staticRes.poppedBubble, staticRes.xpGained);
             session.spawnUpToMax(cssW, isDesktopPip);
             return;
@@ -562,16 +711,16 @@ export async function initBubbleGame(config) {
 
         if (locked) {
             const grassY = cssH - 46;
-            const turretX = isDesktopPip ? cssW * 0.37 : cssW * 0.5;
+            const turretX = Math.round(avatarX + avatarFacing * 18);
             aimAngle = Math.atan2(locked.y - (grassY - 18), locked.x - turretX);
-            const pct = Math.min(100, Math.round((locked.holdMs / 750) * 100));
+            const ratio = Math.min(1, locked.holdMs / 750);
             if (pipDetectedEl) pipDetectedEl.textContent = `Kunci: ${locked.word} (${confidence}%)`;
-            if (pipHoldFill) pipHoldFill.style.width = `${pct}%`;
+            setHoldBarRatio(ratio);
         } else {
             if (pipDetectedEl) {
                 pipDetectedEl.textContent = primaryHand ? "Cari isyarat buih..." : "Tunjukkan tangan di kamera";
             }
-            if (pipHoldFill) pipHoldFill.style.width = "0%";
+            setHoldBarRatio(0);
         }
     };
 
@@ -588,56 +737,513 @@ export async function initBubbleGame(config) {
         ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
     };
 
+    const drawPixelTree = (cx, baseY, scale, pal) => {
+        const px = Math.max(2, Math.round(scale * 4));
+        const x = Math.round(cx);
+        const y = Math.round(baseY);
+
+        // Trunk with dark navy pixel outline
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(x - px - 2, y - px * 4, px * 2 + 4, px * 4);
+        ctx.fillStyle = pal.trunk;
+        ctx.fillRect(x - px, y - px * 4, px * 2, px * 4);
+        ctx.fillStyle = pal.trunkShade;
+        ctx.fillRect(x, y - px * 4, px, px * 4);
+
+        // Stepped chunky 8-bit round canopy (outline -> shade -> base -> highlight)
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(x - px * 3 - 2, y - px * 8 - 2, px * 6 + 4, px * 4 + 4);
+        ctx.fillRect(x - px * 2 - 2, y - px * 10 - 2, px * 4 + 4, px * 2 + 2);
+        ctx.fillRect(x - px * 4 - 2, y - px * 7, px * 8 + 4, px * 3 + 2);
+
+        ctx.fillStyle = pal.canopyShade;
+        ctx.fillRect(x - px * 4, y - px * 7, px * 8, px * 3);
+        ctx.fillRect(x - px * 3, y - px * 8, px * 6, px * 4);
+
+        ctx.fillStyle = pal.canopy;
+        ctx.fillRect(x - px * 4, y - px * 7, px * 7, px * 2);
+        ctx.fillRect(x - px * 3, y - px * 8, px * 5, px * 3);
+        ctx.fillRect(x - px * 2, y - px * 10, px * 4, px * 2);
+
+        ctx.fillStyle = pal.canopyLight;
+        ctx.fillRect(x - px * 2, y - px * 10, px * 2, px);
+        ctx.fillRect(x - px * 3, y - px * 8, px * 2, px);
+    };
+
+    const drawPixelCottage = (x, baseY, pal) => {
+        const rx = Math.round(x);
+        const by = Math.round(baseY);
+        const w = 68;
+        const h = 38;
+        const topY = by - h;
+
+        // Chimney
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(rx + 46, topY - 26, 12, 18);
+        ctx.fillStyle = pal.roofShade;
+        ctx.fillRect(rx + 48, topY - 24, 8, 14);
+        // Subtle chimney smoke pixels
+        ctx.fillStyle = pal.smoke;
+        ctx.fillRect(rx + 50, topY - 32, 6, 4);
+        ctx.fillRect(rx + 54, topY - 38, 6, 4);
+
+        // Stepped pitched roof
+        const roofLayers = [
+            { dx: -6, dy: -4, rw: w + 12, rh: 8 },
+            { dx: -2, dy: -10, rw: w + 4, rh: 6 },
+            { dx: 4, dy: -16, rw: w - 8, rh: 6 },
+            { dx: 12, dy: -22, rw: w - 24, rh: 6 },
+        ];
+        ctx.fillStyle = "#16324f";
+        for (const r of roofLayers) {
+            ctx.fillRect(rx + r.dx - 2, topY + r.dy - 2, r.rw + 4, r.rh + 2);
+        }
+        for (let i = 0; i < roofLayers.length; i++) {
+            const r = roofLayers[i];
+            ctx.fillStyle = i % 2 === 0 ? pal.roof : pal.roofLight;
+            ctx.fillRect(rx + r.dx, topY + r.dy, r.rw, r.rh);
+        }
+
+        // Wall body
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(rx - 2, topY + 2, w + 4, h - 2);
+        ctx.fillStyle = pal.wall;
+        ctx.fillRect(rx, topY + 4, w, h - 4);
+        ctx.fillStyle = pal.wallShade;
+        ctx.fillRect(rx, topY + 4, w, 4);
+
+        // Door
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(rx + 26, by - 22, 16, 22);
+        ctx.fillStyle = pal.door;
+        ctx.fillRect(rx + 28, by - 20, 12, 20);
+        ctx.fillStyle = "#ffe942";
+        ctx.fillRect(rx + 36, by - 11, 2, 2);
+
+        // Two cozy pixel windows
+        const winXs = [rx + 8, rx + 48];
+        for (const wx of winXs) {
+            ctx.fillStyle = "#16324f";
+            ctx.fillRect(wx - 2, by - 24, 14, 14);
+            ctx.fillStyle = pal.window;
+            ctx.fillRect(wx, by - 22, 10, 10);
+            ctx.fillStyle = "#16324f";
+            ctx.fillRect(wx + 4, by - 22, 2, 10);
+            ctx.fillRect(wx, by - 18, 10, 2);
+        }
+    };
+
+    const drawPixelFence = (startX, count, baseY, pal) => {
+        const spacing = 16;
+        const postW = 6;
+        const postH = 16;
+        const sx = Math.round(startX);
+        const by = Math.round(baseY);
+        const totalW = (count - 1) * spacing + postW;
+
+        // Horizontal rails
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(sx - 2, by - 13, totalW + 4, 4);
+        ctx.fillRect(sx - 2, by - 6, totalW + 4, 4);
+        ctx.fillStyle = pal.fenceLight;
+        ctx.fillRect(sx, by - 12, totalW, 2);
+        ctx.fillRect(sx, by - 5, totalW, 2);
+
+        // Vertical wooden posts
+        for (let i = 0; i < count; i++) {
+            const px = sx + i * spacing;
+            ctx.fillStyle = "#16324f";
+            ctx.fillRect(px - 1, by - postH - 2, postW + 2, postH + 2);
+            ctx.fillStyle = pal.fence;
+            ctx.fillRect(px, by - postH, postW, postH);
+            ctx.fillStyle = pal.fenceLight;
+            ctx.fillRect(px, by - postH, 2, postH - 2);
+        }
+    };
+
+    const drawHorizonHills = grassY => {
+        const isNight = config.stage === "campuran";
+        const isWarm = config.stage === "nombor";
+
+        const pal = isNight
+            ? {
+                farHill: "#173752",
+                farHillTop: "#1f4766",
+                nearHill: "#1e4b5e",
+                nearHillTop: "#276175",
+                canopy: "#225c58",
+                canopyLight: "#2f7870",
+                canopyShade: "#164042",
+                trunk: "#5c3b24",
+                trunkShade: "#422918",
+                wall: "#334e6b",
+                wallShade: "#243b54",
+                roof: "#5c3a4f",
+                roofLight: "#734b63",
+                roofShade: "#402838",
+                door: "#4a3020",
+                window: "#ffe942",
+                smoke: "rgba(226, 232, 240, 0.24)",
+                fence: "#6b472b",
+                fenceLight: "#855a38",
+            }
+            : (isWarm
+                ? {
+                    farHill: "#a7d798",
+                    farHillTop: "#bfe4ad",
+                    nearHill: "#72bf78",
+                    nearHillTop: "#8ed48e",
+                    canopy: "#48a868",
+                    canopyLight: "#6fcf84",
+                    canopyShade: "#2f7d4d",
+                    trunk: "#9a6338",
+                    trunkShade: "#6e421e",
+                    wall: "#fff4de",
+                    wallShade: "#e8d6b7",
+                    roof: "#d96b43",
+                    roofLight: "#eb835b",
+                    roofShade: "#a84928",
+                    door: "#8c5630",
+                    window: "#fef08a",
+                    smoke: "rgba(255, 255, 255, 0.72)",
+                    fence: "#b57948",
+                    fenceLight: "#d49b6a",
+                }
+                : {
+                    farHill: "#8cd8a8",
+                    farHillTop: "#a8e6be",
+                    nearHill: "#5bc47d",
+                    nearHillTop: "#7ad996",
+                    canopy: "#39a864",
+                    canopyLight: "#65cf87",
+                    canopyShade: "#247a49",
+                    trunk: "#9a6338",
+                    trunkShade: "#6e421e",
+                    wall: "#fff8eb",
+                    wallShade: "#e6dcc8",
+                    roof: "#e06d4f",
+                    roofLight: "#f0876b",
+                    roofShade: "#b34b32",
+                    door: "#8c5630",
+                    window: "#bfe9ff",
+                    smoke: "rgba(255, 255, 255, 0.78)",
+                    fence: "#b57948",
+                    fenceLight: "#d49b6a",
+                });
+
+        // 1. Far stepped 8-bit rolling meadow hills
+        const farHills = [
+            { x: -0.02, w: 0.34, h: 52 },
+            { x: 0.28, w: 0.38, h: 64 },
+            { x: 0.62, w: 0.42, h: 56 },
+        ];
+        for (const h of farHills) {
+            const hx = Math.round(h.x * cssW);
+            const hw = Math.round(h.w * cssW);
+            ctx.fillStyle = pal.farHill;
+            ctx.fillRect(hx, grassY - Math.round(h.h * 0.55), hw, Math.round(h.h * 0.55));
+            ctx.fillRect(hx + 16, grassY - Math.round(h.h * 0.8), Math.max(24, hw - 32), Math.round(h.h * 0.25));
+            ctx.fillRect(hx + 34, grassY - h.h, Math.max(18, hw - 68), Math.round(h.h * 0.2));
+            // Sunlit top rim
+            ctx.fillStyle = pal.farHillTop;
+            ctx.fillRect(hx + 34, grassY - h.h, Math.max(18, hw - 68), 4);
+            ctx.fillRect(hx + 16, grassY - Math.round(h.h * 0.8), 18, 4);
+        }
+
+        // 2. Cozy village cottage on the right-side meadow rise (hidden on ultra-narrow widths)
+        if (cssW >= 420) {
+            drawPixelCottage(cssW * 0.76 - 34, grassY - 14, pal);
+        }
+
+        // 3. Near rolling meadow mounds
+        const nearHills = [
+            { x: -0.04, w: 0.28, h: 28 },
+            { x: 0.24, w: 0.24, h: 22 },
+            { x: 0.52, w: 0.28, h: 26 },
+            { x: 0.8, w: 0.24, h: 24 },
+        ];
+        for (const h of nearHills) {
+            const hx = Math.round(h.x * cssW);
+            const hw = Math.round(h.w * cssW);
+            ctx.fillStyle = pal.nearHill;
+            ctx.fillRect(hx, grassY - Math.round(h.h * 0.65), hw, Math.round(h.h * 0.65));
+            ctx.fillRect(hx + 12, grassY - h.h, Math.max(16, hw - 24), Math.round(h.h * 0.35));
+            ctx.fillStyle = pal.nearHillTop;
+            ctx.fillRect(hx + 12, grassY - h.h, Math.max(16, hw - 24), 4);
+        }
+
+        // 4. Chunky 8-bit pixel trees framing the meadow edges
+        drawPixelTree(cssW * 0.08, grassY - 4, 1.0, pal);
+        if (cssW >= 540) {
+            drawPixelTree(cssW * 0.17, grassY - 2, 0.78, pal);
+            drawPixelTree(cssW * 0.91, grassY - 4, 1.0, pal);
+        } else {
+            drawPixelTree(cssW * 0.9, grassY - 4, 0.85, pal);
+        }
+
+        // 5. Cozy wooden village fence segments along the grass line
+        drawPixelFence(cssW * 0.22, cssW >= 640 ? 6 : 4, grassY, pal);
+        if (cssW >= 560) {
+            drawPixelFence(cssW * 0.64, 5, grassY, pal);
+        }
+    };
+
+    const drawReticleCorners = (x, y, w, h, pad, color) => {
+        const len = 10;
+        const t = 3;
+        const lx = Math.round(x - pad);
+        const ty = Math.round(y - pad);
+        const rx = Math.round(x + w + pad);
+        const by = Math.round(y + h + pad);
+        ctx.fillStyle = color;
+        // Top-left
+        ctx.fillRect(lx, ty, len, t);
+        ctx.fillRect(lx, ty, t, len);
+        // Top-right
+        ctx.fillRect(rx - len, ty, len, t);
+        ctx.fillRect(rx - t, ty, t, len);
+        // Bottom-left
+        ctx.fillRect(lx, by - t, len, t);
+        ctx.fillRect(lx, by - len, t, len);
+        // Bottom-right
+        ctx.fillRect(rx - len, by - t, len, t);
+        ctx.fillRect(rx - t, by - len, t, len);
+    };
+
     const drawStage = (dtSec, nowMs) => {
         const grassY = cssH - 46;
+        ctx.imageSmoothingEnabled = false;
 
-        // 1. Sky backdrop
+        // 1. Sky backdrop (warm storybook skies harmonizing with 8-bit chibi avatars)
         const grad = ctx.createLinearGradient(0, 0, 0, grassY);
         if (config.stage === "campuran") {
-            grad.addColorStop(0, "#0f2238");
-            grad.addColorStop(1, "#16324f");
+            grad.addColorStop(0, "#10253f");
+            grad.addColorStop(1, "#1d3c61");
         } else if (config.stage === "nombor") {
             grad.addColorStop(0, "#fde68a");
-            grad.addColorStop(0.55, "#e0f2fe");
-            grad.addColorStop(1, "#f0f9ff");
+            grad.addColorStop(0.52, "#fef3c7");
+            grad.addColorStop(1, "#e0f2fe");
         } else {
-            grad.addColorStop(0, "#bae6fd");
-            grad.addColorStop(1, "#f0f9ff");
+            grad.addColorStop(0, "#bfe9ff");
+            grad.addColorStop(1, "#eff9ff");
         }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, cssW, grassY);
 
         if (config.stage === "campuran") {
+            // Stepped 8-bit crescent moon + twinkling pixel stars
+            const mx = Math.round(cssW - 86);
+            const my = 30;
+            ctx.fillStyle = "rgba(255, 233, 66, 0.18)";
+            ctx.fillRect(mx - 4, my - 4, 30, 36);
             ctx.fillStyle = "#ffe942";
-            for (const s of nightStars) {
+            ctx.fillRect(mx + 6, my, 16, 4);
+            ctx.fillRect(mx + 2, my + 4, 12, 4);
+            ctx.fillRect(mx, my + 8, 10, 12);
+            ctx.fillRect(mx + 2, my + 20, 12, 4);
+            ctx.fillRect(mx + 6, my + 24, 16, 4);
+
+            for (let i = 0; i < nightStars.length; i++) {
+                const s = nightStars[i];
+                ctx.fillStyle = i % 4 === 0 ? "#58caf3" : "#ffe942";
                 ctx.fillRect(Math.round(s.x * cssW), Math.round(s.y * grassY), s.size, s.size);
             }
+        } else {
+            // Stepped 8-bit warm pixel sun with pixel rays
+            const sx = Math.round(cssW - 84);
+            const sy = 26;
+            ctx.fillStyle = config.stage === "nombor"
+                ? "rgba(251, 191, 36, 0.3)"
+                : "rgba(255, 233, 66, 0.28)";
+            ctx.fillRect(sx - 6, sy - 6, 40, 40);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(sx + 12, sy - 10, 4, 6);
+            ctx.fillRect(sx + 12, sy + 32, 4, 6);
+            ctx.fillRect(sx - 10, sy + 12, 6, 4);
+            ctx.fillRect(sx + 32, sy + 12, 6, 4);
+            ctx.fillStyle = "#ffe942";
+            ctx.fillRect(sx + 4, sy, 20, 28);
+            ctx.fillRect(sx, sy + 4, 28, 20);
+            ctx.fillStyle = "#fffdf7";
+            ctx.fillRect(sx + 6, sy + 6, 8, 8);
         }
 
-        // 2. Pixel clouds
-        ctx.fillStyle = config.stage === "campuran" ? "rgba(226, 232, 240, 0.16)" : "rgba(255, 255, 255, 0.9)";
+        // 2. Pixel clouds (VectorCraft SVG with stepped pixel fallback)
+        const cloudReady = isSpriteReady(pixelCloudImg);
         for (const c of clouds) {
             if (!prefersReducedMotion && running) {
                 c.x += (c.speed * dtSec) / cssW;
-                if (c.x > 1.08) c.x = -0.12;
+                if (c.x > 1.08) c.x = -0.14;
             }
             const cx = Math.round(c.x * cssW);
-            ctx.fillRect(cx, c.y, c.w, 14);
-            ctx.fillRect(cx + 12, c.y - 8, c.w - 24, 10);
+            if (cloudReady) {
+                ctx.save();
+                ctx.globalAlpha = config.stage === "campuran" ? 0.26 : 0.94;
+                ctx.drawImage(pixelCloudImg, cx, c.y, c.w, c.h);
+                ctx.restore();
+            } else {
+                ctx.fillStyle = config.stage === "campuran" ? "rgba(226, 232, 240, 0.16)" : "rgba(255, 255, 255, 0.92)";
+                ctx.fillRect(cx, c.y + 8, c.w, 14);
+                ctx.fillRect(cx + 12, c.y, c.w - 24, 10);
+            }
         }
 
-        // 3. Two-layer GBA pixel grass floor
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(0, grassY, cssW, 46);
-        ctx.fillStyle = "#4ade80";
-        ctx.fillRect(0, grassY, cssW, 10);
-        ctx.fillStyle = "#15803d";
-        for (let gx = 0; gx < cssW; gx += 28) {
-            ctx.fillRect(gx, grassY + 10, 14, 6);
-        }
-        ctx.fillRect(0, grassY + 26, cssW, 20);
+        // 2b. Ambient 8-bit flying birds (day/morning) or drifting pixel fireflies (night)
+        if (config.stage === "campuran") {
+            ctx.save();
+            for (const b of birds) {
+                if (!prefersReducedMotion) {
+                    b.x += (b.speed * 0.45 * b.dir * dtSec) / cssW;
+                    if (b.x > 1.06) b.x = -0.06;
+                    if (b.x < -0.06) b.x = 1.06;
+                }
+                const fx = Math.round(b.x * cssW);
+                const fy = Math.round(b.y + Math.sin((nowMs + b.phase * 8) / 420) * 10);
+                ctx.shadowColor = "#ffe942";
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = "#ffe942";
+                ctx.fillRect(fx, fy, 4, 4);
+                ctx.fillStyle = "#58caf3";
+                ctx.fillRect(fx - b.dir * 5, fy + 2, 2, 2);
+            }
+            ctx.restore();
+        } else {
+            const birdsReady = isSpriteReady(birdUpImg) && isSpriteReady(birdDownImg);
+            for (const b of birds) {
+                if (!prefersReducedMotion) {
+                    b.x += (b.speed * b.dir * dtSec) / cssW;
+                    if (b.x > 1.08) b.x = -0.08;
+                    if (b.x < -0.08) b.x = 1.08;
+                }
+                const bx = Math.round(b.x * cssW);
+                const bob = prefersReducedMotion ? 0 : Math.round(Math.sin((nowMs + b.phase * 6) / 340) * 4);
+                const by = b.y + bob;
+                const flapUp = Math.floor((nowMs + b.phase) / 220) % 2 === 0;
+                const bw = Math.round(24 * b.scale);
+                const bh = Math.round(16 * b.scale);
 
-        // 4. Active star laser beams
+                ctx.save();
+                ctx.translate(bx, by);
+                if (b.dir < 0) ctx.scale(-1, 1);
+                if (birdsReady) {
+                    ctx.drawImage(flapUp ? birdUpImg : birdDownImg, -bw / 2, -bh / 2, bw, bh);
+                } else {
+                    ctx.fillStyle = "#16324f";
+                    ctx.fillRect(-6, -2, 12, 4);
+                    ctx.fillRect(-2, flapUp ? -6 : 2, 4, 4);
+                }
+                ctx.restore();
+            }
+        }
+
+        // 3. Cozy 8-bit village meadow horizon + lush grass & warm storybook earth runway
+        drawHorizonHills(grassY);
+
+        const isNightStage = config.stage === "campuran";
+        const isHurtFlash = !prefersReducedMotion && nowMs < hurtUntilMs;
+
+        // Crisp dark navy pixel horizon border separating background from turf
+        ctx.fillStyle = "#16324f";
+        ctx.fillRect(0, grassY - 2, cssW, 2);
+
+        // Lush stepped pixel grass edge
+        ctx.fillStyle = isHurtFlash ? "#d63031" : (isNightStage ? "#2d8a61" : "#4ade80");
+        ctx.fillRect(0, grassY, cssW, 8);
+
+        // Tiny 8-bit pixel meadow wildflowers along the grass edge
+        for (const fl of grassFlowers) {
+            const fx = Math.round(fl.x * cssW);
+            ctx.fillStyle = isNightStage ? "#144d38" : "#15803d";
+            ctx.fillRect(fx, grassY - 4, 2, 4);
+            ctx.fillStyle = fl.color;
+            ctx.fillRect(fx - 2, grassY - 6, 6, 4);
+        }
+
+        // Mid grass body & stepped overhang tufts
+        ctx.fillStyle = isNightStage ? "#1e6b4c" : "#22c55e";
+        ctx.fillRect(0, grassY + 8, cssW, 10);
+        ctx.fillStyle = isNightStage ? "#144d38" : "#15803d";
+        for (let gx = 0; gx < cssW; gx += 24) {
+            ctx.fillRect(gx, grassY + 12, 12, 8);
+            ctx.fillRect(gx + 12, grassY + 16, 12, 4);
+        }
+
+        // Warm storybook earth & cobble path underneath
+        ctx.fillStyle = isNightStage ? "#8a5c3a" : "#c08552";
+        ctx.fillRect(0, grassY + 20, cssW, 26);
+        ctx.fillStyle = isNightStage ? "#6c4529" : "#9a6338";
+        ctx.fillRect(0, grassY + 28, cssW, 18);
+        ctx.fillStyle = isNightStage ? "#4d2f1a" : "#6e421e";
+        ctx.fillRect(0, grassY + 38, cssW, 8);
+
+        // Subtle dark navy pixel shadow line under the grass overhang
+        ctx.fillStyle = "#16324f";
+        for (let gx = 0; gx < cssW; gx += 24) {
+            ctx.fillRect(gx, grassY + 20, 12, 2);
+            ctx.fillRect(gx + 12, grassY + 20, 12, 2);
+        }
+
+        // Stepped warm pixel pebbles & cobble highlights
+        for (let px = 6; px < cssW; px += 36) {
+            ctx.fillStyle = isNightStage ? "#a16e48" : "#d49b6a";
+            ctx.fillRect(px, grassY + 23, 10, 4);
+            ctx.fillStyle = isNightStage ? "#4d2f1a" : "#6e421e";
+            ctx.fillRect(px + 2, grassY + 27, 8, 2);
+
+            ctx.fillStyle = isNightStage ? "#8a5c3a" : "#c08552";
+            ctx.fillRect(px + 18, grassY + 32, 12, 4);
+            ctx.fillStyle = isNightStage ? "#3b2312" : "#573316";
+            ctx.fillRect(px + 20, grassY + 36, 10, 2);
+        }
+
+        // 4. Avatar horizontal movement along pixel grass runway + dotted aim-line
+        const st = session.getState();
+        const lockedBubble = st.activeBubbles.find(b => b.holdMs > 0) || null;
+        const focusBubble = lockedBubble || [...st.activeBubbles].sort((a, b) => b.y - a.y)[0] || null;
+        const { minX: runMinX, maxX: runMaxX } = getAvatarRunwayBounds();
+
+        if (!running) {
+            avatarX = Math.round((runMinX + runMaxX) / 2);
+            avatarMoving = false;
+        } else if (focusBubble && nowMs >= fireUntilMs) {
+            const desiredX = Math.max(runMinX, Math.min(runMaxX, focusBubble.x - 16));
+            const diffX = desiredX - avatarX;
+            if (Math.abs(diffX) > 4) {
+                avatarFacing = diffX >= 0 ? 1 : -1;
+                const step = Math.min(Math.abs(diffX), 185 * dtSec);
+                avatarX += Math.sign(diffX) * step;
+                avatarMoving = true;
+            } else {
+                avatarMoving = false;
+            }
+        } else {
+            avatarX = Math.max(runMinX, Math.min(runMaxX, avatarX));
+            avatarMoving = false;
+        }
+
+        const turretX = Math.round(avatarX + avatarFacing * 18);
+        const turretY = grassY - 18;
+
+        if (lockedBubble) {
+            const dx = lockedBubble.x - turretX;
+            const dy = lockedBubble.y - (turretY - 14);
+            const dist = Math.hypot(dx, dy);
+            const step = 16;
+            const steps = Math.max(2, Math.floor(dist / step));
+            ctx.save();
+            ctx.fillStyle = "#ffe942";
+            ctx.shadowColor = "#ffe942";
+            ctx.shadowBlur = 10;
+            for (let s = 2; s < steps; s++) {
+                const t = s / steps;
+                const ax = Math.round(turretX + dx * t) - 2;
+                const ay = Math.round((turretY - 14) + dy * t) - 2;
+                ctx.fillRect(ax, ay, 4, 4);
+            }
+            ctx.restore();
+        }
+
+        // 5. Active star laser beams
         for (let i = lasers.length - 1; i >= 0; i--) {
             const l = lasers[i];
             l.ttl -= dtSec;
@@ -646,6 +1252,17 @@ export async function initBubbleGame(config) {
                 continue;
             }
             ctx.save();
+            ctx.strokeStyle = "#58caf3";
+            ctx.lineWidth = 10;
+            ctx.setLineDash([12, 8]);
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.stroke();
+
+            // Glowing golden beam
+            ctx.shadowColor = "#ffe942";
+            ctx.shadowBlur = 20;
             ctx.strokeStyle = "#ffe942";
             ctx.lineWidth = 6;
             ctx.setLineDash([10, 6]);
@@ -653,74 +1270,134 @@ export async function initBubbleGame(config) {
             ctx.moveTo(l.x1, l.y1);
             ctx.lineTo(l.x2, l.y2);
             ctx.stroke();
+
+            // Bright core highlight
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = "#fffdf7";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(l.x1, l.y1);
+            ctx.lineTo(l.x2, l.y2);
+            ctx.stroke();
             ctx.restore();
         }
 
-        // 5. Kiko Star Turret
-        const turretX = Math.round(isDesktopPip ? cssW * 0.37 : cssW * 0.5);
-        const turretY = grassY - 18;
+        // 6. 8-Bit Star Wand (Kirby Star Rod style) + Animated Player Avatar (Idle / Move / Fire)
+        const flickOffset = nowMs < recoilUntilMs ? -6 : 0;
+        const wandReady = isSpriteReady(starWandImg);
         ctx.save();
-        ctx.translate(turretX, turretY - 12);
+        ctx.translate(turretX, turretY - 14);
         ctx.rotate(aimAngle + Math.PI / 2);
-        ctx.fillStyle = "#16324f";
-        ctx.fillRect(-7, -26, 14, 24);
-        ctx.fillStyle = "#ffe942";
-        ctx.fillRect(-5, -28, 10, 6);
+        if (wandReady) {
+            ctx.drawImage(starWandImg, -26, -46 + flickOffset, 52, 52);
+        } else {
+            ctx.fillStyle = "#26b0e5";
+            ctx.fillRect(-3, -24 + flickOffset, 6, 26);
+            ctx.fillStyle = "#ffe942";
+            ctx.fillRect(-7, -34 + flickOffset, 14, 12);
+        }
         ctx.restore();
 
-        const kikoImg = nowMs < celebrateUntilMs && kikoCelebrateImg.complete
-            ? kikoCelebrateImg
-            : kikoHappyImg;
-        if (kikoImg.complete && kikoImg.naturalWidth > 0) {
-            ctx.drawImage(kikoImg, turretX - 28, turretY - 34, 56, 56);
-        } else {
-            drawPixelBox(turretX - 24, turretY - 22, 48, 36, "#26b0e5", "#0f2238", 3);
+        const isFiring = nowMs < fireUntilMs;
+        const walkFrame = !prefersReducedMotion && avatarMoving && Math.floor(nowMs / 160) % 2 === 1;
+        const activeAvatarImg = isFiring && isSpriteReady(avatarFireImg)
+            ? avatarFireImg
+            : (avatarMoving
+                ? (walkFrame && isSpriteReady(avatarMoveImg) ? avatarMoveImg : (isSpriteReady(avatarSideImg) ? avatarSideImg : avatarIdleImg))
+                : (lockedBubble && isSpriteReady(avatarBackImg) ? avatarBackImg : avatarIdleImg));
+
+        if (isSpriteReady(activeAvatarImg)) {
+            const drawH = 80;
+            const ratio = activeAvatarImg.naturalWidth / activeAvatarImg.naturalHeight;
+            const drawW = Math.round(drawH * (Number.isFinite(ratio) && ratio > 0 ? ratio : 0.75));
+            const avCenterX = Math.round(avatarX - avatarFacing * 10);
+            const avTopY = Math.round(grassY - drawH + 10);
+            ctx.save();
+            ctx.translate(avCenterX, avTopY);
+            if (avatarFacing < 0) {
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(activeAvatarImg, -drawW / 2, 0, drawW, drawH);
+            ctx.restore();
+        } else if (!wandReady) {
+            drawPixelBox(Math.round(avatarX) - 24, turretY - 22, 48, 36, "#26b0e5", "#0f2238", 3);
         }
 
-        // 6. Active Bubbles
-        const st = session.getState();
+        // 7. Active Bubbles (VectorCraft SVG frames with graceful fallback)
         for (const b of st.activeBubbles) {
             const locked = b.holdMs > 0;
-            const bx = b.x - b.halfWidth;
-            const by = b.y - b.height / 2;
+            const bx = Math.round(b.x - b.halfWidth);
+            const by = Math.round(b.y - b.height / 2);
+            const bw = Math.round(b.width);
+            const bh = Math.round(b.height);
 
             // Pixel drop shadow
-            ctx.fillStyle = "rgba(15, 34, 56, 0.22)";
-            ctx.fillRect(Math.round(bx + 3), Math.round(by + 5), Math.round(b.width - 2), Math.round(b.height));
+            ctx.fillStyle = "rgba(15, 34, 56, 0.24)";
+            ctx.fillRect(bx + 4, by + 6, bw - 4, bh);
 
-            drawPixelBox(
-                bx,
-                by,
-                b.width,
-                b.height,
-                locked ? "#ffe942" : "#ffffff",
-                locked ? "#16324f" : (b.is_static ? "#26b0e5" : "#059669"),
-                3
-            );
+            const sprite = locked
+                ? bubbleLockedImg
+                : (b.is_static ? bubbleStaticImg : bubbleDynamicImg);
+
+            if (isSpriteReady(sprite)) {
+                ctx.drawImage(sprite, bx, by, bw, bh);
+            } else {
+                drawPixelBox(
+                    bx,
+                    by,
+                    bw,
+                    bh,
+                    locked ? "#ffe942" : "#ffffff",
+                    locked ? "#16324f" : (b.is_static ? "#26b0e5" : "#059669"),
+                    3
+                );
+            }
+
+            if (locked) {
+                const pulsePad = prefersReducedMotion ? 5 : (5 + Math.round(Math.sin(nowMs / 90) * 2));
+                drawReticleCorners(bx, by, bw, bh, pulsePad, "#ffe942");
+            }
 
             ctx.fillStyle = "#16324f";
-            ctx.font = "700 20px CutePixel, Fredoka, monospace";
+            ctx.font = "500 20px CutePixel, Fredoka, monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(b.word, Math.round(b.x), Math.round(b.y - (b.is_static ? 2 : 7)));
+            ctx.fillText(b.word, Math.round(b.x), Math.round(b.y - (b.is_static ? 1 : 7)));
 
             if (!b.is_static) {
                 ctx.fillStyle = "#065f46";
-                ctx.font = "700 10px Nunito, sans-serif";
-                ctx.fillText("GERAKAN", Math.round(b.x), Math.round(b.y + 15));
+                ctx.font = "600 12px Nunito, sans-serif";
+                ctx.fillText("Gerakan", Math.round(b.x), Math.round(b.y + 15));
             }
 
             if (locked) {
                 const ratio = Math.min(1, b.holdMs / 750);
-                const barW = b.width - 16;
-                ctx.fillStyle = "rgba(22, 50, 79, 0.2)";
-                ctx.fillRect(Math.round(bx + 8), Math.round(by + b.height - 10), Math.round(barW), 5);
-                ctx.fillStyle = "#16a34a";
-                ctx.fillRect(Math.round(bx + 8), Math.round(by + b.height - 10), Math.round(barW * ratio), 5);
+                const barW = bw - 20;
+                ctx.fillStyle = "rgba(15, 34, 56, 0.24)";
+                ctx.fillRect(bx + 10, by + bh - 10, barW, 5);
+                ctx.fillStyle = "#22c55e";
+                ctx.fillRect(bx + 10, by + bh - 10, Math.round(barW * ratio), 5);
             }
         }
 
-        // 7. Confetti particles & floating XP text
+        // 8. Pop shockwave rings, pixel confetti & floating XP text
+        for (let i = popRings.length - 1; i >= 0; i--) {
+            const r = popRings[i];
+            r.ttl -= dtSec;
+            if (r.ttl <= 0) {
+                popRings.splice(i, 1);
+                continue;
+            }
+            const progress = 1 - r.ttl / r.maxTtl;
+            const curR = Math.round(r.r + (r.maxR - r.r) * progress);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - progress);
+            ctx.strokeStyle = "#ffe942";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(Math.round(r.x - curR), Math.round(r.y - curR * 0.65), curR * 2, Math.round(curR * 1.3));
+            ctx.restore();
+        }
+
         for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
             p.ttl -= dtSec;
@@ -730,9 +1407,9 @@ export async function initBubbleGame(config) {
             }
             p.x += p.vx * dtSec;
             p.y += p.vy * dtSec;
-            p.vy += 120 * dtSec;
+            p.vy += 140 * dtSec;
             ctx.fillStyle = p.color;
-            ctx.fillRect(Math.round(p.x), Math.round(p.y), 6, 6);
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size || 6, p.size || 6);
         }
 
         for (let i = popTexts.length - 1; i >= 0; i--) {
@@ -742,11 +1419,28 @@ export async function initBubbleGame(config) {
                 popTexts.splice(i, 1);
                 continue;
             }
-            t.y -= 28 * dtSec;
-            ctx.fillStyle = config.stage === "campuran" ? "#ffe942" : "#16324f";
-            ctx.font = "700 18px CutePixel, Fredoka, monospace";
+            t.y -= 30 * dtSec;
+            ctx.font = "500 18px CutePixel, Fredoka, monospace";
             ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#0f2238";
+            ctx.fillText(t.text, Math.round(t.x) + 1, Math.round(t.y) + 1);
+            ctx.fillStyle = config.stage === "campuran" ? "#ffe942" : "#ffffff";
             ctx.fillText(t.text, Math.round(t.x), Math.round(t.y));
+        }
+
+        if (isGamePaused() && !isHintOpen()) {
+            const label = "DIJEDA";
+            const boxW = 144;
+            const boxH = 44;
+            const bx = Math.round((cssW - boxW) / 2);
+            const by = Math.round((grassY - boxH) / 2);
+            drawPixelBox(bx, by, boxW, boxH, "rgba(15, 34, 56, 0.92)", "#ffe942", 3);
+            ctx.fillStyle = "#ffe942";
+            ctx.font = "500 18px CutePixel, Fredoka, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, Math.round(cssW / 2), Math.round(by + boxH / 2 + 1));
         }
     };
 
@@ -754,14 +1448,48 @@ export async function initBubbleGame(config) {
         if (submitting) return;
         submitting = true;
         running = false;
+        manualPaused = false;
+        renderHintCard(null);
+        if (btnPause) btnPause.hidden = true;
         stopCamera(); // PDPA: release the child's camera as soon as the round ends
-        audio.playVictory();
 
         const st = session.getState();
+        const victoryTitleEl = document.getElementById("victory-title");
+
+        if (st.isGameOver) {
+            audio.playGameOver();
+            if (victoryTitleEl) victoryTitleEl.textContent = "Tamat Nyawa";
+            if (victoryStarsEl && config.assets) {
+                victoryStarsEl.innerHTML = "";
+                for (let i = 1; i <= 3; i++) {
+                    const img = document.createElement("img");
+                    img.src = config.assets.heartEmpty || config.assets.starEmpty;
+                    img.alt = "";
+                    img.width = 40;
+                    img.height = 40;
+                    img.style.imageRendering = "pixelated";
+                    victoryStarsEl.appendChild(img);
+                }
+            }
+            if (victoryMsgEl) {
+                victoryMsgEl.textContent = `Anda berjaya menembak ${st.poppedCount} daripada ${st.totalBubbles} buih. Cuba lagi untuk menamatkan pusingan.`;
+            }
+            if (victoryScoreEl) victoryScoreEl.textContent = `+${st.score} XP`;
+            if (victoryComboEl) victoryComboEl.textContent = `${st.maxCombo}x`;
+            speakMalay("Nyawa telah habis. Cuba lagi ya.", audio.isMuted());
+            if (victoryDialog && typeof victoryDialog.showModal === "function" && !victoryDialog.open) {
+                victoryDialog.showModal();
+            }
+            return;
+        }
+
+        audio.playVictory();
+        if (victoryTitleEl) victoryTitleEl.textContent = "Syabas, Pusingan Selesai";
+
         let stars = computeRoundStars(st);
         let msg = stars === 3
-            ? "Luar biasa! 3 Bintang penuh!"
-            : (stars === 2 ? "Hebat! 2 Bintang berjaya dikumpul!" : "Syabas! Teruskan bermain dan berlatih!");
+            ? "Luar biasa, 3 bintang penuh tanpa hilang nyawa."
+            : (stars === 2 ? "Hebat, 2 bintang berjaya dikumpul." : "Syabas, anda berjaya bertahan sehingga tamat.");
 
         try {
             const resp = await fetch(config.submitUrl, {
@@ -808,7 +1536,7 @@ export async function initBubbleGame(config) {
         if (victoryScoreEl) victoryScoreEl.textContent = `+${st.score} XP`;
         if (victoryComboEl) victoryComboEl.textContent = `${st.maxCombo}x`;
 
-        speakMalay(`Tahniah! Anda mendapat ${stars} bintang!`);
+        speakMalay(`Tahniah, anda mendapat ${stars} bintang`, audio.isMuted());
         if (victoryDialog && typeof victoryDialog.showModal === "function" && !victoryDialog.open) {
             victoryDialog.showModal();
         }
@@ -818,13 +1546,14 @@ export async function initBubbleGame(config) {
         const dtSec = lastFrameMs ? Math.min(0.08, (nowMs - lastFrameMs) / 1000) : 0.016;
         lastFrameMs = nowMs;
 
-        if (running) {
+        if (running && !isGamePaused()) {
             session.spawnUpToMax(cssW, isDesktopPip);
             const grassY = cssH - 46;
             const phys = session.stepPhysics(dtSec, grassY);
 
             if (phys.bouncedIds.length > 0) {
-                audio.playBounce();
+                hurtUntilMs = nowMs + 280;
+                audio.playHurt();
                 syncHud();
             }
             if (phys.autoHintTriggeredIds.length > 0) {
@@ -844,7 +1573,7 @@ export async function initBubbleGame(config) {
             }
         }
 
-        drawStage(dtSec, nowMs);
+        drawStage(isGamePaused() ? 0 : dtSec, nowMs);
         requestAnimationFrame(tick);
     };
 
@@ -900,6 +1629,9 @@ export async function initBubbleGame(config) {
 
             if (startOverlay) startOverlay.hidden = true;
             if (pipStatusEl) pipStatusEl.textContent = "AI BIM Aktif";
+            manualPaused = false;
+            if (btnPause) btnPause.hidden = false;
+            syncPauseBtn();
             resizeStage();
             session.spawnUpToMax(cssW, isDesktopPip);
             syncHud();

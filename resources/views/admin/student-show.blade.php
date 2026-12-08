@@ -1,5 +1,61 @@
 @extends('layouts.app', ['title' => $student->name.' - Butiran Murid'])
 
+@push('styles')
+<style>
+    .admin-progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .admin-progress-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        background: #f8fafc;
+        border: 2px solid #132f4c;
+        border-radius: 10px;
+        gap: 4px;
+    }
+
+    .admin-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        min-height: 34px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: #132f4c;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+    }
+
+    .admin-toggle-btn:active {
+        transform: scale(0.97);
+    }
+
+    .admin-toggle-btn.is-active {
+        background: #132f4c;
+        color: #ffffff;
+    }
+
+    .admin-chart-wrap {
+        position: relative;
+        height: 250px;
+        width: 100%;
+        padding: 0.25rem 0;
+    }
+</style>
+@endpush
+
 @section('content')
 <a href="{{ route('admin.students') }}" style="color: var(--primary); font-weight: 800; font-size: 0.9rem;">
     <i class="fa-solid fa-arrow-left"></i> Senarai Murid
@@ -74,18 +130,37 @@
 
     {{-- CATEGORY PROGRESS --}}
     <div class="card">
-        <h3 style="font-size: 1.2rem; margin-bottom: 0.8rem;">📊 Kemajuan Mengikut Kategori</h3>
-        @foreach($summary['categories'] as $row)
-            <div style="margin-bottom: 0.8rem;">
-                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700;">
-                    <span>{{ $row['icon'] }} {{ $row['name'] }}</span>
-                    <span>{{ $row['done'] }}/{{ $row['total'] }} ({{ $row['percent'] }}%)</span>
-                </div>
-                <div style="height: 10px; background: #edf0f7; border-radius: 99px; overflow: hidden;">
-                    <div style="height: 100%; width: {{ $row['percent'] }}%; background: {{ $row['color'] }};"></div>
-                </div>
+        <div class="admin-progress-head">
+            <h3 style="font-size: 1.2rem; margin: 0;">Kemajuan Mengikut Kategori</h3>
+            <div class="admin-progress-toggle" role="tablist" aria-label="Tukar paparan kemajuan murid">
+                <button type="button" class="admin-toggle-btn is-active" data-admin-progress-view="list" role="tab" aria-selected="true" aria-controls="admin-progress-list">
+                    <i class="fa-solid fa-bars-progress" aria-hidden="true"></i>
+                    <span>Senarai</span>
+                </button>
+                <button type="button" class="admin-toggle-btn" data-admin-progress-view="chart" role="tab" aria-selected="false" aria-controls="admin-progress-chart">
+                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                    <span>Graf</span>
+                </button>
             </div>
-        @endforeach
+        </div>
+
+        <div id="admin-progress-list">
+            @foreach($summary['categories'] as $row)
+                <div style="margin-bottom: 0.8rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700;">
+                        <span>{{ $row['icon'] }} {{ $row['name'] }}</span>
+                        <span>{{ $row['done'] }}/{{ $row['total'] }} ({{ $row['percent'] }}%)</span>
+                    </div>
+                    <div style="height: 10px; background: #edf0f7; border-radius: 99px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ $row['percent'] }}%; background: {{ $row['color'] }};"></div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div id="admin-progress-chart" class="admin-chart-wrap" hidden>
+            <canvas id="adminModuleProgressChart" aria-label="Graf bar kemajuan murid mengikut kategori"></canvas>
+        </div>
     </div>
 </div>
 
@@ -145,5 +220,88 @@
         @endforelse
     </div>
 </div>
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btns = Array.from(document.querySelectorAll('[data-admin-progress-view]'));
+        const listEl = document.getElementById('admin-progress-list');
+        const chartEl = document.getElementById('admin-progress-chart');
+        const ctx = document.getElementById('adminModuleProgressChart');
+        const cats = @json($summary['categories']);
+        let chart = null;
+
+        const renderChart = () => {
+            if (chart || !ctx || typeof Chart === 'undefined') return;
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: cats.map(c => c.name),
+                    datasets: [{
+                        label: 'Penguasaan (%)',
+                        data: cats.map(c => c.percent),
+                        backgroundColor: cats.map(c => c.color || '#38bdf8'),
+                        borderColor: '#132f4c',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        maxBarThickness: 52,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (item) => {
+                                    const row = cats[item.dataIndex];
+                                    return `${row.percent}% (${row.done}/${row.total} isyarat)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 25,
+                                callback: (v) => v + '%',
+                                color: '#475569',
+                                font: { weight: '700' }
+                            },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            ticks: { color: '#132f4c', font: { weight: '700' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        };
+
+        const setView = (mode) => {
+            const isChart = mode === 'chart';
+            if (listEl) listEl.hidden = isChart;
+            if (chartEl) chartEl.hidden = !isChart;
+            btns.forEach(b => {
+                const active = b.dataset.adminProgressView === mode;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            if (isChart) renderChart();
+            try { localStorage.setItem('sc_admin_progress_view', mode); } catch {}
+        };
+
+        btns.forEach(b => b.addEventListener('click', () => setView(b.dataset.adminProgressView)));
+        try {
+            if (localStorage.getItem('sc_admin_progress_view') === 'chart') setView('chart');
+        } catch {}
+    });
+</script>
+@endpush
 @endsection
 

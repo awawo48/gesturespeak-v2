@@ -65,7 +65,7 @@ class BubbleGameViewsTest extends TestCase
         $this->seed(LearningContentSeeder::class);
         $student = $this->makeStudent();
 
-        $resp = $this->actingAs($student, 'student')->get('/game/play/huruf');
+        $resp = $this->actingAs($student, 'student')->get('/game/play/huruf?avatar=aisyah');
         $resp->assertOk();
         $resp->assertSee('id="bubble-stage-canvas"', false);
         $resp->assertSee('id="pip-canvas"', false);
@@ -74,8 +74,12 @@ class BubbleGameViewsTest extends TestCase
         $resp->assertSee('id="btn-pip-hint"', false);
         $resp->assertSee('id="btn-swap-bubble"', false);
         $resp->assertSee('<dialog id="game-victory-dialog"', false);
+        $resp->assertSee('media/avatars/game/aisyah-idle.svg', false);
+        $resp->assertSee('aisyah-move.svg', false);
+        $resp->assertSee('media/avatars/game/aisyah-fire.svg', false);
 
         $html = $resp->getContent();
+        $this->assertStringNotContainsString('kiko-pixel-', $html);
         $this->assertStringNotContainsString('class="kiko-widget"', $html);
         $this->assertStringNotContainsString('class="site-footer"', $html);
         $this->assertStringNotContainsString('aria-modal=', $html);

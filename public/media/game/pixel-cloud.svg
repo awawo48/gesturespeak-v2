@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="80" height="32" viewBox="0 0 80 32">
+  <title>pixel-cloud</title>
+  <g id="pixel-cloud">
+    <rect id="shadow-body" x="4" y="16" width="72" height="12" fill="#58caf3"/>
+    <rect id="shadow-base" x="10" y="28" width="60" height="4" fill="#58caf3"/>
+    <rect id="puff-left-1" x="8" y="12" width="20" height="12" fill="#ffffff"/>
+    <rect id="puff-left-2" x="12" y="8" width="12" height="16" fill="#ffffff"/>
+    <rect id="puff-mid-1" x="24" y="4" width="28" height="20" fill="#ffffff"/>
+    <rect id="puff-mid-2" x="28" y="0" width="20" height="24" fill="#ffffff"/>
+    <rect id="puff-right-1" x="48" y="8" width="20" height="16" fill="#ffffff"/>
+    <rect id="puff-right-2" x="52" y="12" width="20" height="12" fill="#ffffff"/>
+    <rect id="cloud-mid-band" x="4" y="16" width="72" height="8" fill="#ffffff"/>
+    <rect id="crease-l" x="20" y="20" width="8" height="4" fill="#58caf3"/>
+    <rect id="crease-r" x="52" y="20" width="8" height="4" fill="#58caf3"/>
+  </g>
+</svg>

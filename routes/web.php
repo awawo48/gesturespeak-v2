@@ -79,6 +79,7 @@ Route::middleware(['auth:web', 'role:parent,teacher', 'approved'])->name('guardi
     Route::get('/child/{student}', [GuardianController::class, 'showChild'])->name('child.show');
     Route::post('/child/{student}/start', [GuardianController::class, 'startLearning'])->name('child.start');
     Route::put('/child/{student}/profile', [GuardianController::class, 'updateChild'])->name('child.update');
+    Route::post('/child/{student}/remind', [GuardianController::class, 'sendReminder'])->name('child.remind');
     Route::delete('/child/{student}', [GuardianController::class, 'unlinkChild'])->name('child.unlink');
     Route::delete('/child/{student}/destroy', [GuardianController::class, 'destroyChild'])->name('child.destroy');
 

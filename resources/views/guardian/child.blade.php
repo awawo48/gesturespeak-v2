@@ -6,6 +6,58 @@
         display: none;
     }
 
+    .progress-view-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .progress-view-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        background: #f8fafc;
+        border: 2px solid #132f4c;
+        border-radius: 10px;
+        gap: 4px;
+    }
+
+    .progress-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        min-height: 36px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: #132f4c;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+    }
+
+    .progress-toggle-btn:active {
+        transform: scale(0.97);
+    }
+
+    .progress-toggle-btn.is-active {
+        background: #132f4c;
+        color: #ffffff;
+    }
+
+    .progress-chart-wrap {
+        position: relative;
+        height: 290px;
+        width: 100%;
+        padding: 0.5rem 0.25rem;
+    }
+
     @media print {
         @page {
             size: A4 portrait;
@@ -92,12 +144,12 @@
                     datasets: [{
                         label: 'Bilangan Latihan Isyarat',
                         data: data,
-                        borderColor: '#6c5ce7',
-                        backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.12)',
                         borderWidth: 3,
                         fill: true,
                         tension: 0.35,
-                        pointBackgroundColor: '#6c5ce7',
+                        pointBackgroundColor: '#0284c7',
                         pointRadius: 4,
                     }]
                 },
@@ -116,6 +168,87 @@
                 }
             });
         }
+
+        // Toggle Senarai <-> Graf untuk Kemajuan Modul Murid
+        const toggleBtns = Array.from(document.querySelectorAll('[data-progress-view]'));
+        const listPanel = document.getElementById('progress-view-list');
+        const chartPanel = document.getElementById('progress-view-chart');
+        const modCtx = document.getElementById('moduleProgressChart');
+        let modChart = null;
+        const catData = @json($summary['categories']);
+
+        const initModuleChart = () => {
+            if (modChart || !modCtx || typeof Chart === 'undefined') return;
+            modChart = new Chart(modCtx, {
+                type: 'bar',
+                data: {
+                    labels: catData.map(c => c.name),
+                    datasets: [{
+                        label: 'Penguasaan (%)',
+                        data: catData.map(c => c.percent),
+                        backgroundColor: catData.map(c => c.color || '#38bdf8'),
+                        borderColor: '#132f4c',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        maxBarThickness: 56,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const item = catData[ctx.dataIndex];
+                                    return `${item.percent}% (${item.done}/${item.total} isyarat)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 25,
+                                callback: (v) => v + '%',
+                                color: '#475569',
+                                font: { weight: '700' }
+                            },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            ticks: { color: '#132f4c', font: { weight: '700' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        };
+
+        const setProgressView = (mode) => {
+            const isChart = mode === 'chart';
+            if (listPanel) listPanel.hidden = isChart;
+            if (chartPanel) chartPanel.hidden = !isChart;
+            toggleBtns.forEach(btn => {
+                const active = btn.dataset.progressView === mode;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            if (isChart) initModuleChart();
+            try { localStorage.setItem('sc_child_progress_view', mode); } catch {}
+        };
+
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => setProgressView(btn.dataset.progressView));
+        });
+
+        try {
+            const saved = localStorage.getItem('sc_child_progress_view');
+            if (saved === 'chart') setProgressView('chart');
+        } catch {}
     });
 </script>
 @endpush
@@ -324,9 +457,21 @@
 
 {{-- CATEGORY PROGRESS BREAKDOWN --}}
 <div class="card" style="margin-bottom: 2rem;">
-    <h3 style="font-size: 1.3rem; margin-bottom: 1.2rem;">Pecahan Mengikut Kategori Modul</h3>
+    <div class="progress-view-head">
+        <h3 style="font-size: 1.3rem; margin: 0;">Pecahan Mengikut Kategori Modul</h3>
+        <div class="progress-view-toggle no-print" role="tablist" aria-label="Tukar paparan kemajuan murid">
+            <button type="button" class="progress-toggle-btn is-active" data-progress-view="list" role="tab" aria-selected="true" aria-controls="progress-view-list">
+                <i class="fa-solid fa-bars-progress" aria-hidden="true"></i>
+                <span>Senarai</span>
+            </button>
+            <button type="button" class="progress-toggle-btn" data-progress-view="chart" role="tab" aria-selected="false" aria-controls="progress-view-chart">
+                <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                <span>Graf</span>
+            </button>
+        </div>
+    </div>
 
-    <div class="print-grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem;">
+    <div id="progress-view-list" class="print-grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem;">
         @foreach($summary['categories'] as $cat)
             <div style="background: #f8fafc; border-radius: var(--radius-md); padding: 1rem; border-left: 5px solid {{ $cat['color'] }};">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -347,6 +492,10 @@
                 </div>
             </div>
         @endforeach
+    </div>
+
+    <div id="progress-view-chart" class="progress-chart-wrap" hidden>
+        <canvas id="moduleProgressChart" aria-label="Graf bar kemajuan mengikut kategori modul"></canvas>
     </div>
 </div>
 

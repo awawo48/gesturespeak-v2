@@ -8,90 +8,205 @@
         gap: var(--space-3);
     }
 
+    /* Cozy 8-Bit Storybook HUD Bar */
     .arcade-hud {
+        position: relative;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: var(--space-3);
-        background: var(--primary);
-        color: #ffffff;
+        background: #fffcf7;
+        color: #16324f;
         padding: var(--space-3) var(--space-4);
         border-radius: var(--radius-lg);
-        border: 1px solid rgba(88, 202, 243, 0.25);
+        border: 2px solid #16324f;
+        box-shadow: 0 4px 0 #16324f, inset 0 3px 0 #e0f2fe;
+    }
+
+    .arcade-hud-left,
+    .arcade-hud-right {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .arcade-hud-left {
+        gap: var(--space-3);
+    }
+
+    .arcade-back-btn {
+        min-block-size: 44px;
+        padding-inline: var(--space-3);
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 0.95rem;
+        border-radius: 10px;
+        background: #fef9ef;
+        color: #16324f;
+        border: 2px solid #16324f;
+        box-shadow: 0 3px 0 #16324f;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
     }
 
     .arcade-hud-title {
         font-family: var(--font-pixel);
         font-weight: 500;
-        font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
-        color: #ffffff;
+        font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+        line-height: 1.2;
+        color: #16324f;
         margin: 0;
     }
 
+    /* 10-Pip Stepped Star Energy Gauge */
     .arcade-progress-wrap {
         display: flex;
         align-items: center;
         gap: var(--space-2);
         flex-wrap: wrap;
+        padding: 6px 10px;
+        background: #fef9ef;
+        border: 2px solid #16324f;
+        border-radius: 12px;
+    }
+
+    .arcade-progress-count {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 0.98rem;
+        font-variant-numeric: tabular-nums;
+        color: #0284c7;
+        min-inline-size: 52px;
     }
 
     .arcade-segments {
         display: inline-flex;
+        align-items: center;
         gap: 4px;
+        padding: 4px 5px;
+        background: #e0f2fe;
+        border: 2px solid #16324f;
+        border-radius: 8px;
     }
 
     .game-seg {
-        width: 14px;
-        height: 10px;
+        width: 12px;
+        height: 12px;
         border-radius: 3px;
-        background: rgba(255, 255, 255, 0.22);
+        background: #fffcf7;
+        border: 1px solid rgba(22, 50, 79, 0.35);
     }
 
     .game-seg.is-done {
-        background: var(--pixel-green);
+        background: #22c55e;
+        border-color: #16324f;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
     }
 
     .game-seg.is-now {
-        background: var(--accent);
+        background: #ffe942;
+        border-color: #16324f;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
     }
 
-    .arcade-pill {
+    .arcade-lives {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-block-size: 44px;
+        padding: 6px 10px;
+        background: #fef9ef;
+        border: 2px solid #16324f;
+        border-radius: 10px;
+    }
+
+    .arcade-heart-icon {
+        display: block;
+        width: 20px;
+        height: 20px;
+        image-rendering: pixelated;
+    }
+
+    .arcade-readout {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 44px;
         font-family: var(--font-pixel);
-        font-size: 0.95rem;
-        padding: var(--space-1) var(--space-3);
-        border-radius: var(--radius-sm);
-        background: rgba(255, 255, 255, 0.12);
-        color: #ffffff;
+        font-weight: 500;
+        font-size: 0.94rem;
+        font-variant-numeric: tabular-nums;
+        padding: 6px 12px;
+        border-radius: 10px;
+        background: #e0f2fe;
+        border: 2px solid #16324f;
+        color: #16324f;
+        line-height: 1.1;
     }
 
-    .arcade-pill--xp {
-        background: var(--accent);
-        color: var(--primary-dark);
+    .arcade-readout--xp {
+        background: #ffe942;
+        border-color: #16324f;
+        color: #16324f;
     }
 
+    .arcade-hud-btn {
+        min-block-size: 44px;
+        padding-inline: 14px;
+        border-radius: 10px;
+        border: 2px solid #16324f;
+        background: #e0f2fe;
+        color: #16324f;
+        box-shadow: 0 3px 0 #16324f;
+        font-family: var(--font-pixel);
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+    }
+
+    .arcade-hud-btn[aria-pressed="true"] {
+        background: #ffe942;
+    }
+
+    /* Main Stage Bezel: Docked Playfield (Left) + Flush Right Cam/Hint Rail (Desktop) */
     .arcade-stage-box {
         position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 292px;
+        align-items: stretch;
         border-radius: var(--radius-lg);
         overflow: hidden;
-        border: 2px solid var(--primary);
-        background: var(--primary-dark);
-        box-shadow: var(--shadow-md);
+        border: 2px solid #16324f;
+        background: #fef9ef;
+        box-shadow: 0 5px 0 #16324f;
+    }
+
+    .arcade-stage-box.is-pip-expanded {
+        grid-template-columns: minmax(0, 1fr) 360px;
     }
 
     #bubble-stage-canvas {
         display: block;
         width: 100%;
         height: calc(100dvh - 196px);
-        min-height: 480px;
+        min-height: 500px;
         max-height: 680px;
+        background: #bae6fd;
+        image-rendering: pixelated;
     }
 
+    /* Cozy 8-Bit Storybook Start Overlay */
     .arcade-start-overlay {
         position: absolute;
         inset: 0;
         z-index: 12;
-        background: rgba(15, 34, 56, 0.88);
+        background: rgba(22, 50, 79, 0.58);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -104,33 +219,101 @@
     }
 
     .arcade-start-card {
-        background: var(--bg-card);
-        color: var(--text-dark);
+        background: #fffcf7;
+        color: #16324f;
+        border: 2px solid #16324f;
         border-radius: var(--radius-lg);
         padding: var(--space-6);
-        max-width: 460px;
+        max-width: 440px;
         width: 100%;
-        box-shadow: var(--shadow-lg);
+        box-shadow: 0 6px 0 #16324f, inset 0 4px 0 #e0f2fe;
     }
 
-    /* Layout B: Floating PiP Camera at bottom-right on desktop */
+    .arcade-start-mascot-frame {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        margin: 0 auto var(--space-3);
+        background: #fef9ef;
+        border: 2px solid #16324f;
+        border-radius: 14px;
+        box-shadow: inset 0 -4px 0 #dcfce7;
+    }
+
+    .arcade-start-mascot {
+        display: block;
+        width: 66px;
+        height: 88px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+
+    .arcade-start-title {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+        line-height: 1.2;
+        color: #16324f;
+        margin: 0 0 var(--space-2);
+    }
+
+    .arcade-start-desc {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        margin: 0 auto var(--space-4);
+        max-width: 42ch;
+    }
+
+    .arcade-status-note {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #0284c7;
+        margin: 0 0 var(--space-3);
+    }
+
+    .arcade-error-note {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--danger);
+        margin: 0 0 var(--space-3);
+    }
+
+    .arcade-start-cta {
+        min-block-size: var(--touch-kid);
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 1.08rem;
+        border: 2px solid #16324f;
+        box-shadow: 0 4px 0 #16324f;
+    }
+
+    /* Cozy Docked Right-Side Camera Rail */
     .pip-console {
-        position: absolute;
-        right: var(--space-4);
-        bottom: var(--space-4);
+        position: relative;
         z-index: 8;
-        width: 260px;
-        background: var(--primary-dark);
-        color: #f8fafc;
-        border: 2px solid var(--secondary-light);
-        border-radius: var(--radius-md);
-        padding: var(--space-2);
-        box-shadow: var(--shadow-lg);
-        transition: width 0.16s var(--ease-out);
+        width: 100%;
+        height: 100%;
+        max-height: calc(100dvh - 196px);
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #fef9ef;
+        color: #16324f;
+        border-left: 2px solid #16324f;
+        padding: var(--space-3);
     }
 
-    .pip-console.is-expanded {
-        width: 340px;
+    .pip-cam-dock {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        background: #fffcf7;
+        border: 2px solid #16324f;
+        border-radius: var(--radius-md);
+        padding: var(--space-3);
+        box-shadow: 0 4px 0 #16324f, inset 0 3px 0 #e0f2fe;
     }
 
     .pip-top-bar {
@@ -138,19 +321,56 @@
         justify-content: space-between;
         align-items: center;
         gap: var(--space-2);
-        margin-bottom: var(--space-1);
         font-family: var(--font-pixel);
+        font-weight: 500;
         font-size: 0.88rem;
-        color: var(--secondary-light);
+        color: #16324f;
+    }
+
+    .pip-status-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 4px 8px;
+        background: #e0f2fe;
+        border: 1.5px solid #16324f;
+        border-radius: 8px;
+    }
+
+    .pip-status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #22c55e;
+        border: 1.5px solid #16324f;
+        flex-shrink: 0;
+    }
+
+    .pip-status-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .pip-cam-frame {
         position: relative;
         width: 100%;
         aspect-ratio: 4 / 3;
-        background: #091524;
-        border-radius: var(--radius-sm);
+        background: #0f2238;
+        border-radius: 10px;
         overflow: hidden;
+        border: 2px solid #16324f;
+        box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    #pip-webcam {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        opacity: 0;
+        pointer-events: none;
     }
 
     #pip-canvas {
@@ -162,70 +382,237 @@
 
     .pip-hold-track {
         width: 100%;
-        height: 6px;
-        background: rgba(255, 255, 255, 0.16);
-        border-radius: var(--radius-full);
+        height: 10px;
+        background: #e0f2fe;
+        border: 2px solid #16324f;
+        border-radius: 999px;
         overflow: hidden;
-        margin-top: var(--space-2);
     }
 
     #pip-hold-fill {
-        width: 0%;
+        width: 100%;
         height: 100%;
-        background: var(--pixel-green);
-        transition: width 0.08s linear;
+        background: #22c55e;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform 80ms linear;
     }
 
     .pip-bottom-row {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
         gap: var(--space-2);
-        margin-top: var(--space-2);
+    }
+
+    .pip-detected-label {
+        font-size: 0.86rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #16324f;
+        background: #fef9ef;
+        border: 1.5px solid rgba(22, 50, 79, 0.28);
+        border-radius: 8px;
+        padding: 6px 10px;
+        text-align: center;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .pip-ctrl-btn {
         min-block-size: 44px;
         padding-inline: var(--space-3);
-        border-radius: var(--radius-sm);
-        border: 1px solid rgba(88, 202, 243, 0.45);
-        background: rgba(38, 176, 229, 0.16);
-        color: #ffffff;
-        font-family: var(--font-main);
-        font-size: 0.82rem;
-        font-weight: 700;
+        border-radius: 10px;
+        border: 2px solid #16324f;
+        background: #38bdf8;
+        color: #16324f;
+        box-shadow: 0 3px 0 #16324f;
+        font-family: var(--font-pixel);
+        font-size: 0.94rem;
+        font-weight: 500;
         cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
     }
 
+    .pip-ctrl-btn--hint {
+        background: #ffe942;
+        color: #16324f;
+    }
+
+    .pip-ctrl-btn--compact {
+        min-block-size: 34px;
+        padding-inline: 10px;
+        font-family: var(--font-main);
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #fef9ef;
+        box-shadow: 0 2px 0 #16324f;
+    }
+
+    /* Centered 5-Second Reference Video Popup */
     .pip-hint-card {
         position: absolute;
-        bottom: calc(100% + var(--space-2));
-        right: 0;
-        width: min(300px, 88vw);
-        background: #ffffff;
-        color: var(--text-dark);
-        border: 2px solid var(--secondary);
-        border-radius: var(--radius-md);
-        padding: var(--space-3);
-        box-shadow: var(--shadow-lg);
+        inset: 0;
+        z-index: 11;
+        background: rgba(22, 50, 79, 0.58);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-4);
     }
 
     .pip-hint-card[hidden] {
         display: none;
     }
 
+    .pip-hint-dialog {
+        width: min(390px, 100%);
+        background: #fffcf7;
+        color: #16324f;
+        border: 2px solid #16324f;
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        box-shadow: 0 6px 0 #16324f, inset 0 3px 0 #e0f2fe;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .pip-hint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .pip-hint-header-right {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .pip-hint-word {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 1.15rem;
+        color: #16324f;
+    }
+
+    .pip-hint-countdown {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #ffe942;
+        border: 2px solid #16324f;
+        color: #16324f;
+    }
+
+    .pip-hint-close {
+        min-block-size: 36px;
+        min-inline-size: 36px;
+        padding: 0 8px;
+        border: 2px solid #16324f;
+        border-radius: 8px;
+        background: #fef9ef;
+        color: #16324f;
+    }
+
+    .pip-hint-video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 230px;
+        border-radius: 10px;
+        border: 2px solid #16324f;
+        background: #0f2238;
+        object-fit: contain;
+    }
+
+    .pip-hint-img {
+        display: block;
+        max-height: 200px;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+        object-fit: contain;
+    }
+
+    .pip-hint-instructions {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin: 0;
+        text-align: center;
+    }
+
+    .pip-swap-btn {
+        min-block-size: 44px;
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        border: 2px solid #16324f;
+        box-shadow: 0 3px 0 #16324f;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .arcade-back-btn:hover,
+        .arcade-hud-btn:hover,
+        .pip-ctrl-btn--compact:hover {
+            background: #bae6fd;
+        }
+
+        .pip-ctrl-btn:hover {
+            background: #7dd3fc;
+        }
+
+        .pip-ctrl-btn--hint:hover {
+            background: #fef08a;
+        }
+    }
+
+    .arcade-back-btn:active,
+    .arcade-hud-btn:active,
+    .pip-ctrl-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #16324f;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .arcade-back-btn,
+        .arcade-hud-btn,
+        .pip-ctrl-btn,
+        #pip-hold-fill {
+            transition: none;
+        }
+    }
+
     @media (max-width: 899px) {
+        .arcade-hud {
+            padding: var(--space-3);
+        }
+
+        .arcade-stage-box,
+        .arcade-stage-box.is-pip-expanded {
+            grid-template-columns: 1fr;
+        }
+
         #bubble-stage-canvas {
             height: 360px;
             min-height: 320px;
         }
 
-        .pip-console,
-        .pip-console.is-expanded {
-            position: static;
-            width: 100%;
-            border-radius: 0;
-            border-width: 2px 0 0 0;
+        .pip-console {
+            min-height: 0;
+            max-height: none;
+            border-left: 0;
+            border-top: 2px solid #16324f;
+            padding: var(--space-3);
+            overflow-y: visible;
         }
 
         .pip-cam-frame {
@@ -234,8 +621,6 @@
         }
 
         .pip-hint-card {
-            position: static;
-            width: 100%;
             margin-bottom: var(--space-2);
         }
     }
@@ -246,21 +631,21 @@
     }
 
     dialog::backdrop {
-        background: rgba(15, 34, 56, 0.72);
+        background: rgba(22, 50, 79, 0.58);
         overflow: hidden;
         overscroll-behavior: contain;
     }
 
     #game-victory-dialog {
         margin: auto;
-        border: 2px solid var(--primary);
+        border: 2px solid #16324f;
         border-radius: var(--radius-lg);
         padding: var(--space-6);
         max-width: 440px;
         width: calc(100% - 2rem);
-        background: var(--bg-card);
-        color: var(--text-dark);
-        box-shadow: var(--shadow-lg);
+        background: #fffcf7;
+        color: #16324f;
+        box-shadow: 0 6px 0 #16324f, inset 0 4px 0 #e0f2fe;
     }
 
     #game-victory-dialog[open] {
@@ -270,21 +655,103 @@
         text-align: center;
         gap: var(--space-3);
     }
+
+    .victory-mascot {
+        display: block;
+        width: 72px;
+        height: 96px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+
+    .victory-title {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: clamp(1.45rem, 1.3rem + 0.6vw, 1.8rem);
+        line-height: 1.2;
+        color: #16324f;
+        margin: 0;
+    }
+
+    .victory-stars-row {
+        display: flex;
+        gap: var(--space-2);
+        justify-content: center;
+    }
+
+    .victory-message {
+        font-size: 0.96rem;
+        color: var(--text-muted);
+        margin: 0;
+        max-width: 38ch;
+    }
+
+    .victory-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+        width: 100%;
+        background: #fef9ef;
+        padding: var(--space-3);
+        border-radius: var(--radius-md);
+        border: 2px solid #16324f;
+    }
+
+    .victory-stat-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    .victory-stat-value {
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 1.35rem;
+        font-variant-numeric: tabular-nums;
+        color: #16324f;
+    }
+
+    .victory-stat-value--combo {
+        color: #0284c7;
+    }
+
+    .victory-actions {
+        display: grid;
+        gap: var(--space-2);
+        width: 100%;
+        margin-top: var(--space-2);
+    }
+
+    .victory-cta-primary {
+        min-block-size: var(--touch-kid);
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        font-size: 1.08rem;
+        border: 2px solid #16324f;
+        box-shadow: 0 4px 0 #16324f;
+    }
+
+    .victory-cta-secondary {
+        min-block-size: var(--touch-min);
+        font-family: var(--font-pixel);
+        font-weight: 500;
+        border: 2px solid #16324f;
+    }
 </style>
 @endpush
 
 @section('content')
 <div class="arcade-shell">
     <div class="arcade-hud">
-        <div style="display: flex; align-items: center; gap: var(--space-3); min-width: 0;">
-            <a href="{{ route('game.index') }}" class="btn btn-soft btn-sm" style="min-block-size: var(--touch-min); font-family: var(--font-pixel);">
+        <div class="arcade-hud-left">
+            <a href="{{ route('game.index') }}" class="arcade-back-btn">
                 &larr; Lobi
             </a>
             <h1 class="arcade-hud-title">{{ $stageMeta['title'] }}</h1>
         </div>
 
         <div class="arcade-progress-wrap" aria-label="Kemajuan buih">
-            <span id="hud-popped-count" style="font-family: var(--font-pixel); font-size: 1rem;">0 / 10</span>
+            <span id="hud-popped-count" class="arcade-progress-count">0 / 10</span>
             <div id="hud-segments" class="arcade-segments" aria-hidden="true">
                 @for($i = 0; $i < 10; $i++)
                     <span class="game-seg {{ $i === 0 ? 'is-now' : '' }}"></span>
@@ -292,10 +759,18 @@
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
-            <span id="hud-combo" class="arcade-pill">0x Kombo</span>
-            <span id="hud-score" class="arcade-pill arcade-pill--xp">+0 XP</span>
-            <button type="button" id="btn-sound-toggle" class="pip-ctrl-btn" aria-pressed="false">
+        <div class="arcade-hud-right">
+            <div id="hud-lives" class="arcade-lives" aria-label="Nyawa: 3 daripada 3">
+                @for($h = 1; $h <= 3; $h++)
+                    <img src="{{ asset('media/game/heart-full.svg') }}" alt="" width="20" height="20" decoding="async" class="arcade-heart-icon">
+                @endfor
+            </div>
+            <span id="hud-combo" class="arcade-readout">0x Kombo</span>
+            <span id="hud-score" class="arcade-readout arcade-readout--xp">+0 XP</span>
+            <button type="button" id="btn-pause-toggle" class="arcade-hud-btn" aria-pressed="false" hidden>
+                Jeda
+            </button>
+            <button type="button" id="btn-sound-toggle" class="arcade-hud-btn" aria-pressed="false">
                 Bunyi: Hidup
             </button>
         </div>
@@ -307,105 +782,114 @@
         {{-- Mandatory Camera AI Start Overlay --}}
         <div id="game-start-overlay" class="arcade-start-overlay">
             <div class="arcade-start-card">
-                <img
-                    src="{{ asset('media/brand/mascot/kiko-pixel-camera.svg') }}"
-                    alt=""
-                    width="76"
-                    height="76"
-                    decoding="async"
-                    style="margin-bottom: var(--space-3);"
-                >
-                <h2 style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.65rem; margin-bottom: var(--space-2);">
-                    Sedia Untuk Tembak Buih?
+                <div class="arcade-start-mascot-frame">
+                    <img
+                        src="{{ asset($avatarMeta['idle']) }}"
+                        alt="{{ $avatarMeta['name'] }}"
+                        width="66"
+                        height="88"
+                        decoding="async"
+                        class="arcade-start-mascot"
+                    >
+                </div>
+                <h2 class="arcade-start-title">
+                    Sedia menembak bersama {{ $avatarMeta['name'] }}
                 </h2>
-                <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: var(--space-4); max-width: 44ch; margin-inline: auto;">
+                <p class="arcade-start-desc">
                     Permainan ini dikawal sepenuhnya menggunakan isyarat tangan anda di hadapan kamera. Video diproses 100% di dalam pelayar anda.
                 </p>
 
-                <p id="game-loading-note" hidden style="font-size: 0.88rem; font-weight: 700; color: var(--secondary-dark); margin-bottom: var(--space-3);"></p>
-                <p id="game-cam-error" role="alert" hidden style="font-size: 0.88rem; font-weight: 700; color: var(--danger); margin-bottom: var(--space-3);"></p>
+                <p id="game-loading-note" class="arcade-status-note" hidden></p>
+                <p id="game-cam-error" role="alert" class="arcade-error-note" hidden></p>
 
-                <button type="button" id="btn-start-game" class="btn btn-accent btn-block" style="min-block-size: var(--touch-kid); font-family: var(--font-pixel); font-size: 1.1rem;">
-                    <x-sc-icon name="kamera-ai" :size="22" />
+                <button type="button" id="btn-start-game" class="btn btn-accent btn-block arcade-start-cta">
+                    <x-sc-icon name="kamera-ai" :size="20" />
                     <span>Buka Kamera &amp; Mula Main</span>
                 </button>
             </div>
         </div>
 
-        {{-- Floating Bottom-Right PiP Camera HUD --}}
-        <aside id="pip-container" class="pip-console" aria-label="Pemidang tilik Kamera AI">
-            <div id="pip-hint-card" class="pip-hint-card" hidden>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2);">
-                    <strong id="hint-word" style="font-family: var(--font-pixel); font-size: 1.05rem; color: var(--primary);">Sasaran</strong>
-                    <button type="button" id="btn-close-hint" class="btn btn-outline btn-sm" style="min-block-size: 36px; padding-inline: 10px;" aria-label="Tutup pembayang">&times;</button>
+        {{-- Centered 5-Second Reference Video Popup --}}
+        <div id="pip-hint-card" class="pip-hint-card" aria-labelledby="hint-word" hidden>
+            <div class="pip-hint-dialog">
+                <div class="pip-hint-header">
+                    <strong id="hint-word" class="pip-hint-word">Sasaran</strong>
+                    <div class="pip-hint-header-right">
+                        <span id="hint-countdown" class="pip-hint-countdown" aria-live="polite">5s</span>
+                        <button type="button" id="btn-close-hint" class="btn btn-outline btn-sm pip-hint-close" aria-label="Tutup pembayang">&times;</button>
+                    </div>
                 </div>
 
-                <video id="hint-video" muted loop playsinline hidden style="width: 100%; max-height: 130px; border-radius: var(--radius-sm); background: #000; margin-bottom: var(--space-2); object-fit: contain;"></video>
-                <img id="hint-img" alt="" hidden style="display: block; max-height: 110px; width: auto; margin: 0 auto var(--space-2); object-fit: contain;">
+                <video id="hint-video" class="pip-hint-video" muted loop playsinline hidden></video>
+                <img id="hint-img" class="pip-hint-img" alt="" hidden>
 
-                <p id="hint-instructions" style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 var(--space-2);"></p>
+                <p id="hint-instructions" class="pip-hint-instructions">Tiru gaya ini</p>
 
-                <button type="button" id="btn-swap-bubble" hidden class="btn btn-soft btn-block btn-sm" style="min-block-size: 44px; font-family: var(--font-pixel);">
+                <button type="button" id="btn-swap-bubble" hidden class="btn btn-soft btn-block btn-sm pip-swap-btn">
                     Tukar Buih Ini
                 </button>
             </div>
+        </div>
 
-            <div class="pip-top-bar">
-                <span id="pip-ai-status">Kamera Sedia</span>
-                <button type="button" id="btn-pip-size" class="pip-ctrl-btn" style="min-block-size: 36px; padding-inline: 8px; font-size: 0.76rem;">
-                    Besarkan
-                </button>
-            </div>
+        {{-- Clean Docked Right-Side Camera Rail --}}
+        <aside id="pip-container" class="pip-console" aria-label="Pemidang tilik Kamera AI">
+            <div class="pip-cam-dock">
+                <div class="pip-top-bar">
+                    <span class="pip-status-wrap">
+                        <span class="pip-status-dot" aria-hidden="true"></span>
+                        <span id="pip-ai-status" class="pip-status-text">Kamera Sedia</span>
+                    </span>
+                    <button type="button" id="btn-pip-size" class="pip-ctrl-btn pip-ctrl-btn--compact">
+                        Besarkan
+                    </button>
+                </div>
 
-            <div class="pip-cam-frame">
-                <video id="pip-webcam" autoplay muted playsinline aria-hidden="true" style="position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none;"></video>
-                <canvas id="pip-canvas"></canvas>
-                <span class="pixel-corner pixel-corner--tl" aria-hidden="true"></span>
-                <span class="pixel-corner pixel-corner--tr" aria-hidden="true"></span>
-                <span class="pixel-corner pixel-corner--bl" aria-hidden="true"></span>
-                <span class="pixel-corner pixel-corner--br" aria-hidden="true"></span>
-            </div>
+                <div class="pip-cam-frame">
+                    <video id="pip-webcam" autoplay muted playsinline aria-hidden="true"></video>
+                    <canvas id="pip-canvas"></canvas>
+                </div>
 
-            <div class="pip-hold-track" aria-hidden="true">
-                <div id="pip-hold-fill"></div>
-            </div>
+                <div class="pip-hold-track" aria-hidden="true">
+                    <div id="pip-hold-fill"></div>
+                </div>
 
-            <div class="pip-bottom-row">
-                <span id="pip-detected-label" style="font-size: 0.78rem; font-weight: 700; color: #e2e8f0; min-width: 0;">
-                    Menunggu kamera...
-                </span>
-                <button type="button" id="btn-pip-hint" class="pip-ctrl-btn">
-                    ? Pembayang
-                </button>
+                <div class="pip-bottom-row">
+                    <span id="pip-detected-label" class="pip-detected-label">
+                        Menunggu kamera...
+                    </span>
+                    <button type="button" id="btn-pip-hint" class="pip-ctrl-btn pip-ctrl-btn--hint">
+                        Pembayang
+                    </button>
+                </div>
             </div>
         </aside>
     </div>
 </div>
 
 <dialog id="game-victory-dialog" aria-labelledby="victory-title">
-    <img src="{{ asset('media/brand/mascot/kiko-pixel-trophy.svg') }}" alt="" width="84" height="84" decoding="async">
-    <h1 id="victory-title" style="font-family: var(--font-pixel); font-weight: 500; font-size: 1.85rem; margin: 0;">
-        Syabas, Pusingan Selesai!
-    </h1>
-    <div id="victory-stars-row" style="display: flex; gap: var(--space-2); justify-content: center;"></div>
-    <p id="victory-message" style="font-size: 0.98rem; color: var(--text-muted); margin: 0;"></p>
+    <img src="{{ asset($avatarMeta['fire']) }}" alt="{{ $avatarMeta['name'] }}" width="72" height="96" decoding="async" class="victory-mascot">
+    <h2 id="victory-title" class="victory-title">
+        Syabas, Pusingan Selesai
+    </h2>
+    <div id="victory-stars-row" class="victory-stars-row"></div>
+    <p id="victory-message" class="victory-message"></p>
 
-    <div style="display: flex; gap: var(--space-4); justify-content: center; width: 100%; background: #f8fafc; padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+    <div class="victory-stats">
         <div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Jumlah Skor</div>
-            <div id="victory-score" style="font-family: var(--font-pixel); font-size: 1.35rem; color: var(--primary);">+0 XP</div>
+            <div class="victory-stat-label">Jumlah Skor</div>
+            <div id="victory-score" class="victory-stat-value">+0 XP</div>
         </div>
         <div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Kombo Tertinggi</div>
-            <div id="victory-combo" style="font-family: var(--font-pixel); font-size: 1.35rem; color: var(--secondary-dark);">0x</div>
+            <div class="victory-stat-label">Kombo Tertinggi</div>
+            <div id="victory-combo" class="victory-stat-value victory-stat-value--combo">0x</div>
         </div>
     </div>
 
-    <div style="display: grid; gap: var(--space-2); width: 100%; margin-top: var(--space-2);">
-        <a href="{{ route('game.play', $stage) }}" autofocus class="btn btn-accent btn-block" style="min-block-size: var(--touch-kid); font-family: var(--font-pixel); font-size: 1.08rem;">
+    <div class="victory-actions">
+        <a href="{{ route('game.play', ['stage' => $stage, 'avatar' => $selectedAvatar]) }}" autofocus class="btn btn-accent btn-block victory-cta-primary">
             Main Lagi
         </a>
-        <a href="{{ route('game.index') }}" class="btn btn-outline btn-block" style="min-block-size: var(--touch-min); font-family: var(--font-pixel);">
+        <a href="{{ route('game.index', ['avatar' => $selectedAvatar]) }}" class="btn btn-outline btn-block victory-cta-secondary">
             Pilih Tahap Lain
         </a>
     </div>
@@ -419,18 +903,30 @@
     initBubbleGame({
         stage: @json($stage),
         stageTitle: @json($stageMeta['title']),
+        avatarName: @json($avatarMeta['name']),
         pool: @json($pool),
         datasetUrl: @json(route('ai.public_dataset')),
         submitUrl: @json(route('game.submit', $stage)),
-        lobbyUrl: @json(route('game.index')),
-        replayUrl: @json(route('game.play', $stage)),
+        lobbyUrl: @json(route('game.index', ['avatar' => $selectedAvatar])),
+        replayUrl: @json(route('game.play', ['stage' => $stage, 'avatar' => $selectedAvatar])),
         csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
         assets: {
-            kikoHappy: @json(asset('media/brand/mascot/kiko-pixel-happy.svg')),
-            kikoCelebrate: @json(asset('media/brand/mascot/kiko-pixel-celebrate.svg')),
-            kikoTrophy: @json(asset('media/brand/mascot/kiko-pixel-trophy.svg')),
+            avatarIdle: @json(asset($avatarMeta['idle'])),
+            avatarSide: @json(asset($avatarMeta['side'])),
+            avatarMove: @json(asset($avatarMeta['move'])),
+            avatarBack: @json(asset($avatarMeta['back'])),
+            avatarFire: @json(asset($avatarMeta['fire'])),
             starGold: @json(asset('media/icons/star-gold-pixel.svg')),
             starEmpty: @json(asset('media/icons/star-empty-pixel.svg')),
+            heartFull: @json(asset('media/game/heart-full.svg')),
+            heartEmpty: @json(asset('media/game/heart-empty.svg')),
+            bubbleStatic: @json(asset('media/game/bubble-static.svg')),
+            bubbleLocked: @json(asset('media/game/bubble-locked.svg')),
+            bubbleDynamic: @json(asset('media/game/bubble-dynamic.svg')),
+            starWand: @json(asset('media/game/star-wand.svg')),
+            pixelCloud: @json(asset('media/game/pixel-cloud.svg')),
+            birdUp: @json(asset('media/game/bird-up.svg')),
+            birdDown: @json(asset('media/game/bird-down.svg')),
         },
     });
 </script>

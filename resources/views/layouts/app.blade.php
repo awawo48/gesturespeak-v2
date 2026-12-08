@@ -54,7 +54,7 @@
                         <x-sc-icon name="abjad-nombor" :size="22" /> <span>Belajar</span>
                     </a>
                     <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('game.*') ? 'active' : '' }}">
-                        <x-sc-icon name="kamera-ai" :size="22" /> <span>Permainan</span>
+                        <x-sc-icon name="permainan" :size="22" /> <span>Permainan</span>
                     </a>
                     <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('quiz.*') ? 'active' : '' }}">
                         <x-sc-icon name="trofi" :size="22" /> <span>Kuiz</span>

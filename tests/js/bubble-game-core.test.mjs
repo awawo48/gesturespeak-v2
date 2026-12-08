@@ -114,61 +114,79 @@ test("createGameSession caps active dynamic bubbles to 1 and completes 10-bubble
     assert.equal(end.score, 275);
 });
 
-test("bouncing resets combo without ending game, triggers 0.5x speed + auto-hint at 2 bounces, and morphs on swap at 4 bounces", () => {
+test("losing lives resets combo, triggers auto-hint at 1st miss, swap at 2nd miss, and game over at 0 lives", () => {
     const pool = [
         { id: 1, ai_key: "A", word: "A", is_static: true },
         { id: 2, ai_key: "B", word: "B", is_static: true },
         { id: 3, ai_key: "SAYA", word: "Saya", is_static: false },
     ];
-    const session = createGameSession({ pool, totalBubbles: 10, maxActive: 2, baseFallSpeed: 100, rng: () => 0.99 });
-    // With rng=0.99, first bubble is dynamic 'SAYA', second must be static ('B') due to 1-dynamic cap!
+    const session = createGameSession({ pool, totalBubbles: 10, maxActive: 2, maxLives: 3, baseFallSpeed: 100, rng: () => 0.99 });
     const initial = session.spawnUpToMax(1000, true);
     const staticBubble = initial.find(b => b.is_static);
     assert.ok(staticBubble);
+    assert.equal(session.getState().lives, 3);
 
     // Measure normal static fall delta over 0.1s
     const y0 = staticBubble.y;
-    session.stepPhysics(0.1, 400);
-    const normalDelta = staticBubble.y - y0;
-    assert.ok(Math.abs(normalDelta - 10) < 1e-4);
+    session.stepPhysics(0.1, 500);
+    assert.ok(Math.abs((staticBubble.y - y0) - 10) < 1e-4);
 
-    // Force 1st & 2nd bounce on staticBubble
-    const bounce1 = session.stepPhysics(5, 400);
-    assert.ok(bounce1.bouncedIds.includes(staticBubble.id));
-    assert.equal(session.getState().isFinished, false);
-
-    const bounce2 = session.stepPhysics(5, 400);
-    assert.ok(bounce2.autoHintTriggeredIds.includes(staticBubble.id));
-    assert.equal(session.getState().autoHintBubbleId, staticBubble.id);
-
-    // Speed after 2 bounces must be 0.5x (5px over 0.1s instead of 10px)
-    const yAfter2 = staticBubble.y;
-    session.stepPhysics(0.1, 400);
-    assert.ok(Math.abs((staticBubble.y - yAfter2) - 5) < 1e-4);
-
-    // 3rd bounce -> swap still rejected
-    session.stepPhysics(10, 400);
-    assert.equal(staticBubble.bounces, 3);
+    // 1st miss -> 2 lives left, triggers auto-hint, slows bubble to 0.72x, swap still rejected
+    const miss1 = session.stepPhysics(5, 500);
+    assert.ok(miss1.bouncedIds.includes(staticBubble.id));
+    assert.ok(miss1.autoHintTriggeredIds.includes(staticBubble.id));
+    assert.equal(session.getState().lives, 2);
+    assert.equal(session.getState().isGameOver, false);
     assert.equal(session.swapBubble(staticBubble.id).swapped, false);
 
-    // 4th bounce -> canSwap = true, morphs into a DIFFERENT static sign (since 'SAYA' dynamic is already on screen!)
-    session.stepPhysics(10, 400);
-    assert.equal(staticBubble.bounces, 4);
+    // Speed after 1 miss is 0.72x (7.2px over 0.1s)
+    const yAfter1 = staticBubble.y;
+    session.stepPhysics(0.1, 500);
+    assert.ok(Math.abs((staticBubble.y - yAfter1) - 7.2) < 1e-4);
+
+    // 2nd miss -> 1 life left, canSwap = true
+    session.stepPhysics(6.5, 500);
+    assert.equal(session.getState().lives, 1);
     assert.equal(staticBubble.canSwap, true);
     const prevKey = staticBubble.ai_key;
     const swapRes = session.swapBubble(staticBubble.id);
     assert.equal(swapRes.swapped, true);
     assert.notEqual(swapRes.bubble.ai_key, prevKey);
     assert.equal(swapRes.bubble.is_static, true);
-    assert.equal(swapRes.bubble.bounces, 0);
     assert.equal(session.getState().swappedCount, 1);
-    assert.equal(session.getState().poppedCount, 0);
+
+    // 3rd miss -> 0 lives -> Game Over!
+    session.stepPhysics(6, 500);
+    assert.equal(session.getState().lives, 0);
+    assert.equal(session.getState().isGameOver, true);
+    assert.equal(session.getState().isWon, false);
+    assert.equal(session.getState().isFinished, true);
 });
 
-test("computeRoundStars matches 3, 2, and 1 star rules", () => {
-    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 2, swappedCount: 0 }), 3);
-    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 3, swappedCount: 0 }), 2);
-    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 6, swappedCount: 1 }), 2);
-    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 7, swappedCount: 1 }), 1);
-    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 0, swappedCount: 2 }), 1);
+test("computeRoundStars matches 3-heart star rules", () => {
+    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 0, swappedCount: 0, lives: 3 }), 3);
+    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 1, swappedCount: 0, lives: 2 }), 2);
+    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 1, swappedCount: 1, lives: 2 }), 2);
+    assert.equal(computeRoundStars({ poppedCount: 10, totalBubbles: 10, bounceCount: 2, swappedCount: 0, lives: 1 }), 1);
+    assert.equal(computeRoundStars({ poppedCount: 6, totalBubbles: 10, bounceCount: 3, swappedCount: 0, lives: 0 }), 0);
+});
+
+test("spawnUpToMax avoids horizontal overlap between active bubbles when canvas space permits", () => {
+    const pool = [
+        { id: 1, ai_key: "A", word: "A", is_static: true },
+        { id: 2, ai_key: "B", word: "B", is_static: true },
+        { id: 3, ai_key: "C", word: "C", is_static: true },
+    ];
+    let i = 0;
+    const seq = [0.5, 0.5, 0.5, 0.1, 0.5, 0.5, 0.9, 0.2, 0.8];
+    const rng = () => seq[i++ % seq.length];
+    const session = createGameSession({ pool, totalBubbles: 10, maxActive: 3, rng });
+    const bubbles = session.spawnUpToMax(1200, true);
+    assert.equal(bubbles.length, 3);
+    for (let a = 0; a < bubbles.length; a++) {
+        for (let b = a + 1; b < bubbles.length; b++) {
+            const minGap = bubbles[a].halfWidth + bubbles[b].halfWidth;
+            assert.ok(Math.abs(bubbles[a].x - bubbles[b].x) >= minGap, "bubbles should not overlap horizontally");
+        }
+    }
 });

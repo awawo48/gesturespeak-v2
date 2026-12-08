@@ -18,6 +18,17 @@ class GameController extends Controller
         'A', 'B', 'C', 'D', 'I', 'L', 'V', 'W', 'Y', '1', '2', '3', '5',
     ];
 
+    public const GAME_AVATARS = [
+        'faris' => ['name' => 'Adam', 'outfit' => 'Baju Biru'],
+        'aisyah' => ['name' => 'Aisyah', 'outfit' => 'Tudung Biru'],
+        'elena' => ['name' => 'Elena', 'outfit' => 'Overalls Biru'],
+        'wei' => ['name' => 'Wei', 'outfit' => 'Topi Merah'],
+        'mei' => ['name' => 'Mei', 'outfit' => 'Dress Merah Jambu'],
+        'elvin' => ['name' => 'Elvin', 'outfit' => 'Baju Hijau'],
+        'kavya' => ['name' => 'Kavya', 'outfit' => 'Bintang Kuning'],
+        'arjun' => ['name' => 'Arjun', 'outfit' => 'Topi Jalur'],
+    ];
+
     public const STAGE_META = [
         'huruf' => [
             'title' => 'Huruf Pantas',
@@ -27,7 +38,7 @@ class GameController extends Controller
         ],
         'nombor' => [
             'title' => 'Nombor Bintang',
-            'subtitle' => 'Kira dan tembak buih nombor BIM bersama meriam bintang Kiko.',
+            'subtitle' => 'Kira dan tembak buih nombor BIM bersama avatar anda.',
             'icon' => 'bintang-kuiz',
             'accent' => '#eab308',
         ],
@@ -39,9 +50,10 @@ class GameController extends Controller
         ],
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $student = Auth::guard('student')->user();
+        $selectedAvatar = $this->resolveAvatarForStudent($student);
 
         $bestByStage = $student->gameAttempts()
             ->selectRaw('stage, MAX(stars) as best_stars, MAX(score) as best_score, COUNT(*) as attempt_count')
@@ -66,10 +78,12 @@ class GameController extends Controller
         return view('game.index', [
             'student' => $student,
             'stages' => $stages,
+            'avatars' => $this->avatarCatalogue(),
+            'selectedAvatar' => $selectedAvatar,
         ]);
     }
 
-    public function play(string $stage): View
+    public function play(Request $request, string $stage): View
     {
         abort_unless(array_key_exists($stage, self::STAGE_META), 404);
 
@@ -77,12 +91,67 @@ class GameController extends Controller
         $pool = $this->buildStagePool($stage);
         abort_if($pool->isEmpty(), 404);
 
+        $selectedAvatar = $this->resolveAvatarForStudent($student);
+        $catalogue = $this->avatarCatalogue();
+
         return view('game.play', [
             'student' => $student,
             'stage' => $stage,
             'stageMeta' => self::STAGE_META[$stage],
             'pool' => $pool->values(),
+            'selectedAvatar' => $selectedAvatar,
+            'avatarMeta' => $catalogue[$selectedAvatar],
         ]);
+    }
+
+    /**
+     * Maps the student's registered account avatar to its pixel game sprite.
+     */
+    private function resolveAvatarForStudent($student): string
+    {
+        $key = strtolower(trim((string) ($student?->avatar ?? '')));
+        if (array_key_exists($key, self::GAME_AVATARS)) {
+            return $key;
+        }
+
+        $accountAvatarMap = [
+            'lion' => 'faris',
+            'rabbit' => 'aisyah',
+            'panda' => 'wei',
+            'tiger' => 'elvin',
+            'frog' => 'arjun',
+            'monkey' => 'faris',
+            'fox' => 'elena',
+            'koala' => 'mei',
+            'cat' => 'kavya',
+            'dog' => 'elvin',
+            'owl' => 'aisyah',
+            'unicorn' => 'elena',
+        ];
+
+        return $accountAvatarMap[$key] ?? 'faris';
+    }
+
+    private function avatarCatalogue(): array
+    {
+        $out = [];
+        $frames = ['idle', 'side', 'move', 'back', 'fire'];
+        foreach (self::GAME_AVATARS as $slug => $meta) {
+            $entry = [
+                'slug' => $slug,
+                'name' => $meta['name'],
+                'outfit' => $meta['outfit'],
+            ];
+            foreach ($frames as $frame) {
+                $rel = "media/avatars/game/{$slug}-{$frame}.svg";
+                $full = public_path($rel);
+                $ver = is_file($full) ? filemtime($full) : 1;
+                $entry[$frame] = "{$rel}?v={$ver}";
+            }
+            $out[$slug] = $entry;
+        }
+
+        return $out;
     }
 
     public function submit(Request $request, string $stage): JsonResponse
@@ -205,10 +274,10 @@ class GameController extends Controller
 
     public function starsFor(int $bounceCount, int $swappedCount): int
     {
-        if ($bounceCount <= 2 && $swappedCount === 0) {
+        if ($bounceCount === 0 && $swappedCount === 0) {
             return 3;
         }
-        if ($bounceCount <= 6 && $swappedCount <= 1) {
+        if ($bounceCount <= 1 && $swappedCount <= 1) {
             return 2;
         }
 

@@ -103,46 +103,46 @@ class BubbleGameTest extends TestCase
         $this->seed(LearningContentSeeder::class);
         $student = $this->makeStudent();
 
-        // 3 stars: bounce <= 2 and swapped === 0
+        // 3 stars: 0 lives lost (bounce === 0) and swapped === 0
         $this->actingAs($student, 'student')
             ->postJson('/game/play/huruf/submit', [
                 'score' => 180,
                 'popped_count' => 10,
                 'total_bubbles' => 10,
-                'bounce_count' => 2,
+                'bounce_count' => 0,
                 'swapped_count' => 0,
-                'max_combo' => 8,
+                'max_combo' => 10,
             ])
             ->assertOk()
             ->assertJson(['success' => true, 'stars' => 3, 'total_stars' => 3]);
 
-        // 2 stars: bounce <= 6 and swapped <= 1
+        // 2 stars: 1 life lost (bounce <= 1) and swapped <= 1
         $this->actingAs($student, 'student')
             ->postJson('/game/play/nombor/submit', [
                 'score' => 130,
                 'popped_count' => 10,
                 'total_bubbles' => 10,
-                'bounce_count' => 6,
+                'bounce_count' => 1,
                 'swapped_count' => 1,
                 'max_combo' => 4,
             ])
             ->assertOk()
             ->assertJson(['success' => true, 'stars' => 2, 'total_stars' => 5]);
 
-        // 1 star: bounce > 6
+        // 1 star: 2 lives lost (bounce >= 2)
         $this->actingAs($student, 'student')
             ->postJson('/game/play/campuran/submit', [
                 'score' => 100,
                 'popped_count' => 10,
                 'total_bubbles' => 10,
-                'bounce_count' => 7,
-                'swapped_count' => 1,
+                'bounce_count' => 2,
+                'swapped_count' => 0,
                 'max_combo' => 2,
             ])
             ->assertOk()
             ->assertJson(['success' => true, 'stars' => 1, 'total_stars' => 6]);
 
-        // 1 star: swapped >= 2 even with 0 extra bounces
+        // 1 star: swapped >= 2 even with 0 bounces
         $this->actingAs($student, 'student')
             ->postJson('/game/play/huruf/submit', [
                 'score' => 100,

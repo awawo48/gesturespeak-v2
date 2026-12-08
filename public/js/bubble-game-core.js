@@ -73,10 +73,10 @@ export function evaluateGeometricHand(lm, candidateKeys = null, isJMotion = fals
     return hit || { label: null, confidence: 0 };
 }
 
-export function computeRoundStars({ poppedCount, totalBubbles, bounceCount, swappedCount }) {
-    if (poppedCount < totalBubbles) return 0;
-    if (bounceCount <= 2 && swappedCount === 0) return 3;
-    if (bounceCount <= 6 && swappedCount <= 1) return 2;
+export function computeRoundStars({ poppedCount, totalBubbles, bounceCount, swappedCount, lives = null }) {
+    if (poppedCount < totalBubbles || (lives !== null && lives <= 0)) return 0;
+    if (bounceCount === 0 && swappedCount === 0) return 3;
+    if (bounceCount <= 1 && swappedCount <= 1) return 2;
     return 1;
 }
 
@@ -84,8 +84,9 @@ export function createGameSession({
     pool = [],
     totalBubbles = 10,
     maxActive = 3,
+    maxLives = 3,
     holdDurationMs = 750,
-    baseFallSpeed = 42,
+    baseFallSpeed = 54,
     rng = Math.random,
 } = {}) {
     let nextId = 1;
@@ -96,6 +97,7 @@ export function createGameSession({
     let maxCombo = 0;
     let bounceCount = 0;
     let swappedCount = 0;
+    let lives = Math.max(1, Number(maxLives) || 3);
     let autoHintBubbleId = null;
 
     const pickSign = (forbidKeys = new Set(), allowDynamic = true) => {
@@ -125,7 +127,28 @@ export function createGameSession({
 
             const dims = computeBubbleDimensions(sign.word);
             const { minX, maxX } = computeSpawnXRange(canvasWidth, dims.halfWidth, isDesktopPip);
-            const x = minX + rng() * Math.max(0, maxX - minX);
+            let x = minX + rng() * Math.max(0, maxX - minX);
+            if (activeBubbles.length > 0 && maxX > minX) {
+                let bestX = x;
+                let bestClearance = -Infinity;
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    const cand = attempt === 0 ? x : minX + rng() * (maxX - minX);
+                    let minClearance = Infinity;
+                    for (const other of activeBubbles) {
+                        const gap = Math.abs(cand - other.x) - (dims.halfWidth + other.halfWidth);
+                        if (gap < minClearance) minClearance = gap;
+                    }
+                    if (minClearance >= 14) {
+                        bestX = cand;
+                        break;
+                    }
+                    if (minClearance > bestClearance) {
+                        bestClearance = minClearance;
+                        bestX = cand;
+                    }
+                }
+                x = bestX;
+            }
 
             activeBubbles.push({
                 id: nextId++,
@@ -165,11 +188,17 @@ export function createGameSession({
         const bouncedIds = [];
         const autoHintTriggeredIds = [];
         const dt = Math.max(0, Number(dtSec) || 0);
+        if (lives <= 0 || poppedCount >= totalBubbles) {
+            return { bouncedIds, autoHintTriggeredIds };
+        }
+
+        // Progressive challenge: bubbles speed up gently as player pops more
+        const rampMult = 1 + poppedCount * 0.03;
 
         for (const b of activeBubbles) {
             const typeMult = b.is_static ? 1 : 0.35;
-            const slowMult = b.bounces >= 2 ? 0.5 : 1;
-            b.y += baseFallSpeed * typeMult * slowMult * dt;
+            const slowMult = b.bounces >= 1 ? 0.72 : 1;
+            b.y += baseFallSpeed * rampMult * typeMult * slowMult * dt;
 
             if (b.y + b.height / 2 >= grassY) {
                 b.y = 36;
@@ -177,14 +206,18 @@ export function createGameSession({
                 b.holdMs = 0;
                 bounceCount += 1;
                 combo = 0;
+                lives = Math.max(0, lives - 1);
                 bouncedIds.push(b.id);
 
-                if (b.bounces === 2) {
+                if (b.bounces === 1 && lives > 0) {
                     autoHintBubbleId = b.id;
                     autoHintTriggeredIds.push(b.id);
                 }
-                if (b.bounces >= 4) {
+                if (b.bounces >= 2) {
                     b.canSwap = true;
+                }
+                if (lives <= 0) {
+                    break;
                 }
             }
         }
@@ -235,7 +268,7 @@ export function createGameSession({
 
     const swapBubble = bubbleId => {
         const b = activeBubbles.find(item => item.id === bubbleId);
-        if (!b || b.bounces < 4) {
+        if (!b || b.bounces < 2) {
             return { swapped: false, bubble: null };
         }
 
@@ -279,7 +312,11 @@ export function createGameSession({
         maxCombo,
         bounceCount,
         swappedCount,
-        isFinished: poppedCount >= totalBubbles,
+        lives,
+        maxLives,
+        isWon: poppedCount >= totalBubbles && lives > 0,
+        isGameOver: lives <= 0,
+        isFinished: poppedCount >= totalBubbles || lives <= 0,
         autoHintBubbleId,
     });
 
