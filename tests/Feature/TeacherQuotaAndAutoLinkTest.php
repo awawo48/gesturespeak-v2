@@ -75,10 +75,12 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $pending = User::factory()->create(['role' => User::ROLE_TEACHER, 'status' => User::STATUS_PENDING]);
         $rejected = User::factory()->create(['role' => User::ROLE_TEACHER, 'status' => User::STATUS_REJECTED]);
 
-        $parent = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED, 'approved_at' => now()]);
+        $parent1 = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED, 'approved_at' => now()]);
+        $parent2 = User::factory()->create(['role' => User::ROLE_PARENT, 'status' => User::STATUS_APPROVED, 'approved_at' => now()]);
 
         for ($i = 1; $i <= 6; $i++) {
-            $this->actingAs($parent)
+            $owner = $i <= 3 ? $parent1 : $parent2;
+            $this->actingAs($owner)
                 ->post(route('guardian.child.store'), [
                     'name' => "Murid {$i}",
                     'age' => 7,

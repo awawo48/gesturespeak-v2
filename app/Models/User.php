@@ -14,7 +14,7 @@ use Illuminate\Notifications\Notifiable;
 /**
  * Adult account: parent, teacher or admin (Option 2 login).
  */
-#[Fillable(['name', 'email', 'password', 'role', 'status', 'approved_at'])]
+#[Fillable(['name', 'email', 'password', 'role', 'school_name', 'teacher_card_path', 'status', 'approved_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

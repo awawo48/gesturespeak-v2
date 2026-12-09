@@ -1,49 +1,27 @@
-@extends('layouts.app', ['title' => 'Belajar: '.$sign->word])
+@extends('layouts.app', ['title' => 'Belajar: '.$sign->word.' - Sign Cilik'])
 
 @push('styles')
 <style>
-    .practice-container {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        margin-top: 1.5rem;
-    }
-    @media (max-width: 900px) {
-        .practice-container {
-            grid-template-columns: 1fr;
-        }
-    }
-    .camera-box {
-        position: relative;
-        background: var(--primary-dark);
-        border-radius: 10px;
-        overflow: hidden;
-        aspect-ratio: 4/3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 3px solid var(--primary);
-        box-shadow: 0 5px 0 var(--primary-dark);
-    }
     .camera-video, .camera-canvas {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform: scaleX(-1); /* Mirror camera for natural feel */
+        transform: scaleX(-1);
     }
     .camera-canvas {
         pointer-events: none;
     }
     .feedback-overlay {
         position: absolute;
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
-        padding: 0.8rem 1rem;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        padding: 0.75rem 1rem;
         border-radius: 8px;
-        background: rgba(14, 34, 56, 0.84);
+        background: rgba(14, 34, 56, 0.88);
+        border: 2px solid rgba(88, 202, 243, 0.45);
         color: #fff;
         font-weight: 700;
         text-align: center;
@@ -52,22 +30,19 @@
     }
     .feedback-success {
         background: rgba(4, 120, 87, 0.94) !important;
-        transform: scale(1.02);
+        border-color: #74e8a6 !important;
+        transform: scale(1.01);
     }
     .face-hud-pill {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        z-index: 3;
-        padding: 0.35rem 0.7rem;
+        padding: 0.32rem 0.65rem;
         border-radius: 6px;
-        border: 2px solid rgba(255, 255, 255, 0.28);
+        border: 2px solid rgba(88, 202, 243, 0.35);
         font-family: var(--font-pixel);
-        font-size: 0.94rem;
+        font-size: 0.92rem;
         font-weight: 500;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
         color: #fff;
-        background: rgba(15, 34, 56, 0.85);
+        background: rgba(15, 34, 56, 0.88);
         backdrop-filter: blur(6px);
         display: none;
         align-items: center;
@@ -76,192 +51,226 @@
     }
     .face-hud-pill.ok {
         background: rgba(4, 120, 87, 0.92);
+        border-color: #74e8a6;
     }
     .face-hud-pill.warn {
-        background: rgba(180, 83, 9, 0.9);
-    }
-    .face-toggle-btn {
-        border: 2px solid var(--border-quiet, #cbd9e8);
-        background: #f8fafc;
-        color: #475569;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 0.25rem 0.65rem;
-        border-radius: 6px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-    }
-    .face-toggle-btn.active {
-        background: #ecfdf5;
-        border-color: var(--success-text, #047857);
-        color: var(--success-text, #047857);
+        background: rgba(180, 83, 9, 0.92);
+        border-color: #fde047;
     }
 </style>
 @endpush
 
 @section('content')
-{{-- TOP NAVIGATION BAR (Fitts's Law >=48px touch targets + Visual Progress) --}}
-<div class="top-action-bar">
-    <a href="{{ route('learn.category', $category) }}" class="btn btn-outline">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Modul {{ $category->name }}
-    </a>
+@php
+    $hasVideo = $sign->video && file_exists(public_path($sign->video));
+    $hasImage = $sign->image && file_exists(public_path($sign->image));
+    $rawInstruction = trim((string) ($sign->instructions ?? ''));
+    $instructionSteps = collect(preg_split('/\r\n|\r|\n|(?<=[.!?])\s+(?=[A-Z0-9])/', $rawInstruction))
+        ->map(fn ($line) => trim(preg_replace('/^\d+[\.\)]\s*/', '', (string) $line)))
+        ->filter()
+        ->values();
 
-    <div class="step-progress-wrap">
-        <div style="font-weight: 800; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 0.3rem;">
-            Isyarat {{ $currentIndex }} daripada {{ $totalSigns }}
-        </div>
-        <div class="progress-track" style="height: 14px;">
-            <div class="progress-fill" style="width: {{ $totalSigns > 0 ? round(($currentIndex / $totalSigns) * 100) : 0 }}%;"></div>
+    if ($instructionSteps->isEmpty()) {
+        $instructionSteps = collect([
+            'Tonton video atau rujukan isyarat dengan teliti dan perhatikan bentuk jari.',
+            'Tunjukkan gerakan tangan di depan Kamera AI dengan cahaya yang jelas.',
+            'Ulang sekali lagi sehingga bar ketepatan padanan bertukar hijau.',
+        ]);
+    } elseif ($instructionSteps->count() === 1) {
+        $instructionSteps->push(
+            $sign->is_static
+                ? 'Pegang bentuk jari dengan tenang di tengah bingkai Kamera AI selama 1–2 saat.'
+                : 'Lakukan gerakan tangan mengikut video contoh lalu berhenti sekejap di hujung isyarat.',
+            'Ulang sekali lagi di depan Kamera AI sehingga bar bertukar hijau untuk kumpul bintang.'
+        );
+    } elseif ($instructionSteps->count() === 2) {
+        $instructionSteps->push('Ulang sekali lagi di depan Kamera AI sehingga bar bertukar hijau.');
+    }
+
+    $studentName = $student->name ?? 'Kawan';
+    $initialCoachQuote = $progress->mastered
+        ? "Bagus {$studentName}, awak sudah kuasai isyarat {$sign->word}. Tekan butang kuning untuk terus ke isyarat seterusnya!"
+        : "Jom tunjukkan isyarat {$sign->word} di depan Kamera AI, {$studentName}. Kiko akan semak ketepatan tangan awak!";
+@endphp
+
+<div class="sign-practice-shell">
+    {{-- Consistent Portal Murid Navigation --}}
+    <nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
+        <a href="{{ route('learn.hub') }}" class="student-portal-nav__link is-active" aria-current="page">
+            <x-sc-icon name="abjad-nombor" :size="18" />
+            <span>Belajar</span>
+        </a>
+        <a href="{{ route('quiz.index') }}" class="student-portal-nav__link">
+            <x-sc-icon name="bintang-kuiz" :size="18" />
+            <span>Kuiz</span>
+        </a>
+        <a href="{{ route('game.index') }}" class="student-portal-nav__link">
+            <x-sc-icon name="permainan" :size="18" />
+            <span>Permainan</span>
+        </a>
+        <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
+            <x-sc-icon name="pelajar" :size="18" />
+            <span>Profil</span>
+        </a>
+    </nav>
+
+    {{-- TOP ACTION ROW (Figma 1:2254 & 1:2258) --}}
+    <div class="sign-practice-topbar">
+        <a href="{{ route('learn.category', $category) }}" class="sign-back-link">
+            &larr; Kembali ke Modul {{ $category->name }}
+        </a>
+
+        <div class="sign-topbar-right">
+            @if($prevSign)
+                <a href="{{ route('learn.sign', [$category, $prevSign]) }}" class="sign-nav-mini-btn">
+                    &larr; {{ $prevSign->word }}
+                </a>
+            @endif
+            <span class="sign-step-pill">
+                Isyarat {{ $currentIndex }}/{{ $totalSigns }}
+            </span>
         </div>
     </div>
 
-    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
-        @if($prevSign)
-            <a href="{{ route('learn.sign', [$category, $prevSign]) }}" class="btn btn-outline">
-                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Sebelum
-            </a>
-        @endif
-        @if($nextSign)
-            <a href="{{ route('learn.sign', [$category, $nextSign]) }}" class="btn btn-primary">
-                Seterusnya <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-            </a>
-        @endif
-    </div>
-</div>
+    {{-- MAIN 2-COLUMN PRACTICE WORKSPACE (Figma 1:2263 & 1:2278 — 520px + 800px) --}}
+    <div class="practice-container sign-practice-grid">
 
-<div class="practice-container">
-
-    {{-- LEFT COLUMN: DEMO & INSTRUCTIONS --}}
-    <div>
-        <div class="card practice-panel-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3);">
-                <div>
-                    <h1 class="sign-practice-title">
-                        {{ $sign->word }}
-                    </h1>
-                    <div style="font-size: 1.05rem; color: var(--text-muted); margin-top: 0.35rem; font-weight: 700;">
-                        {{ $sign->meaning_en ?? $sign->word }}
-                    </div>
-                </div>
-
-                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
-                    <button type="button" class="btn btn-accent" onclick="speakWord('{{ $sign->word }}')" title="Dengar sebutan audio perkataan ini">
-                        <x-sc-icon name="suara-bm" :size="20" />
-                        <span>Sebut Perkataan</span>
-                    </button>
-                    @if($progress->mastered)
-                        <span class="star-pill">
-                            <x-sc-icon name="bintang-kuiz" :size="16" />
-                            <span>Dikuasai</span>
-                        </span>
-                    @endif
-                </div>
+        {{-- LEFT COLUMN: REFERENCE VIDEO & STEPS CARD (Figma 1:2263) --}}
+        <section class="sign-ref-card" aria-label="Panduan isyarat {{ $sign->word }}">
+            <div class="sign-ref-head">
+                <p class="sign-ref-eyebrow">
+                    {{ $category->name }} &middot; {{ $sign->is_static ? 'Isyarat statik' : 'Isyarat dinamik' }}
+                </p>
+                @if($progress->mastered)
+                    <span class="sign-mastered-badge">
+                        <x-sc-icon name="bintang-kuiz" :size="14" />
+                        <span>Dikuasai</span>
+                    </span>
+                @endif
             </div>
 
-            {{-- VIDEO DEMO / FLASHCARD IMAGE --}}
-            @if($sign->video && file_exists(public_path($sign->video)))
-                <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; margin-bottom: 1rem;">
-                    <video controls autoplay loop muted playsinline style="width: 100%; max-height: 320px; display: block; object-fit: contain;">
+            <h1 class="sign-practice-title">{{ $sign->word }}</h1>
+            <p class="sign-ref-meaning">Maksud Inggeris: {{ $sign->meaning_en ?? $sign->word }}</p>
+
+            {{-- Reference Video / Flashcard Stage (Figma 1:2267 — 236px tall) --}}
+            <div class="sign-ref-player">
+                @if($hasVideo)
+                    <video id="sign-demo-video" controls autoplay loop muted playsinline class="sign-ref-video">
                         <source src="{{ asset($sign->video) }}" type="video/mp4">
                         Pelayar anda tidak menyokong video HTML5.
                     </video>
+                @elseif($hasImage)
+                    <img src="{{ asset($sign->image) }}" alt="{{ $sign->word }}" class="sign-ref-image">
+                @else
+                    <div class="sign-ref-fallback">
+                        <x-sc-category-icon :category="$category" :size="82" />
+                        <button
+                            type="button"
+                            class="sign-ref-play-pill"
+                            onclick="speakWord('{{ addslashes($sign->word) }}')"
+                        >
+                            Main panduan suara &rarr;
+                        </button>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Step-by-Step Instructions (Figma 1:2271..1:2274) --}}
+            <div class="sign-steps-block">
+                <h2 class="sign-steps-heading">Cara buat isyarat</h2>
+                <ol class="sign-steps-list">
+                    @foreach($instructionSteps->take(3) as $stepIndex => $stepText)
+                        <li>{{ $stepIndex + 1 }}. {{ $stepText }}</li>
+                    @endforeach
+                </ol>
+            </div>
+
+            {{-- Dynamic Mode Hint / Step Sequence Progress --}}
+            @if($sign->label === 'J')
+                <div class="sign-mode-note">
+                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk "J" di udara lalu berhenti sekejap.</span>
                 </div>
-            @elseif($sign->image && file_exists(public_path($sign->image)))
-                <div style="text-align: center; padding: 1.5rem; background: #f8fafc; border-radius: var(--radius-md); margin-bottom: 1rem;">
-                    <img src="{{ asset($sign->image) }}" alt="{{ $sign->word }}" style="max-height: 220px; width: auto; object-fit: contain;">
+            @elseif(!$sign->is_static)
+                <div id="dynamic-mirror-banner" class="sign-mode-note">
+                    <span id="dynamic-banner-text">Isyarat Dinamik: Tiru gerakan tangan <strong>{{ $sign->word }}</strong> mengikut video panduan lalu berhenti sekejap.</span>
                 </div>
+                <div id="step-progress-bar" class="sign-step-sequence" style="display: none;"></div>
             @endif
 
-            {{-- STEP BY STEP GUIDANCE --}}
-            <div style="background: #f8fafc; border-radius: var(--radius-md); padding: 1rem 1.2rem; border: 1px solid var(--border-light);">
-                <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 0.3rem;">
-                    <i class="fa-solid fa-hand-holding-hand" style="color: var(--primary);"></i> Panduan Gerak Isyarat:
-                </div>
-                <p style="font-size: 0.95rem; color: var(--text-dark); margin: 0;">
-                    {{ $sign->instructions ?? 'Tonton video di atas dan tiru kedudukan jari dengan cermat di hadapan kamera.' }}
-                </p>
-            </div>
-        </div>
-    </div>
+            {{-- Listen BM Audio Button (Figma 1:2275) --}}
+            <button
+                type="button"
+                class="sign-listen-btn"
+                onclick="speakWord('{{ addslashes($sign->word) }}')"
+                title="Dengar sebutan audio perkataan ini"
+            >
+                <x-sc-icon name="suara-bm" :size="22" />
+                <span>Dengar sebutan Bahasa Melayu</span>
+            </button>
+        </section>
 
-    {{-- RIGHT COLUMN: REAL-TIME AI CAMERA STUDIO --}}
-    <div>
-        <div class="card practice-panel-card" style="padding: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                    <h2 class="sign-camera-heading">
-                        <x-sc-icon :name="$sign->is_static ? 'kamera-ai' : 'robot-ai'" :size="24" />
-                        <span>{{ $sign->is_static ? 'Kamera AI Statik (Pegun)' : 'Kamera AI Dinamik (Gerakan)' }}</span>
-                    </h2>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">
-                        {{ $sign->is_static ? 'Mod KNN Pegun: Bentuk jari dinilai apabila tangan dipegang diam.' : 'Mod Auto Mula–Gerak–Tamat: Lakukan gerakan lalu berhenti sekejap (2 Tangan + Bahu).' }}
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                    <button type="button" id="btn-toggle-face" class="face-toggle-btn active" title="Aktifkan/Matikan Pengesan Wajah & Ekspresi BIM untuk ketepatan lebih tinggi">
-                        <i class="fa-solid fa-face-smile" aria-hidden="true"></i> AI Wajah
+        {{-- RIGHT COLUMN: KONSOL KAMERA AI LANGSUNG (Figma 1:2278 — Focal Dark Navy Console) --}}
+        <section class="sign-ai-console" aria-label="Konsol Kamera AI Langsung">
+            <div class="sign-ai-console__head">
+                <h2 class="sign-ai-console__title">
+                    KAMERA AI LANGSUNG &middot; {{ $sign->is_static ? 'MOD STATIK' : 'MOD DINAMIK' }}
+                </h2>
+
+                <div class="sign-ai-console__badges">
+                    <button
+                        type="button"
+                        id="btn-toggle-face"
+                        class="face-toggle-btn face-toggle-btn--dark active"
+                        title="Aktifkan/Matikan Pengesan Wajah & Ekspresi BIM untuk ketepatan lebih tinggi"
+                    >
+                        <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
+                        <span>AI Wajah</span>
                     </button>
-                    <span id="ai-status-badge" class="pixel-code">
-                        Kamera Ditutup
+                    <span id="ai-status-badge" class="sign-fps-badge">
+                        AI BIM | Kamera Lancar
                     </span>
                 </div>
             </div>
 
-            @if($sign->label === 'J')
-                <div style="background: rgba(38, 176, 229, 0.12); border: 2px solid rgba(22, 104, 145, 0.35); padding: 0.6rem 1rem; border-radius: 8px; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary-text, #166891); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk "J" di udara lalu berhenti sekejap.</span>
-                </div>
-            @elseif(!$sign->is_static)
-                <div id="dynamic-mirror-banner" style="background: rgba(38, 176, 229, 0.1); border: 2px solid rgba(22, 104, 145, 0.3); padding: 0.6rem 1rem; border-radius: 8px; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--secondary-text, #166891); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fa-solid fa-film" aria-hidden="true"></i>
-                    <span id="dynamic-banner-text">Isyarat Dinamik: Tiru gerakan tangan <strong>{{ $sign->word }}</strong> mengikut video panduan lalu berhenti sekejap.</span>
-                </div>
-                <div id="step-progress-bar" style="display: none; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem;"></div>
-            @endif
-
-            <div class="camera-box" id="camera-box">
+            {{-- Live Camera Viewfinder (Figma 1:2282 — 420px tall) --}}
+            <div class="camera-box sign-viewfinder" id="camera-box">
                 <video id="webcam" class="camera-video" autoplay muted playsinline style="display: none;"></video>
                 <canvas id="output_canvas" class="camera-canvas"></canvas>
 
-                <div class="pixel-reticle" aria-hidden="true">
-                    <span class="pixel-corner pixel-corner--tl"></span>
-                    <span class="pixel-corner pixel-corner--tr"></span>
-                    <span class="pixel-corner pixel-corner--bl"></span>
-                    <span class="pixel-corner pixel-corner--br"></span>
-                    <div class="pixel-cam-hud">
-                        <span class="pixel-bars"><i></i><i></i><i></i><i></i></span>
-                        <span class="pixel-hud-label">AI BIM | MEDIAPIPE</span>
-                        <span class="pixel-spark pixel-spark--cam"><span></span><span></span><span></span></span>
-                    </div>
+                {{-- 4 Crisp Sky-Blue Corner Brackets (Figma 1:2283..1:2290) --}}
+                <div class="sign-vf-corners" aria-hidden="true">
+                    <span class="sign-vf-bracket sign-vf-bracket--tl"></span>
+                    <span class="sign-vf-bracket sign-vf-bracket--tr"></span>
+                    <span class="sign-vf-bracket sign-vf-bracket--bl"></span>
+                    <span class="sign-vf-bracket sign-vf-bracket--br"></span>
                 </div>
 
-                <div style="position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; flex-wrap: wrap; pointer-events: none;">
-                    <div id="face-hud-pill" class="face-hud-pill" style="position: static;">
+                {{-- Live Face / Dynamic Mode HUD Pills --}}
+                <div class="sign-vf-hud-row">
+                    <div id="face-hud-pill" class="face-hud-pill">
                         <span>Wajah: Memuat...</span>
                     </div>
 
                     @if(!$sign->is_static)
-                        <div id="dynamic-mode-pill" class="face-hud-pill" style="position: static; margin-left: auto; background: rgba(22, 104, 145, 0.92); display: inline-flex;">
+                        <div id="dynamic-mode-pill" class="face-hud-pill sign-vf-dyn-pill">
                             <span>Dinamik: Memuat AI...</span>
                         </div>
                     @endif
                 </div>
 
-                <div id="camera-placeholder" style="text-align: center; padding: 2rem; color: #fff; position: relative; z-index: 2;">
-                    <div style="margin-bottom: 0.75rem; display: flex; justify-content: center;">
-                        <x-sc-icon name="kamera-ai" :size="56" />
+                {{-- Viewfinder Center Idle / Ready State (Figma 1:2291..1:2293) --}}
+                <div id="camera-placeholder" class="sign-vf-placeholder">
+                    <div class="sign-vf-icon">
+                        <x-sc-icon name="kamera-ai" :size="112" />
                     </div>
-                    <div style="font-weight: 700; font-size: 1.08rem; margin-bottom: 0.4rem;">Sedia untuk berlatih?</div>
-                    <p style="font-size: 0.9rem; color: #e2e8f0; max-width: 290px; margin: 0 auto 1.1rem;">
-                        Tekan butang di bawah untuk hidupkan kamera dan tunjukkan isyarat <strong>{{ $sign->word }}</strong>.
-                    </p>
-                    <div id="camera-error" style="display: none; background: rgba(220, 38, 38, 0.9); color: #fff; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm); max-width: 320px; margin: 0 auto 1rem; line-height: 1.4;"></div>
-                    <button type="button" class="btn btn-secondary btn-kid" id="btn-start-camera">
-                        <i class="fa-solid fa-video" aria-hidden="true"></i> Buka Kamera AI
+                    <p class="sign-vf-hint">Tangan kanan &amp; kiri dikesan &middot; Rangka MediaPipe aktif</p>
+                    <p class="sign-vf-target">SASARAN: {{ mb_strtoupper($sign->word) }}</p>
+
+                    <div id="camera-error" class="sign-vf-error" style="display: none;"></div>
+
+                    <button type="button" class="sign-vf-start-btn" id="btn-start-camera">
+                        <i class="fa-solid fa-video" aria-hidden="true"></i>
+                        <span>Buka Kamera AI</span>
                     </button>
                 </div>
 
@@ -270,36 +279,77 @@
                 </div>
             </div>
 
-            {{-- CAMERA CONTROLS & CONFIDENCE METER --}}
-            <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);">
-                <div style="flex: 1;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 800; margin-bottom: 0.25rem;">
-                        <span>Ketepatan Padanan AI</span>
-                        <span id="confidence-pct" class="pixel-code">0%</span>
-                    </div>
-                    <div class="progress-track" style="height: 14px;">
-                        <div id="confidence-bar" class="progress-fill" style="width: 0%; background: var(--secondary);"></div>
-                    </div>
+            {{-- Match Accuracy Bar Row (Figma 1:2294..1:2297) --}}
+            <div class="sign-accuracy-block">
+                <div class="sign-accuracy-row">
+                    <span class="sign-accuracy-label">Tahap ketepatan padanan isyarat</span>
+                    <span id="confidence-pct" class="sign-accuracy-pct">0%</span>
                 </div>
-
-                <button type="button" id="btn-stop-camera" class="btn btn-outline" style="display: none;">
-                    <i class="fa-solid fa-stop" aria-hidden="true"></i> Tutup
-                </button>
+                <div class="sign-accuracy-track">
+                    <div id="confidence-bar" class="sign-accuracy-fill" style="width: 0%;"></div>
+                </div>
             </div>
 
-            {{-- MANUAL FALLBACK BUTTON --}}
-            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-light); text-align: center;">
-                <span style="font-size: 0.88rem; color: var(--text-muted); display: block; margin-bottom: 0.6rem; font-weight: 700;">
-                    Tiada kamera atau mahu tandakan selesai secara manual?
-                </span>
-                <button type="button" class="btn btn-outline" onclick="manualComplete()">
-                    <i class="fa-solid fa-check" aria-hidden="true"></i> Tandakan Isyarat Ini Sebagai Selesai
+            {{-- Bottom Console Buttons (Figma 1:2298..1:2301) --}}
+            <div class="sign-console-actions">
+                <button type="button" id="btn-retry-practice" class="sign-btn-retry" onclick="window.resetPracticeSession?.()">
+                    Ulang latihan
                 </button>
+
+                <button type="button" id="btn-stop-camera" class="sign-btn-stop" style="display: none;">
+                    <i class="fa-solid fa-stop" aria-hidden="true"></i>
+                    <span>Tutup</span>
+                </button>
+
+                @if($nextSign)
+                    <a href="{{ route('learn.sign', [$category, $nextSign]) }}" class="sign-btn-next">
+                        Isyarat seterusnya: {{ $nextSign->word }} &rarr;
+                    </a>
+                @else
+                    <a href="{{ route('quiz.play', $category) }}" class="sign-btn-next">
+                        Tamat modul &middot; Mula Kuiz {{ $category->name }} &rarr;
+                    </a>
+                @endif
             </div>
 
-        </div>
+            {{-- Compact Manual Completion Fallback --}}
+            <div class="sign-manual-row">
+                <button type="button" class="sign-manual-link" onclick="manualComplete()">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Tiada kamera? Tandakan isyarat ini sebagai selesai</span>
+                </button>
+            </div>
+        </section>
+
     </div>
 
+    {{-- BOTTOM KIKO COACH COMPANION DOCK (Figma 1:2302 — Full Width 1344x172px) --}}
+    <section class="sign-kiko-dock" aria-label="Kiko Jurulatih Kamera AI">
+        <div class="sign-kiko-dock__copy">
+            <p class="sign-kiko-dock__eyebrow">Kiko &middot; Jurulatih Kamera AI (Mod Coach)</p>
+            <p id="hub-kiko-quote" class="sign-kiko-dock__quote" aria-live="polite">
+                &ldquo;{{ $initialCoachQuote }}&rdquo;
+            </p>
+        </div>
+
+        <button
+            type="button"
+            id="hub-kiko-btn"
+            onclick="window.Kiko?.say('{{ addslashes($initialCoachQuote) }}', 'coach', { autoSpeak: true, openBubble: false })"
+            class="sign-kiko-dock__mascot-btn"
+            aria-label="Tekan Kiko untuk dengar panduan jurulatih"
+            title="Tekan Kiko"
+        >
+            <img
+                id="hub-kiko-sprite"
+                src="{{ asset('media/brand/mascot/kiko-pixel-coach.svg') }}"
+                alt="Kiko Pixel Mod Coach"
+                width="166"
+                height="152"
+                class="sign-kiko-dock__mascot"
+            >
+        </button>
+    </section>
 </div>
 
 {{-- JAVASCRIPT: MEDIAPIPE HANDS + TTS + ASYNC PROGRESS --}}
@@ -402,7 +452,7 @@
             const pill = document.createElement("span");
             const done = idx < currentStep;
             const active = idx === currentStep;
-            pill.style.cssText = `padding:0.25rem 0.65rem;border-radius:999px;font-size:0.78rem;font-weight:800;border:1.5px solid ${done ? "#059669" : (active ? "#0284c7" : "#cbd5e1")};background:${done ? "#d1fae5" : (active ? "#e0f2fe" : "#f1f5f9")};color:${done ? "#065f46" : (active ? "#0369a1" : "#64748b")};`;
+            pill.style.cssText = `padding:0.25rem 0.65rem;border-radius:999px;font-size:0.78rem;font-weight:800;border:1.5px solid ${done ? "#15803d" : (active ? "#0369a1" : "#cbd5e1")};background:${done ? "#dcfce7" : (active ? "#e0f2fe" : "#f1f5f9")};color:${done ? "#14532d" : (active ? "#0369a1" : "#475569")};`;
             pill.textContent = `${idx + 1}. ${name}${done ? " ✓" : ""}`;
             nodes.push(pill);
             if (idx < stepNames.length - 1) {
@@ -431,39 +481,37 @@
     function refreshDynamicModeIndicators() {
         if (isStaticSign) return;
         const hasSteps = stepClassifier.hasTemplates(targetSign);
-        const hasDtw = dynamicEngine.templateLabels.map(l => String(l).trim().toUpperCase()).includes(targetSign);
+        const hasMotionTpl = dynamicEngine.templateLabels.map(l => String(l).trim().toUpperCase()).includes(targetSign);
         const effRule = getEffectiveFaceRule(targetSign);
 
         if (hasSteps) {
             const meta = stepClassifier.getStepMeta(targetSign);
-            dynamicEvalModeLabel = `🔢 Urutan Langkah (${meta.totalSteps} Langkah)`;
+            dynamicEvalModeLabel = `Urutan ${meta.totalSteps} Langkah`;
             setDynamicBannerRich("Mod Urutan Langkah: Ikuti setiap pose bagi isyarat ", signWord, ` mengikut turutan (${meta.stepNames.join(" → ")}).`);
             renderStepProgress(0, meta.stepNames);
         } else if (targetSign === "J" || targetSign === "Z") {
             renderStepProgress(0, null);
-            dynamicEvalModeLabel = `✨ Penjejak ${targetSign}`;
+            dynamicEvalModeLabel = `Penjejak ${targetSign}`;
             setDynamicBannerRich("Isyarat Dinamik: Lukis bentuk ", targetSign, " di udara mengikut panduan lalu berhenti sekejap.");
-        } else if (hasDtw) {
+        } else if (hasMotionTpl) {
             renderStepProgress(0, null);
-            dynamicEvalModeLabel = "🎬 Mod DTW Aktif";
-            setDynamicBannerRich("Isyarat Dinamik (DTW Aktif): Tiru gerakan tangan ", signWord, " mengikut video panduan lalu berhenti sekejap.");
+            dynamicEvalModeLabel = "Mod Gerakan Aktif";
+            setDynamicBannerRich("Isyarat Dinamik (Mod Gerakan): Tiru gerakan tangan ", signWord, " mengikut video panduan lalu berhenti sekejap.");
         } else if (effRule.hasConstraint) {
             renderStepProgress(0, null);
-            dynamicEvalModeLabel = "😊 Mod Peraturan Wajah";
+            dynamicEvalModeLabel = "Mod Peraturan Wajah";
             setDynamicBannerRich("Isyarat Dinamik (Zon/Ekspresi Wajah): Lakukan gerakan ", signWord, " dengan AI Wajah aktif lalu berhenti sekejap.");
         } else {
             renderStepProgress(0, null);
-            dynamicEvalModeLabel = "🪞 Mod Cermin (Klip AI belum dirakam)";
-            setDynamicBannerRich("Mod Cermin (Klip AI belum dirakam): Isyarat ", signWord, " belum mempunyai templat DTW. Teruskan berlatih ikut video panduan atau klik butang selesai di bawah.");
+            dynamicEvalModeLabel = "Mod Cermin";
+            setDynamicBannerRich("Mod Cermin (Klip AI belum dirakam): Isyarat ", signWord, " belum mempunyai templat Mod Gerakan. Teruskan berlatih ikut video panduan atau klik butang selesai di bawah.");
         }
 
         if (dynamicModePill) {
             dynamicModePill.textContent = dynamicEvalModeLabel;
         }
         if (badge && !webcamRunning) {
-            badge.innerText = hasSteps
-                ? dynamicEvalModeLabel
-                : (hasDtw ? "Model AI Gerakan (DTW Aktif) 🎬" : dynamicEvalModeLabel);
+            badge.innerText = "AI BIM | Kamera Lancar";
         }
     }
 
@@ -496,7 +544,7 @@
                 if (!isStaticSign) {
                     refreshDynamicModeIndicators();
                 } else if (mlReady && badge && !webcamRunning) {
-                    badge.innerText = "Model AI Pintar (ML Aktif) 🤖";
+                    badge.innerText = "AI BIM | Kamera Lancar";
                 }
             }
         } catch (e) {
@@ -651,7 +699,7 @@
                             ? (isStaticSign ? "Mengimbas Tangan + Wajah 🟢" : "Dinamik: 2 Tangan + Bahu + Wajah 🟢")
                             : (isStaticSign ? "Sedang Mengimbas Tangan 🟢" : "Dinamik: 2 Tangan + Bahu 🟢");
                         badge.style.background = "#dcfce7";
-                        badge.style.color = "#16a34a";
+                        badge.style.color = "#15803d";
                     } else {
                         badge.innerText = "Model AI Bersedia";
                     }
@@ -758,7 +806,7 @@
                         ? (isStaticSign ? "Mengimbas Tangan + Wajah 🟢" : "Dinamik: 2 Tangan + Bahu + Wajah 🟢")
                         : (isStaticSign ? "Sedang Mengimbas Tangan 🟢" : "Dinamik: 2 Tangan + Bahu 🟢");
                     badge.style.background = "#dcfce7";
-                    badge.style.color = "#16a34a";
+                    badge.style.color = "#15803d";
                 }
                 if (hasSucceeded) {
                     if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay feedback-success";
@@ -771,8 +819,8 @@
             } else {
                 if (badge) {
                     badge.innerText = isStaticSign ? "Memuatkan AI Tangan & Wajah..." : "Memuatkan AI Dinamik (2 Tangan + Bahu)...";
-                    badge.style.background = "#fef3c7";
-                    badge.style.color = "#d97706";
+                    badge.style.background = "#fef9c3";
+                    badge.style.color = "#92400e";
                 }
                 if (feedbackText) feedbackText.innerText = "Kamera aktif! Memuatkan pengesan AI...";
                 initMediaPipe();
@@ -1222,7 +1270,7 @@
         ctx.restore();
     }
 
-    // ML + DTW + Face Context + Heuristic Hybrid Classifier for BIM Signs
+    // ML + Mod Gerakan + Face Context + Heuristic Hybrid Classifier for BIM Signs
     function evaluateGesture(lm, target) {
         // Tips: Thumb(4), Index(8), Middle(12), Ring(16), Pinky(20)
         // PIPs: Index(6), Middle(10), Ring(14), Pinky(18)
@@ -1479,6 +1527,25 @@
             feedbackText.innerText = `Tahniah! Isyarat "${signWord}" selesai!`;
         }
         onGestureSuccess(90);
+    };
+
+    window.resetPracticeSession = function() {
+        hasSucceeded = false;
+        isSaving = false;
+        consecutiveMatches = 0;
+        hasShownHoldHint = false;
+        if (confidenceBar) confidenceBar.style.width = "0%";
+        if (confidencePct) confidencePct.innerText = "0%";
+        if (feedbackOverlay) {
+            feedbackOverlay.className = "feedback-overlay";
+            if (feedbackText) feedbackText.innerText = "Sedia untuk cuba semula! Tunjukkan isyarat " + signWord + ".";
+        }
+        const demoVideo = document.getElementById("sign-demo-video");
+        if (demoVideo && typeof demoVideo.play === "function") {
+            demoVideo.currentTime = 0;
+            demoVideo.play().catch(() => {});
+        }
+        window.Kiko?.say("Jom cuba semula isyarat \"" + signWord + "\"! Kiko bersedia menyemak tangan awak.", "coach", { autoSpeak: false, openBubble: false });
     };
 </script>
 

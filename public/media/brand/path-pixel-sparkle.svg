@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>path-pixel-sparkle</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Sparkle_Out_V" data-name="Sparkle Out V" x="8" y="2" width="8" height="20" fill="#132f4c"/>
+    <rect id="Sparkle_Out_H" data-name="Sparkle Out H" x="2" y="8" width="20" height="8" fill="#132f4c"/>
+    <rect id="Sparkle_Fill_V" data-name="Sparkle Fill V" x="10" y="4" width="4" height="16" fill="#ffe14d"/>
+    <rect id="Sparkle_Fill_H" data-name="Sparkle Fill H" x="4" y="10" width="16" height="4" fill="#ffe14d"/>
+    <rect id="Sparkle_Core" data-name="Sparkle Core" x="10" y="10" width="4" height="4" fill="#fef9c3"/>
+  </g>
+</svg>

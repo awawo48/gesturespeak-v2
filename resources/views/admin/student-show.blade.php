@@ -20,7 +20,7 @@
     <form action="{{ route('admin.students.delete', $student) }}" method="POST" onsubmit="return confirm('Padam profil murid ini? Semua rekod kemajuan akan turut dipadam.')">
         @csrf
         @method('DELETE')
-        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--adm-neg);">
+        <button type="submit" class="btn btn-danger btn-sm">
             Padam murid
         </button>
     </form>

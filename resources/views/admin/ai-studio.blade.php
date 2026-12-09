@@ -695,7 +695,7 @@
                         <p style="color: #94a3b8; font-size: 0.84rem; max-width: 320px; margin: 0 0 14px;">
                             Hidupkan kamera untuk merakam atau menguji isyarat secara langsung
                         </p>
-                        <button type="button" class="btn btn-outline btn-sm" id="btn-start-camera" style="background: #fff; color: #16324f;">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-start-camera">
                             Buka kamera
                         </button>
                     </div>
@@ -723,7 +723,7 @@
                     <button type="button" class="btn btn-accent" id="btn-record-burst" disabled>
                         <i class="fa-solid fa-burst"></i> <span id="lbl-record-burst">Rakam statik (30)</span>
                     </button>
-                    <button type="button" class="btn btn-secondary" id="btn-record-sequence" disabled style="display: none; background: var(--primary); color: #fff;">
+                    <button type="button" class="btn btn-primary" id="btn-record-sequence" disabled style="display: none;">
                         <i class="fa-solid fa-film"></i> <span id="lbl-record-seq">Rakam Auto Mula–Gerak–Tamat</span>
                     </button>
                 </div>

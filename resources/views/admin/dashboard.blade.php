@@ -230,15 +230,35 @@
 @endpush
 
 @section('content')
+@php
+    $days = $dailyActivity ?? collect();
+    $sTotals = $sampleTotals ?? ['steps' => 0, 'sequence' => 0, 'static' => 0];
+    $totalSamplesAll = (int) $sTotals['steps'] + (int) $sTotals['sequence'] + (int) $sTotals['static'];
+    $readySignsTotal = (int) collect($moduleReadiness)->sum('ready');
+    $totalSignsCatalog = max(0, (int) ($stats['total_signs'] ?? 0));
+    $aiReadinessPct = $totalSignsCatalog > 0 ? (int) round(($readySignsTotal / $totalSignsCatalog) * 100) : 0;
+    $sumQuizzes7d = (int) $days->sum('quizzes');
+    $sumSamples7d = (int) $days->sum('samples');
+    $avgDays = $days->filter(fn ($d) => $d['avg_pct'] !== null);
+    $avgScore7d = $avgDays->isNotEmpty() ? (int) round($avgDays->avg('avg_pct')) : null;
+    $teacherQuotaFull = ($stats['approved_teachers'] ?? 0) >= ($stats['max_teachers'] ?? 5);
+@endphp
+
 <div class="adm-page-head">
     <div>
-        <h1>Papan pemuka</h1>
+        <div class="adm-eyebrow">Pentadbiran sistem</div>
+        <h1>Papan pemuka pentadbir</h1>
         <p class="adm-page-sub">Ringkasan kurikulum Bahasa Isyarat Malaysia, akaun pengguna dan liputan data AI</p>
     </div>
 
-    <a href="{{ route('admin.ai.studio') }}" class="btn btn-primary btn-sm">
-        Buka studio AI
-    </a>
+    <div class="adm-page-actions">
+        <a href="{{ route('admin.ai.studio') }}" class="btn btn-outline btn-sm">
+            Studio AI &rarr;
+        </a>
+        <a href="{{ route('admin.signs') }}" class="btn btn-accent btn-sm">
+            + Tambah isyarat BIM
+        </a>
+    </div>
 </div>
 
 @if(($stats['pending_teachers'] ?? 0) > 0)
@@ -259,46 +279,133 @@
     </div>
 @endif
 
+{{-- 4-Column Quiet Chrome KPI Cards (Figma 1:2119) --}}
 <div class="dash-metrics">
     <div class="dash-metric">
         <div class="dash-metric-top">
-            <span class="dash-metric-label">Pengguna dewasa</span>
-            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="keluarga-guru" size="20" /></span>
-        </div>
-        <div class="dash-metric-val">{{ number_format($stats['total_users']) }}</div>
-        <div class="dash-metric-sub">{{ $stats['total_parents'] }} ibu bapa &middot; {{ $stats['approved_teachers'] }}/{{ $stats['max_teachers'] }} guru aktif</div>
-    </div>
-    <div class="dash-metric">
-        <div class="dash-metric-top">
-            <span class="dash-metric-label">Profil murid</span>
+            <span class="dash-metric-label">Pelajar aktif</span>
             <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="pelajar" size="20" /></span>
         </div>
         <div class="dash-metric-val">{{ number_format($stats['total_students']) }}</div>
-        <div class="dash-metric-sub">{{ number_format($stats['total_practices'] ?? 0) }} jumlah latihan</div>
+        <div class="dash-metric-sub dash-metric-sub--pos">{{ number_format($stats['total_practices'] ?? 0) }} jumlah latihan</div>
     </div>
     <div class="dash-metric">
         <div class="dash-metric-top">
-            <span class="dash-metric-label">Isyarat dikuasai</span>
+            <span class="dash-metric-label">Katalog isyarat BIM</span>
             <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="buku" size="20" /></span>
         </div>
-        <div class="dash-metric-val">{{ number_format($stats['total_mastered']) }}</div>
-        <div class="dash-metric-sub">Daripada {{ $stats['total_signs'] }} isyarat BIM</div>
+        <div class="dash-metric-val">{{ number_format($stats['total_signs']) }}</div>
+        <div class="dash-metric-sub dash-metric-sub--accent">{{ $readySignsTotal }}/{{ $stats['total_signs'] }} sedia sampel AI</div>
     </div>
     <div class="dash-metric">
         <div class="dash-metric-top">
-            <span class="dash-metric-label">Sesi kuiz selesai</span>
+            <span class="dash-metric-label">Ketepatan model AI</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="kamera-ai" size="20" /></span>
+        </div>
+        <div class="dash-metric-val">{{ $aiReadinessPct }}%</div>
+        <div class="dash-metric-sub {{ $aiReadinessPct >= 80 ? 'dash-metric-sub--pos' : 'dash-metric-sub--accent' }}">{{ number_format($totalSamplesAll) }} sampel latihan direkod</div>
+    </div>
+    <div class="dash-metric">
+        <div class="dash-metric-top">
+            <span class="dash-metric-label">Sesi kuiz minggu ini</span>
             <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="bintang-kuiz" size="20" /></span>
         </div>
-        <div class="dash-metric-val">{{ number_format($stats['total_quizzes']) }}</div>
-        <div class="dash-metric-sub">Rekod percubaan murid</div>
+        <div class="dash-metric-val">{{ number_format($sumQuizzes7d) }}</div>
+        <div class="dash-metric-sub dash-metric-sub--pos">
+            Purata {{ $avgScore7d !== null ? $avgScore7d.'%' : '—' }} &middot; {{ number_format($stats['total_quizzes']) }} keseluruhan
+        </div>
     </div>
 </div>
 
 <div class="dash-main-grid">
-    {{-- Primary Analysis Column: Interactive 7-Day Line/Bar Chart + BIM AI Dataset Coverage --}}
+    {{-- Left Column (1.85fr): Katalog Isyarat & Ketepatan AI Table + 7-Day Activity Chart --}}
     <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+        {{-- Primary Table Card: Katalog Isyarat & Ketepatan AI --}}
+        <div class="adm-card adm-card-flush">
+            <div class="adm-card-head" style="padding: 20px 20px 14px; margin-bottom: 0; border-bottom: 1.5px solid var(--adm-hairline);">
+                <div>
+                    <h2 class="adm-card-title">Katalog Isyarat &amp; Ketepatan AI</h2>
+                    <div style="font-size: 0.78rem; color: var(--adm-text-muted); margin-top: 2px;">
+                        Liputan data AI mengikut modul BIM &middot; perbandingan isyarat yang sudah mempunyai sampel latihan kamera
+                    </div>
+                </div>
+                <a href="{{ route('admin.signs') }}" class="btn btn-outline btn-sm">Urus katalog &rarr;</a>
+            </div>
+
+            <div style="padding: 14px 20px 0;">
+                <div class="mod-summary-strip" style="margin-bottom: 14px;">
+                    <div class="mod-summary-item">
+                        <div style="font-size: 0.74rem; font-weight: 700; color: var(--adm-text-muted);">Urutan Langkah</div>
+                        <div class="adm-mono" style="color: var(--adm-pos); font-size: 1.1rem;">{{ number_format($sTotals['steps']) }} sampel</div>
+                    </div>
+                    <div class="mod-summary-item">
+                        <div style="font-size: 0.74rem; font-weight: 700; color: var(--adm-text-muted);">Klip Dinamik (DTW)</div>
+                        <div class="adm-mono" style="color: var(--adm-accent); font-size: 1.1rem;">{{ number_format($sTotals['sequence']) }} klip</div>
+                    </div>
+                    <div class="mod-summary-item">
+                        <div style="font-size: 0.74rem; font-weight: 700; color: var(--adm-text-muted);">Pegun Statik</div>
+                        <div class="adm-mono" style="color: var(--adm-ink); font-size: 1.1rem;">{{ number_format($sTotals['static']) }} sampel</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Modul BIM</th>
+                        <th>Liputan sampel</th>
+                        <th style="text-align: right;">Sedia AI</th>
+                        <th style="text-align: right;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($moduleReadiness as $mod)
+                        @php
+                            $t = max(1, $mod['total']);
+                            $pSteps = round(($mod['steps'] / $t) * 100, 1);
+                            $pDtw = round(($mod['dtw'] / $t) * 100, 1);
+                            $pStatic = round(($mod['static'] / $t) * 100, 1);
+                            $readyPct = (int) round(($mod['ready'] / $t) * 100);
+                            $isComplete = $mod['total'] > 0 && $mod['missing'] === 0;
+                        @endphp
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700; color: var(--adm-ink);">{{ $mod['name'] }}</div>
+                                <div style="font-size: 0.75rem; color: var(--adm-text-muted);">
+                                    {{ $mod['steps'] }} langkah &middot; {{ $mod['dtw'] }} DTW &middot; {{ $mod['static'] }} statik
+                                </div>
+                            </td>
+                            <td style="min-width: 160px;">
+                                <div class="adm-pixel-track mod-track" title="{{ $mod['name'] }}: {{ $mod['steps'] }} langkah, {{ $mod['dtw'] }} DTW, {{ $mod['static'] }} statik, {{ $mod['missing'] }} belum dirakam">
+                                    @if($pSteps > 0)<div class="mod-seg-steps" style="width: {{ $pSteps }}%;"></div>@endif
+                                    @if($pDtw > 0)<div class="mod-seg-dtw" style="width: {{ $pDtw }}%;"></div>@endif
+                                    @if($pStatic > 0)<div class="mod-seg-static" style="width: {{ $pStatic }}%;"></div>@endif
+                                </div>
+                            </td>
+                            <td class="adm-mono" style="text-align: right; white-space: nowrap; color: var(--adm-ink);">
+                                {{ $mod['ready'] }}/{{ $mod['total'] }} <span style="color: var(--adm-text-muted);">({{ $readyPct }}%)</span>
+                            </td>
+                            <td style="text-align: right;">
+                                @if($isComplete)
+                                    <span class="adm-pill adm-pill--ok"><span class="adm-dot adm-dot--ok"></span>Aktif</span>
+                                @else
+                                    <span class="adm-pill adm-pill--warn"><span class="adm-dot adm-dot--warn"></span>Perlu sampel</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--adm-text-muted);">
+                                Belum ada modul BIM didaftarkan
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Interactive 7-Day Line/Bar Chart --}}
         @php
-            $days = $dailyActivity ?? collect();
             $maxY = max(4, (int) $days->max(fn ($d) => max($d['quizzes'], $d['samples'])));
             $stepY = max(1, (int) ceil($maxY / 4));
             $topY = $stepY * 4;
@@ -324,10 +431,6 @@
             $quizAreaPts = $ptQuiz
                 ? ($ptQuiz[0]['x'].','.$baseY.' '.$quizLinePts.' '.$ptQuiz[count($ptQuiz) - 1]['x'].','.$baseY)
                 : '';
-            $sumQuizzes7d = (int) $days->sum('quizzes');
-            $sumSamples7d = (int) $days->sum('samples');
-            $avgDays = $days->filter(fn ($d) => $d['avg_pct'] !== null);
-            $avgScore7d = $avgDays->isNotEmpty() ? (int) round($avgDays->avg('avg_pct')) : null;
             $daysJson = $days->values()->toJson();
         @endphp
 
@@ -387,18 +490,18 @@
                     {{-- Line Chart Mode --}}
                     <g x-show="chartMode === 'line'">
                         @if($quizAreaPts)
-                            <polygon points="{{ $quizAreaPts }}" fill="rgba(38, 176, 229, 0.14)" />
-                            <polyline fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="{{ $quizLinePts }}" />
+                            <polygon points="{{ $quizAreaPts }}" fill="rgba(3, 105, 161, 0.12)" />
+                            <polyline fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="{{ $quizLinePts }}" />
                         @endif
                         @if($sampleLinePts)
-                            <polyline fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round" points="{{ $sampleLinePts }}" />
+                            <polyline fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round" points="{{ $sampleLinePts }}" />
                         @endif
                         @foreach($ptQuiz as $i => $pq)
                             @php $ps = $ptSample[$i]; @endphp
-                            <circle cx="{{ $ps['x'] }}" cy="{{ $ps['y'] }}" r="4" fill="#059669" stroke="#ffffff" stroke-width="1.5" class="chart-point">
+                            <circle cx="{{ $ps['x'] }}" cy="{{ $ps['y'] }}" r="4" fill="#15803d" stroke="#ffffff" stroke-width="1.5" class="chart-point">
                                 <title>{{ $ps['date'] }}: {{ $ps['val'] }} sampel AI</title>
                             </circle>
-                            <circle cx="{{ $pq['x'] }}" cy="{{ $pq['y'] }}" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" class="chart-point">
+                            <circle cx="{{ $pq['x'] }}" cy="{{ $pq['y'] }}" r="4.5" fill="#0369a1" stroke="#ffffff" stroke-width="1.5" class="chart-point">
                                 <title>{{ $pq['date'] }}: {{ $pq['val'] }} kuiz{{ $pq['avg'] !== null ? ' (purata '.$pq['avg'].'%)' : '' }}</title>
                             </circle>
                         @endforeach
@@ -412,10 +515,10 @@
                                 $qH = $pq['val'] > 0 ? max(4, $pq['h']) : 2;
                                 $sH = $ps['val'] > 0 ? max(4, $ps['h']) : 2;
                             @endphp
-                            <rect x="{{ $pq['x'] - 13 }}" y="{{ $baseY - $qH }}" width="11" height="{{ $qH }}" rx="1" fill="{{ $pq['val'] > 0 ? '#0284c7' : '#cbd5e1' }}">
+                            <rect x="{{ $pq['x'] - 13 }}" y="{{ $baseY - $qH }}" width="11" height="{{ $qH }}" rx="2" fill="{{ $pq['val'] > 0 ? '#0369a1' : '#e2e8f0' }}">
                                 <title>{{ $pq['date'] }}: {{ $pq['val'] }} kuiz</title>
                             </rect>
-                            <rect x="{{ $ps['x'] + 2 }}" y="{{ $baseY - $sH }}" width="11" height="{{ $sH }}" rx="1" fill="{{ $ps['val'] > 0 ? '#059669' : '#e2e8f0' }}">
+                            <rect x="{{ $ps['x'] + 2 }}" y="{{ $baseY - $sH }}" width="11" height="{{ $sH }}" rx="2" fill="{{ $ps['val'] > 0 ? '#15803d' : '#e2e8f0' }}">
                                 <title>{{ $ps['date'] }}: {{ $ps['val'] }} sampel AI</title>
                             </rect>
                         @endforeach
@@ -435,7 +538,7 @@
 
                 <details class="chart-details">
                     <summary>Lihat jadual data 7 hari</summary>
-                    <div class="adm-card-flush" tabindex="0" role="region" aria-label="Jadual data aktiviti 7 hari terkini" style="margin-top: 10px; border: 1px solid var(--adm-hairline); border-radius: 4px;">
+                    <div class="adm-card-flush" tabindex="0" role="region" aria-label="Jadual data aktiviti 7 hari terkini" style="margin-top: 10px; border: 2px solid var(--adm-border-quiet); border-radius: 8px;">
                         <table class="adm-table">
                             <caption style="padding: 8px 14px; font-size: 0.78rem; color: var(--adm-text-muted); text-align: left; caption-side: top;">Ringkasan harian kuiz dan sampel AI</caption>
                             <thead>
@@ -449,7 +552,7 @@
                             <tbody>
                                 @foreach($days as $d)
                                     <tr>
-                                        <th scope="row" style="font-weight: 500; color: var(--adm-ink);">{{ $d['date'] }} ({{ $d['label'] }})</th>
+                                        <th scope="row" style="font-weight: 600; color: var(--adm-ink);">{{ $d['date'] }} ({{ $d['label'] }})</th>
                                         <td class="adm-mono" style="text-align: right;">{{ $d['quizzes'] }}</td>
                                         <td class="adm-mono" style="text-align: right; color: var(--adm-text-muted);">{{ $d['avg_pct'] !== null ? $d['avg_pct'].'%' : '—' }}</td>
                                         <td class="adm-mono" style="text-align: right;">{{ $d['samples'] }}</td>
@@ -461,91 +564,81 @@
                 </details>
             </figure>
         </div>
-
-        {{-- Product Moment: BIM Curriculum & AI Dataset Coverage --}}
-        @php
-            $sTotals = $sampleTotals ?? ['steps' => 0, 'sequence' => 0, 'static' => 0];
-        @endphp
-        <div class="adm-card">
-        <div class="adm-card-head">
-            <div>
-                <h2 class="adm-card-title">Liputan data AI mengikut modul BIM</h2>
-                <div style="font-size: 0.78rem; color: var(--adm-text-muted); margin-top: 2px;">Perbandingan isyarat yang sudah mempunyai sampel latihan kamera</div>
-            </div>
-            <div class="mod-legend">
-                <span class="mod-legend-item"><span class="mod-swatch mod-seg-steps"></span>Langkah</span>
-                <span class="mod-legend-item"><span class="mod-swatch mod-seg-dtw"></span>DTW</span>
-                <span class="mod-legend-item"><span class="mod-swatch mod-seg-static"></span>Statik</span>
-                <span class="mod-legend-item"><span class="mod-swatch" style="background: #e8f1f8;"></span>Tiada</span>
-            </div>
-        </div>
-
-        <div class="mod-summary-strip">
-            <div class="mod-summary-item">
-                <div style="font-size: 0.72rem; color: var(--adm-text-muted);">Urutan Langkah</div>
-                <div class="adm-mono" style="color: var(--adm-pos); font-size: 1.05rem;">{{ number_format($sTotals['steps']) }} sampel</div>
-            </div>
-            <div class="mod-summary-item">
-                <div style="font-size: 0.72rem; color: var(--adm-text-muted);">Klip Dinamik (DTW)</div>
-                <div class="adm-mono" style="color: var(--adm-accent); font-size: 1.05rem;">{{ number_format($sTotals['sequence']) }} klip</div>
-            </div>
-            <div class="mod-summary-item">
-                <div style="font-size: 0.72rem; color: var(--adm-text-muted);">Pegun Statik</div>
-                <div class="adm-mono" style="color: var(--adm-ink); font-size: 1.05rem;">{{ number_format($sTotals['static']) }} sampel</div>
-            </div>
-        </div>
-
-        @forelse($moduleReadiness as $mod)
-            @php
-                $t = max(1, $mod['total']);
-                $pSteps = round(($mod['steps'] / $t) * 100, 1);
-                $pDtw = round(($mod['dtw'] / $t) * 100, 1);
-                $pStatic = round(($mod['static'] / $t) * 100, 1);
-                $readyPct = (int) round(($mod['ready'] / $t) * 100);
-            @endphp
-            <div class="mod-row">
-                <div class="mod-head">
-                    <span style="font-weight: 600; color: var(--adm-ink);">{{ $mod['name'] }}</span>
-                    <span class="adm-mono" style="color: var(--adm-text-muted);">{{ $mod['ready'] }}/{{ $mod['total'] }} sedia ({{ $readyPct }}%)</span>
-                </div>
-                <div class="adm-pixel-track mod-track" title="{{ $mod['name'] }}: {{ $mod['steps'] }} langkah, {{ $mod['dtw'] }} DTW, {{ $mod['static'] }} statik, {{ $mod['missing'] }} belum dirakam">
-                    @if($pSteps > 0)<div class="mod-seg-steps" style="width: {{ $pSteps }}%;"></div>@endif
-                    @if($pDtw > 0)<div class="mod-seg-dtw" style="width: {{ $pDtw }}%;"></div>@endif
-                    @if($pStatic > 0)<div class="mod-seg-static" style="width: {{ $pStatic }}%;"></div>@endif
-                </div>
-            </div>
-        @empty
-            <p style="color: var(--adm-text-muted); font-size: 0.85rem; margin: 0;">Belum ada modul BIM didaftarkan</p>
-        @endforelse
-        </div>
     </div>
 
-    {{-- Narrow Secondary Column: Quick Links, Recent Students & Quizzes --}}
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+    {{-- Right Column (1fr): Dark Navy Studio Latihan AI Focal Card + Pengguna & Kelas + Recent Lists --}}
+    <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+        {{-- Right Top: Dark Navy Focal Card — Studio Latihan AI (Figma 1:2119) --}}
+        <section class="adm-focal-card" aria-label="Studio Latihan AI">
+            <div class="adm-focal-head">
+                <span class="adm-focal-icon" aria-hidden="true">
+                    <x-sc-icon name="kamera-ai" size="26" />
+                </span>
+                <div>
+                    <h2 class="adm-focal-title">Studio Latihan AI</h2>
+                    <div class="adm-focal-sub">Latihan kamera &amp; model BIM masa nyata</div>
+                </div>
+            </div>
+
+            <div class="adm-focal-progress-meta">
+                <span>Liputan kurikulum AI</span>
+                <span class="adm-mono" style="color: var(--adm-sky-light);">{{ $aiReadinessPct }}% ({{ $readySignsTotal }}/{{ $stats['total_signs'] }})</span>
+            </div>
+            <div class="adm-pixel-track adm-pixel-track--dark" title="Liputan model AI: {{ $aiReadinessPct }}%">
+                <div class="adm-pixel-fill adm-pixel-fill--active" style="width: {{ $aiReadinessPct }}%;"></div>
+            </div>
+
+            <div class="adm-focal-metrics">
+                <div class="adm-focal-metric-box">
+                    <div class="adm-focal-metric-label">Sampel video</div>
+                    <div class="adm-focal-metric-val">{{ number_format($totalSamplesAll) }}</div>
+                </div>
+                <div class="adm-focal-metric-box">
+                    <div class="adm-focal-metric-label">Kelajuan inferens</div>
+                    <div class="adm-focal-metric-val adm-focal-metric-val--sun">30 FPS</div>
+                </div>
+            </div>
+
+            <a href="{{ route('admin.ai.studio') }}" class="btn btn-accent adm-focal-cta">
+                Buka Studio Latihan AI &rarr;
+            </a>
+        </section>
+
+        {{-- Right Middle: Pengguna & Kelas Summary Card (Figma 1:2119) --}}
         <div class="adm-card">
-            <div class="adm-card-head" style="margin-bottom: 10px;">
-                <h2 class="adm-card-title">Tindakan pantas</h2>
+            <div class="adm-card-head" style="margin-bottom: 12px;">
+                <h2 class="adm-card-title">Pengguna &amp; Kelas</h2>
+                <span class="adm-pill {{ $teacherQuotaFull ? 'adm-pill--warn' : 'adm-pill--ok' }}">
+                    <span class="adm-dot {{ $teacherQuotaFull ? 'adm-dot--warn' : 'adm-dot--ok' }}"></span>
+                    <span class="adm-mono">{{ $stats['approved_teachers'] }}/{{ $stats['max_teachers'] }}</span>
+                    <span>guru aktif</span>
+                </span>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-                <a href="{{ route('admin.ai.studio') }}" class="quick-link-row">
-                    <span>Rekod sampel kamera di Studio AI</span>
-                    <span style="color: var(--adm-accent);">&rarr;</span>
-                </a>
-                <a href="{{ route('admin.signs') }}" class="quick-link-row">
-                    <span>Kemaskini kurikulum isyarat BIM</span>
-                    <span style="color: var(--adm-accent);">&rarr;</span>
-                </a>
-                <a href="{{ route('admin.users') }}" class="quick-link-row">
-                    <span>Urus akaun ibu bapa &amp; guru</span>
-                    <span style="color: var(--adm-accent);">&rarr;</span>
-                </a>
+
+            <div class="adm-list-row">
+                <span style="font-size: 0.85rem; color: var(--adm-text-secondary); font-weight: 600;">Ibu bapa berdaftar</span>
+                <span class="adm-mono" style="color: var(--adm-ink);">{{ number_format($stats['total_parents']) }}</span>
             </div>
+            <div class="adm-list-row">
+                <span style="font-size: 0.85rem; color: var(--adm-text-secondary); font-weight: 600;">Pelajar aktif</span>
+                <span class="adm-mono" style="color: var(--adm-ink);">{{ number_format($stats['total_students']) }}</span>
+            </div>
+            <div class="adm-list-row">
+                <span style="font-size: 0.85rem; color: var(--adm-text-secondary); font-weight: 600;">Isyarat dikuasai</span>
+                <span class="adm-mono" style="color: var(--adm-pos);">{{ number_format($stats['total_mastered']) }}</span>
+            </div>
+
+            <a href="{{ route('admin.users') }}" class="adm-card-foot-link">
+                <span>Urus pengguna &amp; guru</span>
+                <span>&rarr;</span>
+            </a>
         </div>
 
+        {{-- Recent Students --}}
         <div class="adm-card">
             <div class="adm-card-head">
                 <h2 class="adm-card-title">Murid terkini</h2>
-                <a href="{{ route('admin.students') }}" style="color: var(--adm-accent); font-size: 0.8rem; font-weight: 600; text-decoration: none;">
+                <a href="{{ route('admin.students') }}" style="color: var(--adm-accent); font-size: 0.8rem; font-weight: 700; text-decoration: none;">
                     Lihat semua
                 </a>
             </div>
@@ -555,7 +648,7 @@
                     <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                         <span class="adm-avatar-chip" aria-hidden="true">{{ mb_strtoupper(mb_substr($student->name, 0, 1)) }}</span>
                         <div style="min-width: 0;">
-                            <a href="{{ route('admin.students.show', $student) }}" style="font-weight: 600; color: var(--adm-ink); text-decoration: none; font-size: 0.875rem;">
+                            <a href="{{ route('admin.students.show', $student) }}" style="font-weight: 700; color: var(--adm-ink); text-decoration: none; font-size: 0.875rem;">
                                 {{ $student->name }}
                             </a>
                             <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top: 2px;">
@@ -572,6 +665,7 @@
             @endforelse
         </div>
 
+        {{-- Recent Quiz Attempts --}}
         <div class="adm-card">
             <div class="adm-card-head">
                 <h2 class="adm-card-title">Percubaan kuiz terkini</h2>
@@ -583,14 +677,14 @@
                 @endphp
                 <div class="adm-list-row">
                     <div style="min-width: 0;">
-                        <div style="font-weight: 600; color: var(--adm-ink); font-size: 0.875rem;">{{ $q->student->name ?? 'Murid' }}</div>
+                        <div style="font-weight: 700; color: var(--adm-ink); font-size: 0.875rem;">{{ $q->student->name ?? 'Murid' }}</div>
                         <div style="font-size: 0.75rem; color: var(--adm-text-muted); margin-top: 2px;">
                             {{ $q->category->name ?? 'Umum' }} &middot; {{ $q->created_at->diffForHumans() }}
                         </div>
                     </div>
-                    <span class="adm-status">
+                    <span class="adm-pill {{ $qPct >= 75 ? 'adm-pill--ok' : 'adm-pill--warn' }}">
                         <span class="adm-dot {{ $qPct >= 75 ? 'adm-dot--ok' : 'adm-dot--warn' }}"></span>
-                        <span class="adm-mono" style="color: var(--adm-ink);">{{ $q->score }}/{{ $q->total }}</span>
+                        <span class="adm-mono">{{ $q->score }}/{{ $q->total }}</span>
                     </span>
                 </div>
             @empty

@@ -96,8 +96,8 @@
                     datasets: [{
                         label: 'Bilangan Latihan Isyarat',
                         data: data,
-                        borderColor: '#166891',
-                        backgroundColor: 'rgba(88, 202, 243, 0.18)',
+                        borderColor: '#0369a1',
+                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
                         borderWidth: 3,
                         fill: true,
                         tension: 0.35,
@@ -150,12 +150,38 @@
     </div>
 </div>
 
+@if($isTeacher)
+    <nav class="sc-guru-nav no-print" aria-label="Navigasi Portal Guru">
+        <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item is-active">
+            <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+        </a>
+        <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item">
+            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+        </a>
+        <a href="{{ route('guardian.exercises.index') }}#keputusan" class="sc-guru-nav__item">
+            <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+        </a>
+        <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+            <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+            <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+        </a>
+    </nav>
+@endif
+
 <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
     <a href="{{ route('guardian.dashboard') }}" class="sc-back-link">
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke {{ $isTeacher ? 'Portal Kelas' : 'Portal Ibu Bapa' }}
     </a>
 
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="background: var(--secondary-text);">
+    <button type="button" onclick="window.print()" class="btn sc-btn-sky btn-sm">
         <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak / simpan PDF laporan
     </button>
 </div>
@@ -163,7 +189,7 @@
 {{-- CHILD PROFILE BANNER --}}
 <section class="sc-quiet-card" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
     <div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
-        <span class="sc-child-avatar sc-child-avatar--lg" aria-hidden="true">{{ $child->avatarEmoji() }}</span>
+        <x-sc-avatar :student="$child" :size="60" class="sc-child-avatar sc-child-avatar--lg" />
         <div style="min-width: 0;">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <h1 class="sc-portal-header__title">{{ $child->name }}</h1>
@@ -195,13 +221,13 @@
     <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
         <form action="{{ route('guardian.child.start', $child) }}" method="POST" style="margin: 0;">
             @csrf
-            <button type="submit" class="btn btn-accent">
+            <button type="submit" class="btn sc-btn-green">
                 <i class="fa-solid fa-play" aria-hidden="true"></i> Buka mod murid
             </button>
         </form>
 
         @if($canEditProfile)
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-edit-child').style.display='flex'">
+            <button type="button" id="urus-profil" class="btn sc-btn-sky" onclick="document.getElementById('modal-edit-child').style.display='flex'">
                 <i class="fa-solid fa-key" aria-hidden="true"></i> Urus profil / reset PIN
             </button>
         @endif
@@ -209,7 +235,7 @@
         <form action="{{ route('guardian.child.unlink', $child) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Nyahpautkan murid ini dari akaun anda? (Profil murid kekal disimpan)')">
             @csrf
             @method('DELETE')
-            <button type="submit" class="btn btn-outline" style="color: #b45309; border-color: #b45309;" title="Nyahpautkan dari akaun anda">
+            <button type="submit" class="btn sc-btn-gold-outline" title="Nyahpautkan dari akaun anda">
                 <i class="fa-solid fa-unlink" aria-hidden="true"></i> Nyahpaut
             </button>
         </form>
@@ -218,7 +244,7 @@
             <form action="{{ route('guardian.child.destroy', $child) }}" method="POST" style="margin: 0;" onsubmit="return confirm('AMARAN: Padam profil {{ $child->name }} dan semua rekod kemajuannya secara kekal?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" title="Padam profil murid sepenuhnya">
+                <button type="submit" class="btn sc-btn-danger-outline" title="Padam profil murid sepenuhnya">
                     <i class="fa-solid fa-trash" aria-hidden="true"></i> Padam profil
                 </button>
             </form>
@@ -228,7 +254,7 @@
 
 {{-- ROLE-SPECIFIC PANEL: TEACHER FEEDBACK FORM (NO-PRINT) --}}
 @if($isTeacher)
-    <section class="sc-quiet-card no-print" style="margin-bottom: 24px; background: #f8fbff;">
+    <section id="ulasan-guru" class="sc-quiet-card no-print" style="margin-bottom: 24px; background: #f8fbff;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
             <div>
                 <h2 class="sc-section-heading" style="margin-bottom: 4px; color: var(--secondary-text);">
@@ -267,7 +293,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-sm" style="background: var(--secondary-text);">
+            <button type="submit" class="btn sc-btn-green btn-sm">
                 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Simpan ulasan &amp; hantar ke ibu bapa
             </button>
         </form>
@@ -276,13 +302,13 @@
 
 {{-- READ-ONLY TEACHER REVIEW CARD (VISIBLE TO PARENTS ON SCREEN + ALWAYS VISIBLE ON PRINT) --}}
 <section class="sc-quiet-card {{ $isTeacher ? 'print-only' : '' }}" style="margin-bottom: 24px; background: #f8fbff;">
-    <h2 class="sc-section-heading" style="color: var(--secondary-text); margin-bottom: 12px;">
+    <h2 class="sc-section-heading" style="color: var(--sc-sky); margin-bottom: 12px;">
         <x-sc-icon name="guru" :size="22" />
         <span>Ulasan guru sekolah &amp; fokus latihan</span>
     </h2>
     @if($child->teacher_note || $child->assignedCategory)
         @if($child->assignedCategory)
-            <div style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border: 2px solid var(--secondary-text); color: var(--secondary-text); padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px;">
+            <div class="sc-sky-pill" style="margin-bottom: 10px;">
                 <x-sc-category-icon :category="$child->assignedCategory" :size="20" />
                 <span>Fokus minggu ini: {{ $child->assignedCategory->name }}</span>
             </div>
@@ -423,7 +449,7 @@
                                 Dilatih {{ $p->practice_count }} kali
                             </div>
                         </div>
-                        <div class="sc-num-pixel" style="font-size: 0.88rem; color: var(--danger);">
+                        <div class="sc-num-pixel" style="font-size: 0.88rem; color: var(--sc-danger-dark);">
                             Ketepatan: {{ (int) $p->best_confidence }}%
                         </div>
                     </div>
@@ -541,16 +567,18 @@
             <div class="form-group">
                 <label class="form-label">Avatar</label>
                 <div class="avatar-selector">
-                    @foreach($avatars as $key => $emoji)
-                        <label>
-                            <input type="radio" name="avatar" value="{{ $key }}" class="avatar-radio" {{ $child->avatar === $key ? 'checked' : '' }}>
-                            <div class="avatar-box">{{ $emoji }}</div>
+                    @foreach($avatars as $key => $meta)
+                        <label title="{{ $meta['name'] ?? ucfirst($key) }}">
+                            <input type="radio" name="avatar" value="{{ $key }}" class="avatar-radio" {{ $child->pixelAvatarKey() === $key ? 'checked' : '' }}>
+                            <div class="avatar-box" style="background: {{ $meta['bg'] ?? '#e0f2fe' }};">
+                                <img src="{{ asset($meta['full'] ?? $meta['head']) }}" alt="{{ $meta['name'] ?? ucfirst($key) }}" width="40" height="44" decoding="async" style="width: 40px; height: 44px; object-fit: contain; image-rendering: pixelated; display: block;">
+                            </div>
                         </label>
                     @endforeach
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">
+            <button type="submit" class="btn sc-btn-green btn-block">
                 <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan perubahan
             </button>
         </form>

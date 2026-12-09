@@ -1,6 +1,31 @@
 @extends('layouts.app', ['title' => 'Cipta Latihan - Sign Cilik'])
 
 @section('content')
+{{-- UNIFIED PORTAL GURU NAVIGATION --}}
+<nav class="sc-guru-nav" aria-label="Navigasi Portal Guru">
+    <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item is-active" aria-current="page">
+        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}#keputusan" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+    </a>
+    <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+        <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+        <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+    </a>
+</nav>
+
 <header class="sc-portal-header" style="margin-bottom: 20px;">
     <div>
         <a href="{{ route('guardian.exercises.index') }}" class="sc-back-link">
@@ -14,7 +39,7 @@
 </header>
 
 @if($errors->any())
-    <div class="sc-quiet-card" style="border-color: var(--danger); background: #fef2f2; margin-bottom: 16px; color: var(--danger); max-width: 920px;">
+    <div class="sc-quiet-card" style="border-color: var(--sc-danger); background: var(--sc-danger-soft); margin-bottom: 16px; color: var(--sc-danger-dark); max-width: 920px;">
         @foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach
     </div>
 @endif
@@ -68,7 +93,7 @@
                             <span>{{ $cat->name }} ({{ $cat->signs->count() }})</span>
                         </span>
                         @if($camReadyInCat > 0)
-                            <span style="font-size: 0.82rem; color: var(--secondary-text); font-weight: 700;">
+                            <span class="sc-sky-pill">
                                 {{ $camReadyInCat }} sedia kamera AI
                             </span>
                         @endif
@@ -138,7 +163,7 @@
         <textarea id="exercise-words" name="words" class="form-input" rows="6" aria-describedby="words-help" placeholder="BUKU&#10;AYAH&#10;SEKOLAH">{{ old('words') }}</textarea>
     </div>
 
-    <button type="submit" class="btn btn-primary" style="margin-top: 20px; background: var(--secondary-text);">
+    <button type="submit" class="btn sc-btn-green" style="margin-top: 20px;">
         <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan latihan
     </button>
 </form>

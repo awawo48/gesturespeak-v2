@@ -1,6 +1,31 @@
 @extends('layouts.app', ['title' => $exercise->title.' - Keputusan - Sign Cilik'])
 
 @section('content')
+{{-- UNIFIED PORTAL GURU NAVIGATION --}}
+<nav class="sc-guru-nav" aria-label="Navigasi Portal Guru">
+    <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+    </a>
+    <a href="{{ route('guardian.exercises.show', $exercise) }}" class="sc-guru-nav__item is-active" aria-current="page">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+    </a>
+    <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+        <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+        <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+    </a>
+</nav>
+
 <header class="sc-portal-header" style="margin-bottom: 16px;">
     <div>
         <a href="{{ route('guardian.exercises.index') }}" class="sc-back-link">
@@ -11,7 +36,7 @@
             <h1 class="sc-portal-header__title">{{ $exercise->title }}</h1>
         </div>
         <p style="color: var(--text-muted); margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span class="role-badge teacher">{{ $exercise->typeLabel() }}</span>
+            <span class="sc-sky-pill">{{ $exercise->typeLabel() }}</span>
             <span>&bull; {{ count($words) }} soalan</span>
             @if($exercise->cameraCount() > 0)
                 <span>&bull; {{ $exercise->cameraCount() }} soalan kamera AI</span>
@@ -45,7 +70,12 @@
             @forelse($attempts as $a)
                 <tr>
                     <td style="font-weight: 700; color: var(--primary);">
-                        {{ $a->student?->avatarEmoji() }} {{ $a->student?->name ?? '-' }}
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            @if($a->student)
+                                <x-sc-avatar :student="$a->student" :size="28" />
+                            @endif
+                            <span>{{ $a->student?->name ?? '-' }}</span>
+                        </span>
                     </td>
                     <td class="sc-num-pixel">{{ $a->score }}/{{ $a->total }}</td>
                     <td>

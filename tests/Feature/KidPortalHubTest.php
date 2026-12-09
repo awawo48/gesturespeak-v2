@@ -67,23 +67,21 @@ class KidPortalHubTest extends TestCase
 
         $response->assertStatus(200);
 
-        // Student emoji avatar (lion 🦁) and greeting with star 🌟
-        $response->assertSee('🦁', false);
-        $response->assertSee('Hai, Adam! 🌟', false);
+        // Student Pixel v2 avatar (mapped from legacy lion -> adam) and greeting
+        $response->assertSee('media/avatars/avatar-adam-head.svg', false);
+        $response->assertSee('Hai, Adam', false);
 
-        // Unified Hero Console Elements (Frame #624 / #1136)
+        // Unified Hero Quest HUD Elements (Figma 1:1927)
         $response->assertSee('hero-master-console', false);
-        $response->assertSee('SELAMAT BELAJAR', false);
-        $response->assertSee('DALAM TALIAN', false);
-        $response->assertSee('KOD: ADAM-1234', false);
-        $response->assertSee('Semangat Kiko!', false);
-        $response->assertSee('BINTANG TERKUMPUL', false);
+        $response->assertSee('Misi minggu ini', false);
+        $response->assertSee('ADAM-1234', false);
+        $response->assertSee('Dengar Suara Kiko', false);
+        $response->assertSee('kiko-pixel-happy.svg', false);
         $response->assertSee('120', false);
+        $response->assertSee('Tahap 5', false);
 
-        // Mission Tile 1: Tugasan Cikgu
-        $response->assertSee('TUGASAN CIKGU SARAH', false);
-        $response->assertSee('Modul: Ucapan Harian', false);
-        $response->assertSee('Buka Tugasan', false);
+        // Teacher Quest Pill in Hero HUD
+        $response->assertSee('Tugasan Cikgu Sarah: Modul Ucapan Harian', false);
         $response->assertSee(route('learn.category', $catGreetings), false);
 
         // Verification of user requested removals:
@@ -91,16 +89,17 @@ class KidPortalHubTest extends TestCase
         $response->assertDontSee('SK Seri Cilik', false);
         $response->assertDontSee('Hantar: Khamis', false);
 
-        // Mission Tile 2: Cabaran Kuiz BIM
-        $response->assertSee('CABARAN MINGGUAN', false);
-        $response->assertSee('+50 BINTANG', false);
-        $response->assertSee('Kuiz Pantas &amp; Ejaan BIM', false);
-        $response->assertSee('Buka Pilihan Kuiz', false);
+        // Quick-Action Cards (Kamera AI + Kuiz Bintang)
+        $response->assertSee('Latihan Kamera AI Langsung', false);
+        $response->assertSee('Buka Kamera', false);
+        $response->assertSee('Cabaran Kuiz Bintang', false);
+        $response->assertSee('Main Kuiz', false);
 
         // Learning Worlds Grid
-        $response->assertSee('Pilih Dunia Pembelajaran', false);
+        $response->assertSee('Pilih Dunia Modul BIM', false);
         $response->assertSee('module-grid', false);
-        $response->assertSee('Mula Modul Ini', false);
+        $response->assertSee('Tugasan cikgu', false);
+        $response->assertSee('Ulang kaji', false);
 
         // Recent Shelf
         $response->assertSee('Latihan Terkini Anda', false);
@@ -181,5 +180,87 @@ class KidPortalHubTest extends TestCase
         $response->assertSee(route('quiz.exercise', $exercise), false);
         $response->assertDontSee('Hantar: Khamis', false);
         $response->assertDontSee('Tahun 2 Pintar', false);
+    }
+
+    public function test_category_overworld_path_renders_figma_nodes_and_sidebar_cards(): void
+    {
+        $teacher = User::factory()->create([
+            'name' => 'Cikgu Tan Mei Ling',
+            'role' => User::ROLE_TEACHER,
+            'status' => User::STATUS_APPROVED,
+        ]);
+
+        $cat = Category::create([
+            'slug' => 'salam-ucapan',
+            'name' => 'Salam & Ucapan',
+            'name_en' => 'Daily Greetings',
+            'description' => 'Isyarat ucapan harian',
+            'icon' => 'ucapan',
+            'color' => '#26b0e5',
+            'sort_order' => 1,
+        ]);
+
+        $sign1 = Sign::create([
+            'category_id' => $cat->id,
+            'label' => 'ASSALAMUALAIKUM',
+            'word' => 'Assalamualaikum',
+            'meaning_en' => 'Peace be upon you',
+            'instructions' => 'Angkat tangan kanan ke dahi.',
+            'is_static' => false,
+            'sort_order' => 1,
+        ]);
+
+        $sign2 = Sign::create([
+            'category_id' => $cat->id,
+            'label' => 'TERIMAKASIH',
+            'word' => 'Terima Kasih',
+            'meaning_en' => 'Thank you',
+            'instructions' => 'Sentuh dagu dan gerak ke hadapan.',
+            'is_static' => true,
+            'sort_order' => 2,
+        ]);
+
+        $student = Student::create([
+            'student_code' => 'ADAM-1234',
+            'name' => 'Adam',
+            'age' => 8,
+            'pin' => '1234',
+            'avatar' => 'adam',
+            'stars' => 120,
+            'teacher_note' => 'Fokus siapkan isyarat Terima Kasih minggu ini.',
+            'teacher_note_by' => $teacher->id,
+        ]);
+
+        SignProgress::create([
+            'student_id' => $student->id,
+            'sign_id' => $sign1->id,
+            'viewed_at' => now(),
+            'practice_count' => 1,
+            'best_confidence' => 0,
+            'mastered' => true,
+        ]);
+
+        $response = $this->actingAs($student, 'student')->get(route('learn.category', $cat));
+        $response->assertOk();
+
+        // Hero Banner & Winding Overworld Path (Figma 1:3575)
+        $response->assertSee('Kembali ke Pusat Belajar', false);
+        $response->assertSee('Salam &amp; Ucapan', false);
+        $response->assertSee('Laluan langkah demi langkah', false);
+        $response->assertSee('1. Assalamualaikum', false);
+        $response->assertSee('2. Terima Kasih', false);
+        $response->assertDontSee('Dikuasai · 0%', false);
+        $response->assertSee('path-pixel-cloud.svg', false);
+        $response->assertSee('path-pixel-flag-start.svg', false);
+        $response->assertSee('path-pixel-flag-finish.svg', false);
+        $response->assertSee('kiko-pixel-happy.svg', false);
+        $response->assertSee('Piala Kuiz Modul', false);
+
+        // Sticky Right Sidebar Cards
+        $response->assertSee('LANGKAH 2 DARIPADA 2', false);
+        $response->assertSee('Berlatih sekarang', false);
+        $response->assertSee('Peti Ganjaran Modul', false);
+        $response->assertSee('Nota Cikgu Tan Mei Ling', false);
+        $response->assertSee('Fokus siapkan isyarat Terima Kasih minggu ini.', false);
     }
 }

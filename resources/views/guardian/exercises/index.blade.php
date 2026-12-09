@@ -1,6 +1,31 @@
 @extends('layouts.app', ['title' => 'Latihan Kelas - Sign Cilik'])
 
 @section('content')
+{{-- UNIFIED PORTAL GURU NAVIGATION --}}
+<nav class="sc-guru-nav" aria-label="Navigasi Portal Guru">
+    <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item is-active" aria-current="page">
+        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}#keputusan" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+    </a>
+    <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+        <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+        <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+    </a>
+</nav>
+
 <header class="sc-portal-header">
     <div>
         <a href="{{ route('guardian.dashboard') }}" class="sc-back-link">
@@ -16,12 +41,13 @@
     </div>
 
     <div class="sc-portal-header__actions">
-        <a href="{{ route('guardian.exercises.create') }}" class="btn btn-primary" style="background: var(--secondary-text);">
+        <a href="{{ route('guardian.exercises.create') }}" class="btn sc-btn-green">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Cipta latihan baharu
         </a>
     </div>
 </header>
 
+<section id="keputusan" aria-label="Senarai latihan dan keputusan kelas">
 @if($exercises->isEmpty())
     <div class="sc-quiet-card" style="text-align: center; padding: 48px 24px;">
         <div style="display: flex; justify-content: center; margin-bottom: 14px;">
@@ -33,7 +59,7 @@
         <p style="color: var(--text-muted); margin: 0 auto 20px; max-width: 46ch;">
             Mulakan dengan mencipta latihan pertama untuk kelas anda.
         </p>
-        <a href="{{ route('guardian.exercises.create') }}" class="btn btn-primary" style="background: var(--secondary-text);">
+        <a href="{{ route('guardian.exercises.create') }}" class="btn sc-btn-green">
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Cipta latihan pertama
         </a>
     </div>
@@ -42,7 +68,7 @@
         @foreach($exercises as $ex)
             <article class="sc-quiet-card sc-quiet-card--interactive sc-exercise-card {{ $ex->is_active ? '' : 'sc-exercise-card--hidden' }}">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span class="role-badge teacher">{{ $ex->typeLabel() }}</span>
+                    <span class="sc-sky-pill">{{ $ex->typeLabel() }}</span>
                     @unless($ex->is_active)
                         <span class="sc-status-pill sc-status-pill--muted">Disembunyikan</span>
                     @endunless
@@ -60,7 +86,7 @@
                 </p>
 
                 <div style="margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap;">
-                    <a href="{{ route('guardian.exercises.show', $ex) }}" class="btn btn-outline btn-sm">
+                    <a href="{{ route('guardian.exercises.show', $ex) }}" class="btn sc-btn-sky btn-sm">
                         <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan <span class="visually-hidden">{{ $ex->title }}</span>
                     </a>
                     <form action="{{ route('guardian.exercises.toggle', $ex) }}" method="POST" style="margin: 0;">
@@ -71,7 +97,7 @@
                     </form>
                     <form action="{{ route('guardian.exercises.destroy', $ex) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Padam latihan ini beserta rekod keputusannya?')">
                         @csrf @method('DELETE')
-                        <button class="btn btn-outline btn-sm" type="submit" style="color: var(--danger); border-color: var(--danger);" aria-label="Padam latihan {{ $ex->title }}">
+                        <button class="btn sc-btn-danger-outline btn-sm" type="submit" aria-label="Padam latihan {{ $ex->title }}">
                             <i class="fa-solid fa-trash" aria-hidden="true"></i>
                         </button>
                     </form>
@@ -80,4 +106,5 @@
         @endforeach
     </div>
 @endif
+</section>
 @endsection

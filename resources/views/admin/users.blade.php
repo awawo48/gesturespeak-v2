@@ -1,8 +1,13 @@
 @extends('layouts.admin', ['title' => 'Pengguna & guru — Sign Cilik'])
 
 @section('content')
+@php
+    $totalParentsCount = \App\Models\User::where('role', \App\Models\User::ROLE_PARENT)->count();
+    $totalStudentsCount = \App\Models\Student::count();
+@endphp
 <div class="adm-page-head">
     <div>
+        <div class="adm-eyebrow">Pengurusan akaun</div>
         <h1>Pengguna &amp; guru</h1>
         <p class="adm-page-sub">Senarai akaun ibu bapa dan guru berdaftar serta kelulusan guru baharu</p>
     </div>
@@ -17,6 +22,38 @@
     </div>
 @endif
 
+{{-- Top 3 KPI Cards (Figma 1:2550) --}}
+<div class="adm-kpi-grid adm-kpi-grid--3">
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Guru aktif</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="guru" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ $approvedTeachersCount }} / {{ $maxTeachers }}<span class="adm-kpi-unit">guru</span></div>
+        <div class="dash-metric-sub {{ $teacherQuotaFull ? 'dash-metric-sub--warn' : 'dash-metric-sub--pos' }}">
+            {{ $teacherQuotaFull ? 'Kuota guru penuh' : ($maxTeachers - $approvedTeachersCount).' slot guru tersedia' }}
+        </div>
+    </div>
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Ibu bapa berdaftar</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="ibu-bapa" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ number_format($totalParentsCount) }}</div>
+        <div class="dash-metric-sub dash-metric-sub--accent">Penjaga utama akaun murid</div>
+    </div>
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Pelajar</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="pelajar" size="20" /></span>
+        </div>
+        <div class="adm-kpi-val">{{ number_format($totalStudentsCount) }}</div>
+        <div class="dash-metric-sub {{ $unassignedStudentsCount > 0 ? 'dash-metric-sub--warn' : 'dash-metric-sub--pos' }}">
+            {{ $unassignedStudentsCount > 0 ? $unassignedStudentsCount.' belum berpaut guru' : 'Diagih seimbang merentas guru' }}
+        </div>
+    </div>
+</div>
+
 {{-- Teacher Quota & Balanced Student Distribution Panel --}}
 @php
     $quotaPct = $maxTeachers > 0 ? min(100, (int) round(($approvedTeachersCount / $maxTeachers) * 100)) : 0;
@@ -29,7 +66,7 @@
                 Hanya ibu bapa mencipta akaun murid. Setiap murid dipautkan secara automatik dan diseimbangkan merentas semua guru aktif.
             </div>
         </div>
-        <span class="adm-quota-badge {{ $teacherQuotaFull ? 'adm-quota-badge--full' : '' }}">
+        <span class="adm-pill {{ $teacherQuotaFull ? 'adm-pill--warn' : 'adm-pill--ok' }}">
             <span class="adm-dot {{ $teacherQuotaFull ? 'adm-dot--warn' : 'adm-dot--ok' }}"></span>
             <span class="adm-mono">{{ $approvedTeachersCount }}/{{ $maxTeachers }}</span>
             <span>guru aktif{{ $teacherQuotaFull ? ' (kuota penuh)' : '' }}</span>
@@ -197,21 +234,31 @@
         </thead>
         <tbody>
             @forelse($users as $user)
+                @php
+                    $schoolName = $user->school_name ?? null;
+                    $teacherCardPath = $user->teacher_card_path ?? null;
+                @endphp
                 <tr>
                     <td>
-                        <div style="font-weight: 500; color: var(--adm-ink);">{{ $user->name }}</div>
+                        <div style="font-weight: 700; color: var(--adm-ink);">{{ $user->name }}</div>
                         <div style="font-size: 0.78rem; color: var(--adm-text-muted);">{{ $user->email }}</div>
+                        @if($user->isTeacher() && filled($schoolName))
+                            <div class="adm-school-meta">
+                                <i class="fa-solid fa-school" aria-hidden="true"></i>
+                                <span>{{ $schoolName }}</span>
+                            </div>
+                        @endif
                     </td>
                     <td style="color: var(--adm-text-secondary);">
                         {{ $user->isTeacher() ? 'Guru' : 'Ibu bapa' }}
                     </td>
                     <td>
                         @if($user->isPending())
-                            <span class="adm-status"><span class="adm-dot adm-dot--warn"></span>Menunggu</span>
+                            <span class="adm-pill adm-pill--warn"><span class="adm-dot adm-dot--warn"></span>Menunggu</span>
                         @elseif($user->isRejected())
-                            <span class="adm-status"><span class="adm-dot adm-dot--danger"></span>Ditolak</span>
+                            <span class="adm-pill adm-pill--danger"><span class="adm-dot adm-dot--danger"></span>Ditolak</span>
                         @else
-                            <span class="adm-status"><span class="adm-dot adm-dot--ok"></span>Diluluskan</span>
+                            <span class="adm-pill adm-pill--ok"><span class="adm-dot adm-dot--ok"></span>Diluluskan</span>
                         @endif
                     </td>
                     <td class="adm-mono" style="text-align: right; color: var(--adm-ink);">
@@ -221,32 +268,42 @@
                         {{ $user->created_at->format('d/m/Y') }}
                     </td>
                     <td style="text-align: right; white-space: nowrap;">
-                        @if(! $user->isApproved())
-                            @php
-                                $blockedByQuota = $user->isTeacher() && $teacherQuotaFull;
-                            @endphp
-                            <form action="{{ route('admin.users.approve', $user) }}" method="POST" style="display: inline;">
+                        <div class="adm-row-actions">
+                            @if($user->isTeacher() && filled($teacherCardPath))
+                                <a
+                                    href="{{ route('admin.teachers.card', $user) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="adm-row-action adm-row-action--sky"
+                                >Lihat Kad Guru</a>
+                            @endif
+                            @if(! $user->isApproved())
+                                @php
+                                    $blockedByQuota = $user->isTeacher() && $teacherQuotaFull;
+                                @endphp
+                                <form action="{{ route('admin.users.approve', $user) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button
+                                        type="submit"
+                                        class="adm-row-action adm-row-action--ok"
+                                        @if($blockedByQuota) title="Kuota guru penuh — naikkan had guru terlebih dahulu" @endif
+                                    >Luluskan</button>
+                                </form>
+                            @endif
+                            @if($user->isTeacher() && ! $user->isRejected())
+                                <form action="{{ route('admin.users.reject', $user) }}" method="POST" onsubmit="return confirm('Tolak atau gantung akaun guru ini?')" style="display: inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="adm-row-action">Tolak</button>
+                                </form>
+                            @endif
+                            <form action="{{ route('admin.users.delete', $user) }}" method="POST" onsubmit="return confirm('Adakah anda pasti mahu memadam pengguna ini?')" style="display: inline;">
                                 @csrf
-                                @method('PATCH')
-                                <button
-                                    type="submit"
-                                    class="adm-row-action adm-row-action--ok"
-                                    @if($blockedByQuota) title="Kuota guru penuh — naikkan had guru terlebih dahulu" @endif
-                                >Luluskan</button>
+                                @method('DELETE')
+                                <button type="submit" class="adm-row-action adm-row-action--danger">Padam</button>
                             </form>
-                        @endif
-                        @if($user->isTeacher() && ! $user->isRejected())
-                            <form action="{{ route('admin.users.reject', $user) }}" method="POST" onsubmit="return confirm('Tolak atau gantung akaun guru ini?')" style="display: inline;">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="adm-row-action">Tolak</button>
-                            </form>
-                        @endif
-                        <form action="{{ route('admin.users.delete', $user) }}" method="POST" onsubmit="return confirm('Adakah anda pasti mahu memadam pengguna ini?')" style="display: inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="adm-row-action adm-row-action--danger">Padam</button>
-                        </form>
+                        </div>
                     </td>
                 </tr>
             @empty

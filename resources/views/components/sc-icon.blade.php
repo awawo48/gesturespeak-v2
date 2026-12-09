@@ -10,7 +10,7 @@
         'abjad-nombor', 'bintang-kuiz', 'buku', 'guru', 'haiwan',
         'ibu-bapa', 'kamera-ai', 'keluarga', 'keluarga-guru', 'kod-pin',
         'nombor', 'pelajar', 'pelajar-cemerlang', 'perasaan', 'permainan', 'robot-ai',
-        'soalan', 'suara-bm', 'trofi', 'ucapan',
+        'soalan', 'suara-bm', 'trofi', 'ucapan', 'xp-kilat',
     ];
     $src = $name === 'mascot'
         ? asset('media/brand/signcilik-icon.svg')

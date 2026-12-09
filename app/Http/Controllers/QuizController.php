@@ -18,6 +18,7 @@ use Illuminate\View\View;
  * Gamified quizzes:
  * - Pilihan Jawapan : watch the sign, pick the right word
  * - Mengeja         : watch the sign, build the word from letter tiles
+ * - Padan Pasangan  : match 4 BIM signs to their words
  * - Latihan Guru    : teacher-made exercises (choice / spelling)
  */
 class QuizController extends Controller
@@ -28,7 +29,7 @@ class QuizController extends Controller
         $readyIndex = Sign::cameraReadyIndex();
         $categories = Category::with('signs:id,category_id,label,word,is_static')
             ->withCount('signs')
-            ->having('signs_count', '>=', 4)
+            ->has('signs', '>=', 4)
             ->orderBy('sort_order')
             ->get();
 
@@ -68,13 +69,18 @@ class QuizController extends Controller
     public function play(Request $request, Category $category): View
     {
         $student = Auth::guard('student')->user();
-        $mode = $request->query('mode') === 'spelling' ? 'spelling' : 'choice';
+        $rawMode = (string) $request->query('mode', 'choice');
+        $mode = in_array($rawMode, ['spelling', 'match'], true) ? $rawMode : 'choice';
         $allSigns = $category->signs()->get();
 
         if ($mode === 'spelling') {
             $pool = $this->spellableSigns($allSigns);
             abort_if($pool->count() < 1, 404);
             $questions = $pool->shuffle()->take(5)->map(fn (Sign $s) => $this->spellQuestion($s->word, $s))->values();
+        } elseif ($mode === 'match') {
+            abort_if($allSigns->count() < 2, 404);
+            $picked = $allSigns->shuffle()->take(4)->values();
+            $questions = collect([$this->matchQuestion($picked)]);
         } else {
             $readyIndex = Sign::cameraReadyIndex();
             $targetTotal = min(5, $allSigns->count());
@@ -95,9 +101,15 @@ class QuizController extends Controller
             $questions = $choiceQuestions->concat($cameraQuestions)->values();
         }
 
+        $titlePrefix = match ($mode) {
+            'spelling' => 'Mengeja: ',
+            'match' => 'Padan Pasangan: ',
+            default => 'Kuiz: ',
+        };
+
         return view('quiz.play', [
             'student' => $student,
-            'title' => ($mode === 'spelling' ? 'Mengeja: ' : 'Kuiz: ').$category->name,
+            'title' => $titlePrefix.$category->name,
             'questions' => $questions,
             'mode' => $mode,
             'hasCameraQuestions' => $questions->contains(fn ($q) => ($q['type'] ?? null) === 'camera'),
@@ -165,7 +177,7 @@ class QuizController extends Controller
         $data = $request->validate([
             'score' => ['required', 'integer', 'min:0'],
             'total' => ['required', 'integer', 'min:1'],
-            'mode' => ['nullable', 'in:choice,spelling'],
+            'mode' => ['nullable', 'in:choice,spelling,match'],
         ]);
 
         $stars = $this->starsFor($data['score'], $data['total']);
@@ -281,6 +293,32 @@ class QuizController extends Controller
             'video' => $sign?->video,
             'image' => $sign?->image,
             'tiles' => $tiles,
+        ];
+    }
+
+    private function matchQuestion(Collection $signs): array
+    {
+        $items = $signs->values()->map(fn (Sign $s, int $idx) => [
+            'id' => $s->id,
+            'slot' => $idx + 1,
+            'label' => strtoupper($s->label),
+            'word' => $s->word,
+            'meaning_en' => $s->meaning_en,
+            'video' => $s->video,
+            'image' => $s->image,
+            'is_static' => (bool) $s->is_static,
+        ])->all();
+
+        $options = $signs->shuffle()->values()->map(fn (Sign $s) => [
+            'id' => $s->id,
+            'word' => $s->word,
+            'meaning_en' => $s->meaning_en,
+        ])->all();
+
+        return [
+            'type' => 'match',
+            'items' => $items,
+            'options' => $options,
         ];
     }
 

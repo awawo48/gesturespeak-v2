@@ -14,7 +14,9 @@ use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Administrator Control Panel:
@@ -188,6 +190,25 @@ class AdminController extends Controller
         }
 
         return back()->with('success', "Akaun {$user->name} telah diluluskan.");
+    }
+
+    public function teacherCard(User $user): StreamedResponse
+    {
+        $path = $user->teacher_card_path ?? null;
+
+        if (
+            ! $user->isTeacher()
+            || ! is_string($path)
+            || $path === ''
+            || str_contains($path, '..')
+            || ! Storage::disk('public')->exists($path)
+        ) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function rejectUser(User $user): RedirectResponse

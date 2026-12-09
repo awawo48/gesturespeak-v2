@@ -1,6 +1,26 @@
 @extends('layouts.app', ['title' => 'Main '.$title.' - Sign Cilik'])
 
 @section('content')
+{{-- Consistent Portal Murid Navigation --}}
+<nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
+    <a href="{{ route('learn.hub') }}" class="student-portal-nav__link">
+        <x-sc-icon name="abjad-nombor" :size="18" />
+        <span>Belajar</span>
+    </a>
+    <a href="{{ route('quiz.index') }}" class="student-portal-nav__link is-active" aria-current="page">
+        <x-sc-icon name="bintang-kuiz" :size="18" />
+        <span>Kuiz</span>
+    </a>
+    <a href="{{ route('game.index') }}" class="student-portal-nav__link">
+        <x-sc-icon name="permainan" :size="18" />
+        <span>Permainan</span>
+    </a>
+    <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
+        <x-sc-icon name="pelajar" :size="18" />
+        <span>Profil</span>
+    </a>
+</nav>
+
 <div class="top-action-bar" style="margin-bottom: var(--space-4);">
     <a href="{{ route('quiz.index') }}" class="btn btn-outline">
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Berhenti Kuiz
@@ -10,8 +30,8 @@
         <span id="question-counter" class="pixel-code" style="color: var(--text-dark);">
             Soalan 1 / {{ count($questions) }}
         </span>
-        <span class="star-pill" id="score-counter">
-            <x-sc-icon name="bintang-kuiz" :size="18" />
+        <span class="star-pill quiz-xp-pill" id="score-counter">
+            <x-sc-icon name="xp-kilat" :size="18" />
             <span id="score-counter-text">0 Mata</span>
         </span>
     </div>
@@ -61,9 +81,49 @@
                 <button type="button" class="btn btn-outline" id="spell-undo">
                     <i class="fa-solid fa-delete-left" aria-hidden="true"></i> Padam
                 </button>
-                <button type="button" class="btn btn-primary" id="spell-check">
+                <button type="button" class="btn btn-quiz-primary" id="spell-check">
                     <i class="fa-solid fa-check" aria-hidden="true"></i> Semak Ejaan
                 </button>
+            </div>
+        </div>
+
+        {{-- PADAN PASANGAN (MEJA KAD PASANGAN) AREA --}}
+        <div id="match-area" class="quiz-match-area" style="display: none;">
+            <div class="quiz-match-header">
+                <span class="quiz-match-kicker">Meja Kad Pasangan</span>
+                <p id="match-feedback" class="quiz-match-feedback" role="status" aria-live="polite">
+                    Pilih satu isyarat di kiri, tonton video di tengah, kemudian pilih perkataan sepadan di kanan.
+                </p>
+            </div>
+
+            <div class="quiz-match-board">
+                {{-- Column 1: Pick BIM Sign --}}
+                <div class="quiz-match-col" aria-label="Pilih isyarat BIM">
+                    <h2 class="quiz-match-col__title">1. Pilih Isyarat BIM</h2>
+                    <div id="match-left-list" class="quiz-match-list"></div>
+                </div>
+
+                {{-- Column 2: Watch Sign Video/Image + Replay & Slow 0.5x --}}
+                <div class="quiz-match-col quiz-match-col--stage" aria-label="Tonton isyarat BIM">
+                    <h2 class="quiz-match-col__title">2. Tonton Isyarat</h2>
+                    <div id="match-stage-media" class="quiz-match-stage-media"></div>
+                    <div class="quiz-match-stage-controls">
+                        <button type="button" id="match-replay-btn" class="btn btn-outline quiz-match-ctrl-btn">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span>Ulang</span>
+                        </button>
+                        <button type="button" id="match-slow-btn" class="btn btn-outline quiz-match-ctrl-btn" aria-pressed="false">
+                            <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+                            <span>Perlahan 0.5x</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Column 3: Pick Matching Word --}}
+                <div class="quiz-match-col" aria-label="Pilih perkataan sepadan">
+                    <h2 class="quiz-match-col__title">3. Pilih Perkataan</h2>
+                    <div id="match-right-list" class="quiz-match-list"></div>
+                </div>
             </div>
         </div>
 
@@ -79,7 +139,7 @@
                 </div>
                 <div class="quiz-camera-prompt__actions">
                     <span class="quiz-camera-mode-pill" id="camera-mode-pill">Mod Statik</span>
-                    <button type="button" class="btn btn-outline" id="btn-camera-speak">
+                    <button type="button" class="btn btn-outline quiz-audio-btn" id="btn-camera-speak">
                         <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Sebut
                     </button>
                 </div>
@@ -94,7 +154,7 @@
                         <i class="fa-solid fa-lightbulb" aria-hidden="true" style="color: var(--secondary-text);"></i>
                         Panduan isyarat
                     </span>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-close-hint">
+                    <button type="button" class="btn btn-outline quiz-hint-close-btn" id="btn-close-hint">
                         Tutup
                     </button>
                 </div>
@@ -187,7 +247,7 @@
         </p>
 
         <div style="display: flex; justify-content: center; gap: var(--space-4); flex-wrap: wrap;">
-            <a href="{{ $replayUrl }}" class="btn btn-primary btn-kid">
+            <a href="{{ $replayUrl }}" class="btn btn-quiz-primary btn-kid">
                 <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Main Lagi
             </a>
             <a href="{{ route('quiz.index') }}" class="btn btn-outline btn-kid">
@@ -210,11 +270,17 @@
 
     let currentIndex = 0;
     let score = 0;
-    const totalQuestions = questions.length;
+    const isMatchQuiz = quizMode === "match" && questions[0]?.type === "match";
+    const totalQuestions = isMatchQuiz ? (questions[0].items || []).length : questions.length;
     let cameraFallbackActive = false;
     let cameraLocked = false;
     let spellPicked = [];
     let spellLocked = false;
+    let matchSelectedId = null;
+    let matchSlowMode = false;
+    let matchActiveVideo = null;
+    const matchMatchedIds = new Set();
+    const matchMissedIds = new Set();
 
     const questionCounter = document.getElementById("question-counter");
     const scoreCounterText = document.getElementById("score-counter-text");
@@ -230,6 +296,15 @@
     const spellArea = document.getElementById("spell-area");
     const spellSlots = document.getElementById("spell-slots");
     const spellTiles = document.getElementById("spell-tiles");
+
+    // Match UI refs
+    const matchArea = document.getElementById("match-area");
+    const matchLeftList = document.getElementById("match-left-list");
+    const matchRightList = document.getElementById("match-right-list");
+    const matchStageMedia = document.getElementById("match-stage-media");
+    const matchFeedback = document.getElementById("match-feedback");
+    const matchReplayBtn = document.getElementById("match-replay-btn");
+    const matchSlowBtn = document.getElementById("match-slow-btn");
 
     // Camera UI refs
     const cameraArea = document.getElementById("camera-area");
@@ -441,6 +516,7 @@
 
     function renderSpelling(q) {
         cameraArea.style.display = "none";
+        if (matchArea) matchArea.style.display = "none";
         mediaStage.style.display = "";
         optionsContainer.style.display = "none";
         spellArea.style.display = "block";
@@ -517,6 +593,7 @@
     function renderChoice(q, isFallback = false) {
         cameraArea.style.display = "none";
         spellArea.style.display = "none";
+        if (matchArea) matchArea.style.display = "none";
         mediaStage.style.display = "";
         optionsContainer.style.display = "";
         fallbackNotice.style.display = isFallback ? "block" : "none";
@@ -548,6 +625,7 @@
         mediaStage.style.display = "none";
         optionsContainer.style.display = "none";
         spellArea.style.display = "none";
+        if (matchArea) matchArea.style.display = "none";
         cameraArea.style.display = "block";
 
         questionTitle.textContent = "Tunjukkan isyarat ini menggunakan kamera";
@@ -607,7 +685,215 @@
         }, 1600);
     }
 
+    function renderMatchStage(item) {
+        if (!matchStageMedia) return;
+        matchStageMedia.replaceChildren();
+        matchActiveVideo = null;
+
+        if (!item) return;
+
+        if (item.video) {
+            const vid = document.createElement("video");
+            vid.src = assetBase + item.video;
+            vid.autoplay = true;
+            vid.loop = true;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.className = "quiz-match-video";
+            vid.playbackRate = matchSlowMode ? 0.5 : 1;
+            vid.addEventListener("loadedmetadata", () => {
+                vid.playbackRate = matchSlowMode ? 0.5 : 1;
+            });
+            matchActiveVideo = vid;
+            matchStageMedia.appendChild(vid);
+        } else if (item.image) {
+            const img = document.createElement("img");
+            img.src = assetBase + item.image;
+            img.alt = "Isyarat " + item.slot;
+            img.className = "quiz-match-img";
+            matchStageMedia.appendChild(img);
+        } else {
+            const fallback = document.createElement("div");
+            fallback.className = "quiz-match-fallback";
+            const badge = document.createElement("span");
+            badge.className = "quiz-match-fallback__tag";
+            badge.textContent = "Isyarat #" + item.slot;
+            const label = document.createElement("div");
+            label.className = "quiz-match-fallback__label";
+            label.textContent = item.label || ("Isyarat " + item.slot);
+            fallback.appendChild(badge);
+            fallback.appendChild(label);
+            matchStageMedia.appendChild(fallback);
+        }
+    }
+
+    function renderMatchBoard(q) {
+        const items = q.items || [];
+        const options = q.options || [];
+
+        cameraArea.style.display = "none";
+        spellArea.style.display = "none";
+        mediaStage.style.display = "none";
+        optionsContainer.style.display = "none";
+        fallbackNotice.style.display = "none";
+        if (matchArea) matchArea.style.display = "block";
+
+        questionTitle.textContent = "Padankan setiap isyarat BIM dengan perkataan yang tepat";
+
+        const selectLeft = (id) => {
+            if (matchMatchedIds.has(id)) return;
+            matchSelectedId = id;
+            const chosen = items.find(it => it.id === id);
+            renderMatchStage(chosen);
+            refreshLeftButtons();
+        };
+
+        const updateMatchHud = () => {
+            questionCounter.textContent = "Pasangan " + matchMatchedIds.size + " / " + items.length;
+            if (quizProgressBar && items.length > 0) {
+                const pct = Math.max(12, Math.round((matchMatchedIds.size / items.length) * 100));
+                quizProgressBar.style.width = pct + "%";
+            }
+            updateScoreBadge();
+        };
+
+        const refreshLeftButtons = () => {
+            if (!matchLeftList) return;
+            matchLeftList.querySelectorAll(".quiz-match-card").forEach(btn => {
+                const id = Number(btn.dataset.id);
+                const isMatched = matchMatchedIds.has(id);
+                const isSelected = !isMatched && id === matchSelectedId;
+                btn.classList.toggle("is-selected", isSelected);
+                btn.classList.toggle("is-matched", isMatched);
+                btn.disabled = isMatched;
+                btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+                const statusEl = btn.querySelector(".quiz-match-card__status");
+                if (statusEl) {
+                    statusEl.textContent = isMatched ? "Padan ✓" : (isSelected ? "Dipilih" : "Tonton");
+                }
+            });
+        };
+
+        if (matchLeftList) {
+            matchLeftList.replaceChildren();
+            items.forEach(item => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-match-card";
+                btn.dataset.id = String(item.id);
+
+                const lead = document.createElement("span");
+                lead.className = "quiz-match-card__lead";
+                const title = document.createElement("span");
+                title.className = "quiz-match-card__title";
+                title.textContent = "Isyarat " + item.slot;
+                const sub = document.createElement("span");
+                sub.className = "quiz-match-card__sub";
+                sub.textContent = item.is_static ? "Isyarat statik" : "Isyarat gerakan";
+                lead.appendChild(title);
+                lead.appendChild(sub);
+
+                const status = document.createElement("span");
+                status.className = "quiz-match-card__status";
+                status.textContent = "Tonton";
+
+                btn.appendChild(lead);
+                btn.appendChild(status);
+                btn.addEventListener("click", () => selectLeft(item.id));
+                matchLeftList.appendChild(btn);
+            });
+        }
+
+        if (matchRightList) {
+            matchRightList.replaceChildren();
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-match-word-btn";
+                btn.dataset.id = String(opt.id);
+
+                const wordEl = document.createElement("span");
+                wordEl.className = "quiz-match-word-btn__word";
+                wordEl.textContent = opt.word;
+                btn.appendChild(wordEl);
+
+                btn.addEventListener("click", () => {
+                    if (matchMatchedIds.has(opt.id) || matchSelectedId === null) return;
+
+                    if (opt.id === matchSelectedId) {
+                        matchMatchedIds.add(opt.id);
+                        if (!matchMissedIds.has(opt.id)) {
+                            score++;
+                        }
+                        btn.classList.remove("is-wrong");
+                        btn.classList.add("is-matched");
+                        btn.disabled = true;
+                        wordEl.textContent = "✓ " + opt.word;
+                        if (matchFeedback) {
+                            matchFeedback.textContent = "Tepat! \"" + opt.word + "\" berjaya dipadankan.";
+                            matchFeedback.className = "quiz-match-feedback is-ok";
+                        }
+                        speak("Betul! " + opt.word);
+                        window.Kiko?.celebrate("Hebat! Pasangan \"" + opt.word + "\" tepat!", { duration: 1400 });
+
+                        const nextItem = items.find(it => !matchMatchedIds.has(it.id));
+                        matchSelectedId = nextItem ? nextItem.id : null;
+                        refreshLeftButtons();
+                        updateMatchHud();
+
+                        if (nextItem) {
+                            renderMatchStage(nextItem);
+                        } else {
+                            setTimeout(() => finishQuiz(), 900);
+                        }
+                    } else {
+                        matchMissedIds.add(matchSelectedId);
+                        btn.classList.add("is-wrong");
+                        if (matchFeedback) {
+                            matchFeedback.textContent = "Belum tepat — tonton semula isyarat di tengah dan cuba lagi.";
+                            matchFeedback.className = "quiz-match-feedback is-warn";
+                        }
+                        window.Kiko?.encourage("Cuba perhatikan video isyarat sekali lagi ya!", { duration: 1300 });
+                        setTimeout(() => btn.classList.remove("is-wrong"), 600);
+                    }
+                });
+
+                matchRightList.appendChild(btn);
+            });
+        }
+
+        if (matchReplayBtn) {
+            matchReplayBtn.onclick = () => {
+                if (matchActiveVideo) {
+                    matchActiveVideo.currentTime = 0;
+                    matchActiveVideo.play().catch(() => {});
+                }
+            };
+        }
+
+        if (matchSlowBtn) {
+            matchSlowBtn.onclick = () => {
+                matchSlowMode = !matchSlowMode;
+                matchSlowBtn.setAttribute("aria-pressed", matchSlowMode ? "true" : "false");
+                matchSlowBtn.classList.toggle("is-active", matchSlowMode);
+                if (matchActiveVideo) {
+                    matchActiveVideo.playbackRate = matchSlowMode ? 0.5 : 1;
+                }
+            };
+        }
+
+        if (items.length > 0) {
+            selectLeft(items[0].id);
+        }
+        updateMatchHud();
+    }
+
     function renderQuestion() {
+        if (isMatchQuiz) {
+            renderMatchBoard(questions[0]);
+            return;
+        }
+
         if (currentIndex >= totalQuestions) {
             finishQuiz();
             return;
@@ -778,7 +1064,9 @@
         }
 
         document.getElementById("results-stars").textContent = starCount + " / 3 Bintang";
-        document.getElementById("results-score-text").textContent = "Anda menjawab " + score + " daripada " + totalQuestions + " soalan dengan tepat.";
+        document.getElementById("results-score-text").textContent = isMatchQuiz
+            ? ("Anda memadankan " + score + " daripada " + totalQuestions + " pasangan dengan tepat pada cubaan pertama.")
+            : ("Anda menjawab " + score + " daripada " + totalQuestions + " soalan dengan tepat.");
 
         speak("Tahniah! Anda dapat " + starCount + " bintang!");
         window.Kiko?.celebrate(

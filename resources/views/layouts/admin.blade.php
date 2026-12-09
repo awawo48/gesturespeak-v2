@@ -712,7 +712,7 @@
 
     @stack('styles')
     @if(file_exists(public_path('css/admin-figma-sync.css')))
-        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
     @endif
 </head>
 <body class="adm-body" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
@@ -725,32 +725,40 @@
             ->count();
         $pendingTransfersBadge = \App\Models\StudentTransferRequest::pending()->count();
         $pendingUsersTotalBadge = $pendingTeachersBadge + $pendingTransfersBadge;
+        $aiSamplesBadge = \App\Models\GestureSample::count();
+        $adminInitial = mb_strtoupper(mb_substr($adminUser->name ?? 'A', 0, 1));
     @endphp
 
     <div class="adm-mobile-backdrop" :class="{ 'is-open': navOpen }" @click="navOpen = false" aria-hidden="true"></div>
 
     <div class="adm-shell">
         <aside id="adm-sidebar" class="adm-sidebar" :class="{ 'is-open': navOpen }" aria-label="Menu pentadbir">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                <a href="{{ route('admin.dashboard') }}" class="adm-brand" style="flex: 1;">
-                    <img src="{{ asset('media/brand/signcilik-logo-dark.svg') }}" alt="Sign Cilik" class="adm-brand-logo">
-                    <div class="adm-brand-sub">Portal pentadbir</div>
+            <div class="adm-sidebar-head">
+                <a href="{{ route('admin.dashboard') }}" class="adm-brand">
+                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo.svg')) }}" alt="Sign Cilik" class="adm-brand-logo" style="image-rendering: pixelated;">
+                    <div class="adm-brand-sub">Portal Pentadbir</div>
                 </a>
                 <button type="button" class="adm-mobile-close" @click="navOpen = false" aria-label="Tutup menu">&times;</button>
             </div>
 
             <nav class="adm-nav" aria-label="Portal pentadbir">
-                <div class="adm-nav-group-label" style="padding-top: 4px;">Pengurusan</div>
+                <div class="adm-nav-group-label" style="padding-top: 4px;">Menu Utama</div>
                 <a href="{{ route('admin.dashboard') }}" class="adm-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                     <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-                        <span>Papan pemuka</span>
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span>Papan Pemuka</span>
+                    </span>
+                </a>
+                <a href="{{ route('admin.signs') }}" class="adm-nav-link {{ request()->routeIs('admin.signs*') ? 'active' : '' }}" @if(request()->routeIs('admin.signs*')) aria-current="page" @endif>
+                    <span class="adm-nav-link-main">
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                        <span>Katalog BIM</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.users') }}" class="adm-nav-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}" @if(request()->routeIs('admin.users*')) aria-current="page" @endif>
                     <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span>Pengguna &amp; guru</span>
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Pengguna</span>
                     </span>
                     @if($pendingUsersTotalBadge > 0)
                         <span class="adm-nav-count" title="Menunggu kelulusan">{{ $pendingUsersTotalBadge }}</span>
@@ -758,44 +766,45 @@
                 </a>
                 <a href="{{ route('admin.students') }}" class="adm-nav-link {{ request()->routeIs('admin.students*') ? 'active' : '' }}" @if(request()->routeIs('admin.students*')) aria-current="page" @endif>
                     <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-                        <span>Profil murid</span>
-                    </span>
-                </a>
-
-                <div class="adm-nav-group-label">Kurikulum &amp; data AI</div>
-                <a href="{{ route('admin.signs') }}" class="adm-nav-link {{ request()->routeIs('admin.signs*') ? 'active' : '' }}" @if(request()->routeIs('admin.signs*')) aria-current="page" @endif>
-                    <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                        <span>Kurikulum BIM</span>
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+                        <span>Pelajar</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.ai.studio') }}" class="adm-nav-link {{ request()->routeIs('admin.ai.*') ? 'active' : '' }}" @if(request()->routeIs('admin.ai.*')) aria-current="page" @endif>
                     <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                        <span>Studio latihan AI</span>
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        <span>Studio AI</span>
                     </span>
                 </a>
 
-                <div class="adm-nav-group-label">Lain</div>
+                <div class="adm-nav-group-label">Pautan</div>
                 <a href="{{ route('home') }}" class="adm-nav-link">
                     <span class="adm-nav-link-main">
-                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                        <span>Laman utama</span>
+                        <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span>Laman Utama</span>
                     </span>
                 </a>
             </nav>
 
             <div class="adm-sidebar-footer">
+                <a href="{{ route('admin.ai.studio') }}" class="adm-ai-status-card" aria-label="Enjin AI Aktif — buka Studio AI">
+                    <span class="adm-ai-status-head">
+                        <span class="adm-ai-status-dot" aria-hidden="true"></span>
+                        <span class="adm-ai-status-title">Enjin AI Aktif</span>
+                    </span>
+                    <span class="adm-ai-status-sub">MediaPipe &middot; <span class="adm-mono">{{ number_format($aiSamplesBadge) }}</span> sampel</span>
+                </a>
+
                 <div class="adm-profile">
-                    <div style="min-width: 0;">
-                        <div style="font-size: 0.8125rem; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $adminUser->name ?? 'Pentadbir' }}</div>
-                        <div style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $adminUser->email ?? '' }}</div>
+                    <span class="adm-profile-avatar" aria-hidden="true">{{ $adminInitial }}</span>
+                    <div class="adm-profile-meta">
+                        <div class="adm-profile-name">{{ $adminUser->name ?? 'Pentadbir' }}</div>
+                        <div class="adm-profile-email">{{ $adminUser->email ?? '' }}</div>
                     </div>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="adm-logout-btn" title="Log keluar" aria-label="Log keluar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
                     </form>
                 </div>
@@ -804,13 +813,13 @@
 
         <div class="adm-main-wrap">
             <div class="adm-mobile-bar">
-                <button type="button" @click="navOpen = !navOpen" :aria-expanded="navOpen.toString()" aria-controls="adm-sidebar" style="border: 1px solid rgba(88, 202, 243, 0.3); background: var(--adm-ink); color: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer;" aria-label="Buka menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <button type="button" class="adm-mobile-menu-btn" @click="navOpen = !navOpen" :aria-expanded="navOpen.toString()" aria-controls="adm-sidebar" aria-label="Buka menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 <a href="{{ route('admin.dashboard') }}" style="display: inline-flex; align-items: center;">
-                    <img src="{{ asset('media/brand/signcilik-logo-dark.svg') }}" alt="Sign Cilik" style="height: 26px; width: auto; display: block;">
+                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo.svg')) }}" alt="Sign Cilik" style="height: 28px; width: auto; display: block; image-rendering: pixelated;">
                 </a>
-                <a href="{{ route('admin.ai.studio') }}" style="color: #58caf3; font-size: 0.8125rem; font-weight: 600; text-decoration: none;">Studio AI</a>
+                <a href="{{ route('admin.ai.studio') }}" class="adm-mobile-studio-link">Studio AI</a>
             </div>
 
             <div class="adm-topbar">

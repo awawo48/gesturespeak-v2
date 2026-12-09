@@ -17,12 +17,53 @@ use Illuminate\Support\Str;
 #[Hidden(['pin', 'remember_token'])]
 class Student extends Authenticatable
 {
-    /** Emoji avatars children can choose from. */
+    /** Legacy emoji avatars kept for backwards-compatible validation/tests. */
     public const AVATARS = [
         'lion' => '🦁', 'rabbit' => '🐰', 'panda' => '🐼', 'tiger' => '🐯',
         'frog' => '🐸', 'monkey' => '🐵', 'fox' => '🦊', 'koala' => '🐨',
         'cat' => '🐱', 'dog' => '🐶', 'owl' => '🦉', 'unicorn' => '🦄',
     ];
+
+    /** Official Sign Cilik Pixel v2 character avatars (public/media/avatars/). */
+    public const PIXEL_AVATARS = [
+        'adam' => ['name' => 'Adam', 'bg' => '#e0f2fe', 'head' => 'media/avatars/avatar-adam-head.svg', 'full' => 'media/avatars/avatar-adam-normal.svg'],
+        'aisyah' => ['name' => 'Aisyah', 'bg' => '#fce7f3', 'head' => 'media/avatars/avatar-aisyah-head.svg', 'full' => 'media/avatars/avatar-aisyah-normal.svg'],
+        'arjun' => ['name' => 'Arjun', 'bg' => '#fef3c7', 'head' => 'media/avatars/avatar-arjun-head.svg', 'full' => 'media/avatars/avatar-arjun.svg'],
+        'danish' => ['name' => 'Danish', 'bg' => '#dbeafe', 'head' => 'media/avatars/avatar-danish-head.svg', 'full' => 'media/avatars/avatar-danish-normal.svg'],
+        'elena' => ['name' => 'Elena', 'bg' => '#f3e8ff', 'head' => 'media/avatars/avatar-elena-head.svg', 'full' => 'media/avatars/avatar-elena.svg'],
+        'elvin' => ['name' => 'Elvin', 'bg' => '#dcfce7', 'head' => 'media/avatars/avatar-elvin-head.svg', 'full' => 'media/avatars/avatar-elvin.svg'],
+        'faris' => ['name' => 'Faris', 'bg' => '#e0f2fe', 'head' => 'media/avatars/avatar-faris-head.svg', 'full' => 'media/avatars/avatar-faris-normal.svg'],
+        'hana' => ['name' => 'Hana', 'bg' => '#fce7f3', 'head' => 'media/avatars/avatar-hana-head.svg', 'full' => 'media/avatars/avatar-hana-normal.svg'],
+        'kavya' => ['name' => 'Kavya', 'bg' => '#fef3c7', 'head' => 'media/avatars/avatar-kavya-head.svg', 'full' => 'media/avatars/avatar-kavya-normal.svg'],
+        'mei' => ['name' => 'Mei', 'bg' => '#fee2e2', 'head' => 'media/avatars/avatar-mei-head.svg', 'full' => 'media/avatars/avatar-mei-normal.svg'],
+        'rayyan' => ['name' => 'Rayyan', 'bg' => '#dcfce7', 'head' => 'media/avatars/avatar-rayyan-head.svg', 'full' => 'media/avatars/avatar-rayyan-normal.svg'],
+        'wei' => ['name' => 'Wei', 'bg' => '#e0e7ff', 'head' => 'media/avatars/avatar-wei-head.svg', 'full' => 'media/avatars/avatar-wei.svg'],
+    ];
+
+    /** Seamless mapping from legacy animal avatar keys to Pixel v2 avatars. */
+    public const LEGACY_AVATAR_MAP = [
+        'lion' => 'adam',
+        'rabbit' => 'aisyah',
+        'panda' => 'mei',
+        'tiger' => 'arjun',
+        'frog' => 'elvin',
+        'monkey' => 'faris',
+        'fox' => 'danish',
+        'koala' => 'hana',
+        'cat' => 'kavya',
+        'dog' => 'rayyan',
+        'owl' => 'wei',
+        'unicorn' => 'elena',
+    ];
+
+    /** All accepted avatar keys for form validation (Pixel v2 + legacy). */
+    public static function validAvatarKeys(): array
+    {
+        return array_values(array_unique(array_merge(
+            array_keys(self::PIXEL_AVATARS),
+            array_keys(self::AVATARS),
+        )));
+    }
 
     protected function casts(): array
     {
@@ -106,6 +147,36 @@ class Student extends Authenticatable
     public function avatarEmoji(): string
     {
         return self::AVATARS[$this->avatar] ?? '🙂';
+    }
+
+    public function pixelAvatarKey(): string
+    {
+        $raw = strtolower(trim((string) $this->avatar));
+        if (isset(self::PIXEL_AVATARS[$raw])) {
+            return $raw;
+        }
+        if (isset(self::LEGACY_AVATAR_MAP[$raw])) {
+            return self::LEGACY_AVATAR_MAP[$raw];
+        }
+
+        return 'adam';
+    }
+
+    public function avatarUrl(bool $full = false): string
+    {
+        $meta = self::PIXEL_AVATARS[$this->pixelAvatarKey()];
+
+        return asset($full ? $meta['full'] : $meta['head']);
+    }
+
+    public function avatarBg(): string
+    {
+        return self::PIXEL_AVATARS[$this->pixelAvatarKey()]['bg'];
+    }
+
+    public function avatarLabel(): string
+    {
+        return self::PIXEL_AVATARS[$this->pixelAvatarKey()]['name'];
     }
 
     /** Generates a unique, easy-to-read code such as ADAM-4821. */

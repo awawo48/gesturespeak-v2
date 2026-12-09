@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 /**
  * Parent / Teacher dashboard:
- * - Parent : creates child profiles (auto-linked to a balanced teacher), links by Student Code,
+ * - Parent : creates up to 5 child profiles (auto-linked to a balanced teacher), links by Student Code,
  *            sees teacher notes/homework, manages child profile & resets PIN.
  * - Teacher: receives auto-linked students evenly balanced across teachers. As an alternative, may request
  *            to take over a student by Student Code (requires Admin approval before replacing the current
@@ -26,6 +27,10 @@ use Illuminate\View\View;
  */
 class GuardianController extends Controller
 {
+    public const MAX_CHILDREN_PER_PARENT = 5;
+
+    public const INACTIVITY_DAYS_THRESHOLD = 7;
+
     public function __construct(private readonly TeacherAssignmentService $teacherAssignment) {}
     /** Waiting page for teachers not yet approved by Admin. */
     public function pending(Request $request): View|RedirectResponse
@@ -45,10 +50,16 @@ class GuardianController extends Controller
         $search = trim((string) $request->input('search', ''));
         $sort = $request->input('sort', 'name');
 
+        $cutoff = now()->subDays(self::INACTIVITY_DAYS_THRESHOLD);
+
         $children = $user->students()
             ->with(['guardians:id,name,role', 'assignedCategory:id,name,icon,color', 'teacherReviewer:id,name'])
             ->withCount(['progress as mastered_count' => fn ($q) => $q->where('mastered', true)])
             ->withCount('quizAttempts')
+            ->withMax('progress as last_progress_at', 'updated_at')
+            ->withMax('quizAttempts as last_quiz_at', 'created_at')
+            ->withMax('exerciseAttempts as last_exercise_at', 'created_at')
+            ->withMax('gameAttempts as last_game_at', 'created_at')
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($qq) use ($search) {
                     $qq->where('name', 'like', "%{$search}%")
@@ -57,9 +68,20 @@ class GuardianController extends Controller
             })
             ->orderBy('name')
             ->get()
-            ->map(function (Student $child) {
+            ->map(function (Student $child) use ($cutoff) {
                 $child->summary = $child->progressSummary();
-                $child->last_active = $child->progress()->max('updated_at');
+                $latestActivity = collect([
+                    $child->last_progress_at,
+                    $child->last_quiz_at,
+                    $child->last_exercise_at,
+                    $child->last_game_at,
+                ])->filter()->map(fn ($ts) => Carbon::parse($ts))->max();
+
+                $child->last_active = $latestActivity;
+                $activityRef = $latestActivity ?? $child->created_at;
+                $child->inactive_days = $activityRef ? (int) $activityRef->diffInDays(now()) : 0;
+                $child->is_inactive = $activityRef ? $activityRef->lt($cutoff) : true;
+
                 $child->has_parent = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_PARENT);
                 $child->has_teacher = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_TEACHER);
                 $child->linked_teachers = $child->guardians->where('role', User::ROLE_TEACHER)->values();
@@ -73,6 +95,11 @@ class GuardianController extends Controller
             'progress_low' => $children->sortBy(fn ($c) => $c->summary['overall'])->values(),
             default => $children,
         };
+
+        $inactiveStudents = $children
+            ->filter(fn (Student $c) => $c->is_inactive)
+            ->sortByDesc('inactive_days')
+            ->values();
 
         // Class analytics & pending transfer requests (teacher view)
         $classStats = null;
@@ -97,7 +124,9 @@ class GuardianController extends Controller
 
         return view('guardian.dashboard', [
             'children' => $children,
-            'avatars' => Student::AVATARS,
+            'inactiveStudents' => $inactiveStudents,
+            'maxChildren' => self::MAX_CHILDREN_PER_PARENT,
+            'avatars' => Student::PIXEL_AVATARS,
             'classStats' => $classStats,
             'pendingTransferRequests' => $pendingTransferRequests,
             'search' => $search,
@@ -111,11 +140,16 @@ class GuardianController extends Controller
 
         abort_unless($user->isParent(), 403, 'Hanya ibu bapa boleh mencipta akaun murid.');
 
+        if ($user->students()->count() >= self::MAX_CHILDREN_PER_PARENT) {
+            return redirect()->route('guardian.dashboard')
+                ->with('error', 'Had maksimum 5 anak telah dipenuhi.');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'age' => ['nullable', 'integer', 'min:2', 'max:18'],
             'pin' => ['required', 'digits:4'],
-            'avatar' => ['required', Rule::in(array_keys(Student::AVATARS))],
+            'avatar' => ['required', Rule::in(Student::validAvatarKeys())],
         ]);
 
         $child = Student::create([
@@ -186,6 +220,11 @@ class GuardianController extends Controller
                 ->with('success', "Permohonan untuk menjadi guru baharu bagi {$child->name} ({$child->student_code}) telah dihantar dan menunggu kelulusan pentadbir.");
         }
 
+        if ($user->isParent() && $user->students()->count() >= self::MAX_CHILDREN_PER_PARENT) {
+            return redirect()->route('guardian.dashboard')
+                ->with('error', 'Had maksimum 5 anak telah dipenuhi.');
+        }
+
         $child->guardians()->attach($user->id, [
             'relationship' => $user->role,
             'is_auto_assigned' => false,
@@ -238,7 +277,7 @@ class GuardianController extends Controller
             'needsPractice' => $needsPractice,
             'activity' => $activity,
             'categories' => Category::orderBy('sort_order')->get(['id', 'name', 'icon']),
-            'avatars' => Student::AVATARS,
+            'avatars' => Student::PIXEL_AVATARS,
             'isCreator' => $student->isCreatedBy($request->user()),
         ]);
     }
@@ -268,7 +307,7 @@ class GuardianController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'age' => ['nullable', 'integer', 'min:2', 'max:18'],
-            'avatar' => ['required', Rule::in(array_keys(Student::AVATARS))],
+            'avatar' => ['required', Rule::in(Student::validAvatarKeys())],
             'pin' => ['nullable', 'digits:4'],
         ]);
 

@@ -209,4 +209,71 @@ class CameraQuizTest extends TestCase
         $this->assertSame(['choice', 'choice', 'camera'], $questions->pluck('type')->all());
         $this->assertSame('A', $questions->last()['label']);
     }
+
+    public function test_match_quiz_mode_returns_four_sign_pairs_and_accepts_submission(): void
+    {
+        $student = $this->makeStudent();
+        $cat = $this->makeCategory('haiwan', 'Haiwan');
+
+        foreach (['KUCING', 'ARNAB', 'BURUNG', 'IKAN', 'GAJAH'] as $i => $label) {
+            Sign::create([
+                'category_id' => $cat->id,
+                'label' => $label,
+                'word' => ucfirst(strtolower($label)),
+                'meaning_en' => strtolower($label),
+                'is_static' => false,
+                'sort_order' => $i + 1,
+            ]);
+        }
+
+        $indexResp = $this->actingAs($student, 'student')->get(route('quiz.index'));
+        $indexResp->assertOk();
+        $indexResp->assertSee('Padan Pasangan', false);
+        $indexResp->assertSee(route('quiz.play', ['category' => $cat, 'mode' => 'match']), false);
+
+        $playResp = $this->actingAs($student, 'student')
+            ->get(route('quiz.play', ['category' => $cat, 'mode' => 'match']));
+
+        $playResp->assertOk();
+        $playResp->assertViewHas('mode', 'match');
+        $playResp->assertViewHas('hasCameraQuestions', false);
+        $playResp->assertSee('Meja Kad Pasangan', false);
+        $playResp->assertSee('Perlahan 0.5x', false);
+        $playResp->assertDontSee('heart-full', false);
+        $playResp->assertDontSee('Nyawa:', false);
+
+        $questions = $playResp->viewData('questions');
+        $this->assertCount(1, $questions);
+        $this->assertSame('match', $questions[0]['type']);
+        $this->assertCount(4, $questions[0]['items']);
+        $this->assertCount(4, $questions[0]['options']);
+
+        $leftIds = collect($questions[0]['items'])->pluck('id')->sort()->values()->all();
+        $rightIds = collect($questions[0]['options'])->pluck('id')->sort()->values()->all();
+        $this->assertSame($leftIds, $rightIds);
+
+        $submitResp = $this->actingAs($student, 'student')
+            ->postJson(route('quiz.submit', $cat), [
+                'score' => 4,
+                'total' => 4,
+                'mode' => 'match',
+            ]);
+
+        $submitResp->assertOk()
+            ->assertJson([
+                'success' => true,
+                'stars' => 3,
+                'score' => 4,
+                'total' => 4,
+            ]);
+
+        $this->assertDatabaseHas('quiz_attempts', [
+            'student_id' => $student->id,
+            'category_id' => $cat->id,
+            'mode' => 'match',
+            'score' => 4,
+            'total' => 4,
+            'stars' => 3,
+        ]);
+    }
 }

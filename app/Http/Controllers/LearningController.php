@@ -55,6 +55,7 @@ class LearningController extends Controller
     public function category(Category $category): View
     {
         $student = Auth::guard('student')->user();
+        $student->loadMissing('teacherReviewer');
 
         $signs = $category->signs()->get();
         $progress = $student->progress()

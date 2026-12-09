@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="32" viewBox="0 0 64 32">
+  <title>Artboard 1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Bush_Top" data-name="Bush Top" x="16" y="8" width="32" height="8" fill="#86efac"/>
+    <rect id="Bush_Mid" data-name="Bush Mid" x="8" y="16" width="48" height="8" fill="#4ade80"/>
+    <rect id="Bush_Base" data-name="Bush Base" x="4" y="24" width="56" height="8" fill="#22c55e"/>
+  </g>
+</svg>

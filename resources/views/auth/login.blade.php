@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-split">
     {{-- LEFT COLUMN: ADULT LOGIN CARD --}}
-    <div class="auth-card">
+    <div class="auth-card duo-card">
         <div class="auth-kicker">
             <x-sc-icon name="keluarga-guru" :size="18" />
             <span>Portal dewasa</span>
@@ -118,7 +118,7 @@
     </div>
 
     {{-- RIGHT COLUMN: HOME SCHOOL PORTAL SHOWCASE --}}
-    <aside class="auth-showcase" aria-label="Maklumat portal ibu bapa dan guru">
+    <aside class="auth-showcase duo-card" aria-label="Maklumat portal ibu bapa dan guru">
         <div>
             <h2 style="font-size: 1.45rem; margin: 0 0 0.25rem;">Kerjasama rumah dan sekolah</h2>
             <p style="font-size: 0.95rem; color: var(--text-muted); margin: 0;">
