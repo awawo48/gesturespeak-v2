@@ -53,7 +53,7 @@ class GameController extends Controller
     public function index(Request $request): View
     {
         $student = Auth::guard('student')->user();
-        $selectedAvatar = $this->resolveAvatarForStudent($student);
+        $selectedAvatar = $this->resolveAvatarForStudent($student, $request->query('avatar'));
 
         $bestByStage = $student->gameAttempts()
             ->selectRaw('stage, MAX(stars) as best_stars, MAX(score) as best_score, COUNT(*) as attempt_count')
@@ -91,7 +91,7 @@ class GameController extends Controller
         $pool = $this->buildStagePool($stage);
         abort_if($pool->isEmpty(), 404);
 
-        $selectedAvatar = $this->resolveAvatarForStudent($student);
+        $selectedAvatar = $this->resolveAvatarForStudent($student, $request->query('avatar'));
         $catalogue = $this->avatarCatalogue();
 
         return view('game.play', [
@@ -107,8 +107,13 @@ class GameController extends Controller
     /**
      * Maps the student's registered account avatar to its pixel game sprite.
      */
-    private function resolveAvatarForStudent($student): string
+    private function resolveAvatarForStudent($student, ?string $requested = null): string
     {
+        $reqKey = strtolower(trim((string) $requested));
+        if ($reqKey !== '' && array_key_exists($reqKey, self::GAME_AVATARS)) {
+            return $reqKey;
+        }
+
         $key = strtolower(trim((string) ($student?->avatar ?? '')));
         if (array_key_exists($key, self::GAME_AVATARS)) {
             return $key;

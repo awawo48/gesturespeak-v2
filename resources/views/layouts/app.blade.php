@@ -7,6 +7,11 @@
     <title>{{ $title ?? 'Sign Cilik - Pembelajaran Bahasa Isyarat Interaktif' }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('media/brand/signcilik-icon.svg') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
     <!-- Custom Pixel Font (CutePixel) -->
     <link rel="preload" href="{{ asset('fonts/CutePixel.ttf') }}" as="font" type="font/ttf" crossorigin>
@@ -20,67 +25,110 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Core Design System -->
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 
     <!-- Alpine.js (Lightweight reactive UI) -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
     @stack('styles')
+
+    @if(file_exists(public_path('css/student-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/student-figma-sync.css') }}?v={{ filemtime(public_path('css/student-figma-sync.css')) }}">
+    @endif
+    @if(file_exists(public_path('css/guardian-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/guardian-figma-sync.css') }}?v={{ filemtime(public_path('css/guardian-figma-sync.css')) }}">
+    @endif
+    @if(file_exists(public_path('css/admin-figma-sync.css')))
+        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
+    @endif
 </head>
 <body>
     <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
 
-    <header class="site-header">
+    @php
+        $isAdultRoute = request()->routeIs('admin.*', 'guardian.*');
+        $hasStudent = Auth::guard('student')->check();
+        $hasAdult = Auth::guard('web')->check();
+        $isKidNav = $hasStudent && !($isAdultRoute && $hasAdult);
+    @endphp
+
+    <header class="site-header {{ $isKidNav ? 'site-header--kid' : '' }}">
         <div class="header-container">
             <a href="{{ route('home') }}" class="brand-link">
                 @if(file_exists(public_path('media/brand/signcilik-logo.svg')))
-                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}" alt="Sign Cilik Logo" class="brand-logo">
+                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo.svg')) }}" alt="Sign Cilik" class="brand-logo">
                 @else
                     <span class="pixel-brand-fallback">Sign Cilik</span>
                 @endif
             </a>
 
-            <nav class="nav-links" aria-label="Utama">
+            @if($isKidNav)
+                {{-- Child Learner Navbar (Figma 1:1927 Pixel v2) --}}
                 @php
-                    $isAdultRoute = request()->routeIs('admin.*', 'guardian.*');
-                    $hasStudent = Auth::guard('student')->check();
-                    $hasAdult = Auth::guard('web')->check();
+                    $currentStudent = Auth::guard('student')->user();
+                    $studentLevel = max(1, (int) floor(((int) ($currentStudent->stars ?? 0)) / 30) + 1);
+                    $isHubNav = request()->routeIs('learn.*');
+                    $isQuizNav = request()->routeIs('quiz.*');
+                    $isGameNav = request()->routeIs('game.*');
                 @endphp
+                <nav class="nav-links nav-center" aria-label="Utama">
+                    <a href="{{ route('learn.hub') }}" class="nav-item nav-item--kid {{ $isHubNav ? 'active' : '' }}">
+                        @if($isHubNav)
+                            <span class="nav-item__dot" aria-hidden="true"></span>
+                        @else
+                            <x-sc-icon name="abjad-nombor" :size="20" />
+                        @endif
+                        <span>Pusat Belajar</span>
+                    </a>
+                    <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ $isQuizNav ? 'active' : '' }}">
+                        @if($isQuizNav)
+                            <span class="nav-item__dot" aria-hidden="true"></span>
+                        @else
+                            <x-sc-icon name="bintang-kuiz" :size="20" />
+                        @endif
+                        <span>Kuiz Bintang</span>
+                    </a>
+                    <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ $isGameNav ? 'active' : '' }}">
+                        @if($isGameNav)
+                            <span class="nav-item__dot" aria-hidden="true"></span>
+                        @else
+                            <x-sc-icon name="permainan" :size="20" />
+                        @endif
+                        <span>Permainan</span>
+                    </a>
+                </nav>
 
-                @if($hasStudent && !($isAdultRoute && $hasAdult))
-                    {{-- Child Learner Navbar --}}
-                    @php $currentStudent = Auth::guard('student')->user(); @endphp
-                    <a href="{{ route('learn.hub') }}" class="nav-item nav-item--kid {{ request()->routeIs('learn.*') ? 'active' : '' }}">
-                        <x-sc-icon name="abjad-nombor" :size="22" /> <span>Belajar</span>
-                    </a>
-                    <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('game.*') ? 'active' : '' }}">
-                        <x-sc-icon name="permainan" :size="22" /> <span>Permainan</span>
-                    </a>
-                    <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ request()->routeIs('quiz.*') ? 'active' : '' }}">
-                        <x-sc-icon name="trofi" :size="22" /> <span>Kuiz</span>
-                    </a>
-
-                    <div class="star-pill" style="min-height: var(--touch-min);" title="Jumlah Bintang Dikumpul">
-                        <x-sc-icon name="bintang-kuiz" :size="20" />
-                        <span id="nav-star-count">{{ $currentStudent->stars }}</span>
+                <div class="nav-actions nav-actions--kid">
+                    <div class="student-code-pill" title="{{ $currentStudent->name }} ({{ $currentStudent->student_code }})">
+                        <x-sc-avatar :student="$currentStudent" :size="24" class="student-code-pill__avatar" />
+                        <span class="visually-hidden">{{ $currentStudent->name }}</span>
+                        <span class="student-code-pill__code">{{ $currentStudent->student_code }}</span>
                     </div>
 
-                    <div class="nav-item nav-item--kid" style="background: rgba(38, 176, 229, 0.1);">
-                        <span style="font-size: 1.35rem;" aria-hidden="true">{{ $currentStudent->avatarEmoji() }}</span>
-                        <span>{{ $currentStudent->name }}</span>
+                    <div class="star-pill" title="Jumlah Bintang & XP Dikumpul">
+                        <x-sc-icon name="xp-kilat" :size="20" />
+                        <span id="nav-star-count">{{ $currentStudent->stars }}</span>
+                        <span class="star-pill__unit">XP</span>
+                    </div>
+
+                    <div class="level-pill" title="Tahap Penguasaan Semasa">
+                        <x-sc-icon name="trofi" :size="20" />
+                        <span>Tahap {{ $studentLevel }}</span>
                     </div>
 
                     <form action="{{ route('student.logout') }}" method="POST" style="display: inline;">
                         @csrf
-                        <button type="submit" class="btn btn-outline btn-sm" title="{{ $hasAdult ? 'Kembali ke Dashboard Ibu Bapa / Guru' : 'Keluar / Selesai Belajar' }}">
-                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> {{ $hasAdult ? 'Tamat Mod Murid' : 'Keluar' }}
+                        <button type="submit" class="btn btn-outline btn-sm nav-kid-logout" title="{{ $hasAdult ? 'Kembali ke Dashboard Ibu Bapa / Guru' : 'Keluar / Selesai Belajar' }}">
+                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                            <span class="nav-kid-logout__label">{{ $hasAdult ? 'Tamat Mod' : 'Keluar' }}</span>
                         </button>
                     </form>
+                </div>
 
-                @elseif($hasAdult)
-                    {{-- Adult (Parent / Teacher / Admin) Navbar --}}
-                    @php $currentUser = Auth::guard('web')->user(); @endphp
-
+            @elseif($hasAdult)
+                {{-- Adult (Parent / Teacher / Admin) Navbar --}}
+                @php $currentUser = Auth::guard('web')->user(); @endphp
+                <nav class="nav-links nav-center" aria-label="Utama">
                     @if($currentUser->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                             <x-sc-icon name="buku" :size="20" /> Dashboard
@@ -94,7 +142,7 @@
                         <a href="{{ route('admin.signs') }}" class="nav-item {{ request()->routeIs('admin.signs') ? 'active' : '' }}">
                             <x-sc-icon name="ucapan" :size="20" /> Isyarat
                         </a>
-                        <a href="{{ route('admin.ai.studio') }}" class="nav-item {{ request()->routeIs('admin.ai.*') ? 'active' : '' }}" @unless(request()->routeIs('admin.ai.*')) style="color: var(--secondary-dark); font-weight: 800;" @endunless>
+                        <a href="{{ route('admin.ai.studio') }}" class="nav-item {{ request()->routeIs('admin.ai.*') ? 'active' : 'nav-item--ai' }}">
                             <x-sc-icon name="robot-ai" :size="20" /> AI Studio
                         </a>
                     @else
@@ -109,8 +157,10 @@
                             </a>
                         @endif
                     @endif
+                </nav>
 
-                    <div class="nav-item" style="background: #f1f5f9;">
+                <div class="nav-actions">
+                    <div class="nav-user-pill">
                         <span class="role-badge {{ $currentUser->role }}">{{ $currentUser->role }}</span>
                         <span>{{ $currentUser->name }}</span>
                     </div>
@@ -121,9 +171,11 @@
                             <i class="fa-solid fa-power-off" aria-hidden="true"></i> Log Keluar
                         </button>
                     </form>
+                </div>
 
-                @else
-                    {{-- Guest Navbar --}}
+            @else
+                {{-- Guest Navbar (Figma 1:4507) --}}
+                <nav class="nav-links nav-center" aria-label="Utama">
                     <a href="{{ route('home') }}#modul" class="nav-item">
                         <span>Dunia Belajar</span>
                     </a>
@@ -133,14 +185,17 @@
                     <a href="{{ route('home') }}#peranan" class="nav-item">
                         <span>Ibu Bapa &amp; Guru</span>
                     </a>
-                    <a href="{{ route('student.login') }}" class="btn btn-soft btn-sm">
-                        <x-sc-icon name="kod-pin" :size="18" /> <span>Kod + PIN Pelajar</span>
+                </nav>
+
+                <div class="nav-actions">
+                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm nav-btn-login">
+                        <span>Log Masuk</span>
                     </a>
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm">
-                        Portal Cikgu &amp; Ibu Bapa
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm nav-btn-register">
+                        <span>Daftar</span>
                     </a>
-                @endif
-            </nav>
+                </div>
+            @endif
         </div>
     </header>
 
@@ -183,13 +238,13 @@
             <div class="footer-grid">
                 <div>
                     <img
-                        src="{{ asset('media/brand/signcilik-logo-dark.svg') }}"
+                        src="{{ asset('media/brand/signcilik-logo-dark.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo-dark.svg')) }}"
                         alt="Sign Cilik"
                         width="184"
                         height="62"
                         loading="lazy"
                         decoding="async"
-                        style="height: 52px; width: auto;"
+                        style="height: 52px; width: auto; image-rendering: pixelated;"
                     >
                     <p class="footer-brand-desc">
                         Dunia permainan &amp; pembelajaran Bahasa Isyarat Malaysia (BIM) yang ceria untuk kanak-kanak, ibu bapa, dan guru.
@@ -223,7 +278,7 @@
     </footer>
     @endunless
 
-    @if(request()->routeIs('learn.*', 'quiz.*', 'game.index'))
+    @if(request()->routeIs('learn.*', 'quiz.*'))
         @include('partials.kiko-mascot')
     @endif
 

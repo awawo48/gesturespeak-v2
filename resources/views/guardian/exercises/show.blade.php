@@ -1,38 +1,104 @@
-@extends('layouts.app', ['title' => $exercise->title.' - Keputusan'])
+@extends('layouts.app', ['title' => $exercise->title.' - Keputusan - Sign Cilik'])
 
 @section('content')
-<a href="{{ route('guardian.exercises.index') }}" style="color: #0984e3; font-weight: 800; font-size: 0.9rem;">
-    <i class="fa-solid fa-arrow-left"></i> Senarai Latihan
-</a>
-<h1 style="font-size: 1.8rem; margin: 0.4rem 0 0.2rem;">{{ $exercise->title }}</h1>
-<p style="color: var(--text-muted); margin-bottom: 1.2rem;">
-    <span class="role-badge teacher">{{ $exercise->typeLabel() }}</span>
-    &bull; {{ count($words) }} soalan: {{ implode(', ', $words) }}
-</p>
+{{-- UNIFIED PORTAL GURU NAVIGATION --}}
+<nav class="sc-guru-nav" aria-label="Navigasi Portal Guru">
+    <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+    </a>
+    <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item">
+        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+    </a>
+    <a href="{{ route('guardian.exercises.show', $exercise) }}" class="sc-guru-nav__item is-active" aria-current="page">
+        <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+    </a>
+    <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+        <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+        <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+    </a>
+    <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+        <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+    </a>
+</nav>
 
-<div class="card" style="padding: 0; overflow-x: auto;">
-    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+<header class="sc-portal-header" style="margin-bottom: 16px;">
+    <div>
+        <a href="{{ route('guardian.exercises.index') }}" class="sc-back-link">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Senarai Latihan
+        </a>
+        <div class="sc-portal-header__title-row" style="margin-top: 6px;">
+            <x-sc-icon name="trofi" :size="30" />
+            <h1 class="sc-portal-header__title">{{ $exercise->title }}</h1>
+        </div>
+        <p style="color: var(--text-muted); margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="sc-sky-pill">{{ $exercise->typeLabel() }}</span>
+            <span>&bull; {{ count($words) }} soalan</span>
+            @if($exercise->cameraCount() > 0)
+                <span>&bull; {{ $exercise->cameraCount() }} soalan kamera AI</span>
+            @endif
+        </p>
+    </div>
+</header>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
+    @foreach(($questionSummary ?? []) as $qItem)
+        <span class="ex-q-chip {{ !empty($qItem['camera']) ? 'ex-q-chip--cam' : '' }}">
+            @if(!empty($qItem['camera']))
+                <i class="fa-solid fa-video" aria-hidden="true"></i>
+            @endif
+            <span>{{ $qItem['word'] }}</span>
+        </span>
+    @endforeach
+</div>
+
+<div class="sc-quiet-card" style="padding: 0; overflow-x: auto;">
+    <table class="sc-data-table">
         <thead>
-            <tr style="background: #f8fafc; border-bottom: 2px solid var(--border-light); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">
-                <th style="padding: 1rem 1.2rem;">Murid</th>
-                <th style="padding: 1rem 1.2rem;">Skor</th>
-                <th style="padding: 1rem 1.2rem;">Bintang</th>
-                <th style="padding: 1rem 1.2rem;">Masa</th>
+            <tr>
+                <th>Murid</th>
+                <th>Skor</th>
+                <th>Bintang</th>
+                <th>Masa</th>
             </tr>
         </thead>
         <tbody>
             @forelse($attempts as $a)
-                <tr style="border-bottom: 1px solid var(--border-light);">
-                    <td style="padding: 0.9rem 1.2rem; font-weight: 800;">{{ $a->student?->avatarEmoji() }} {{ $a->student?->name ?? '-' }}</td>
-                    <td style="padding: 0.9rem 1.2rem;">{{ $a->score }}/{{ $a->total }}</td>
-                    <td style="padding: 0.9rem 1.2rem;">{{ str_repeat('⭐', $a->stars) ?: '-' }}</td>
-                    <td style="padding: 0.9rem 1.2rem; color: var(--text-muted);">{{ $a->created_at->diffForHumans() }}</td>
+                <tr>
+                    <td style="font-weight: 700; color: var(--primary);">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            @if($a->student)
+                                <x-sc-avatar :student="$a->student" :size="28" />
+                            @endif
+                            <span>{{ $a->student?->name ?? '-' }}</span>
+                        </span>
+                    </td>
+                    <td class="sc-num-pixel">{{ $a->score }}/{{ $a->total }}</td>
+                    <td>
+                        @if($a->stars > 0)
+                            <span style="display: inline-flex; align-items: center; gap: 2px;" aria-label="{{ $a->stars }} bintang">
+                                @for($i = 0; $i < $a->stars; $i++)
+                                    <x-sc-icon name="bintang-kuiz" :size="16" />
+                                @endfor
+                            </span>
+                        @else
+                            <span style="color: var(--text-muted);">-</span>
+                        @endif
+                    </td>
+                    <td style="color: var(--text-muted);">{{ $a->created_at->diffForHumans() }}</td>
                 </tr>
             @empty
-                <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">Belum ada murid yang mencuba latihan ini.</td></tr>
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                        Belum ada murid yang mencuba latihan ini.
+                    </td>
+                </tr>
             @endforelse
         </tbody>
     </table>
 </div>
 @endsection
-

@@ -21,11 +21,11 @@
         flex-wrap: wrap;
         background: linear-gradient(180deg, #e8f7fe 0%, #f0f9ff 72%, #e6f6e9 72%, #d8f0dc 100%);
         color: #16324f;
-        border-radius: var(--radius-lg);
+        border-radius: 10px;
         padding: var(--space-6);
         margin-bottom: var(--space-6);
-        border: 2px solid #16324f;
-        box-shadow: 0 4px 0 #16324f;
+        border: 3px solid #16324f;
+        box-shadow: 0 5px 0 #16324f;
     }
 
     .game-cabinet-tick {
@@ -116,8 +116,8 @@
         font-weight: 500;
         font-size: 0.78rem;
         line-height: 1.1;
-        padding: 5px 10px;
-        min-block-size: 30px;
+        padding: 6px 12px;
+        min-block-size: 44px;
         border-radius: 999px;
         border: 2px solid #16324f;
         background: #ffe942;
@@ -149,10 +149,10 @@
         font-weight: 400;
         font-size: 0.9rem;
         line-height: 1.2;
-        color: #0e6f99;
-        background: #fffcf7;
-        border: 1.5px solid rgba(22, 50, 79, 0.2);
-        border-radius: 999px;
+        color: #0369a1;
+        background: #e0f2fe;
+        border: 2px solid #7dd3fc;
+        border-radius: 6px;
         padding: 4px 12px;
         margin-bottom: var(--space-2);
     }
@@ -260,19 +260,19 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        background: #fffcf7;
-        border: 2px solid #16324f;
-        border-radius: var(--radius-lg);
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
         padding: var(--space-5);
-        box-shadow: 0 4px 0 rgba(22, 50, 79, 0.14);
+        box-shadow: 0 4px 0 #e2e8f0;
         transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
     }
 
     @media (hover: hover) and (pointer: fine) {
         .game-stage-card:hover {
-            border-color: #26b0e5;
+            border-color: #0369a1;
             transform: translateY(-2px);
-            box-shadow: 0 6px 0 rgba(22, 50, 79, 0.18);
+            box-shadow: 0 6px 0 rgba(3, 105, 161, 0.22);
         }
     }
 
@@ -319,7 +319,7 @@
         font-weight: 400;
         font-size: 0.9rem;
         line-height: 1.2;
-        color: var(--secondary-dark);
+        color: #0369a1;
         font-variant-numeric: tabular-nums;
     }
 
@@ -346,10 +346,13 @@
     }
 
     .game-stage-score-val {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
         font-family: var(--font-pixel);
         font-weight: 500;
         font-size: 0.92rem;
-        color: var(--primary);
+        color: #92400e;
         font-variant-numeric: tabular-nums;
     }
 
@@ -394,8 +397,17 @@
         min-block-size: var(--touch-kid);
         font-size: 1.05rem;
         border-radius: 12px;
-        border: 2px solid #16324f;
-        box-shadow: 0 3px 0 #16324f;
+        background: #15803d;
+        color: #ffffff;
+        border: 2px solid #14532d;
+        box-shadow: 0 4px 0 #14532d;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .game-cta-btn:hover {
+            background: #166534;
+            color: #ffffff;
+        }
     }
 
     @media (max-width: 860px) {
@@ -437,6 +449,26 @@
         'campuran' => 'media/game/stage-campuran.svg',
     ];
 @endphp
+
+{{-- Consistent Portal Murid Navigation --}}
+<nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
+    <a href="{{ route('learn.hub') }}" class="student-portal-nav__link">
+        <x-sc-icon name="abjad-nombor" :size="18" />
+        <span>Belajar</span>
+    </a>
+    <a href="{{ route('quiz.index') }}" class="student-portal-nav__link">
+        <x-sc-icon name="bintang-kuiz" :size="18" />
+        <span>Kuiz</span>
+    </a>
+    <a href="{{ route('game.index') }}" class="student-portal-nav__link is-active" aria-current="page">
+        <x-sc-icon name="permainan" :size="18" />
+        <span>Permainan</span>
+    </a>
+    <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
+        <x-sc-icon name="pelajar" :size="18" />
+        <span>Profil</span>
+    </a>
+</nav>
 
 <div class="game-lobby-nav">
     <a href="{{ route('learn.hub') }}" class="btn btn-outline game-lobby-back">
@@ -537,7 +569,7 @@
                         </div>
                         <div class="game-stage-score">
                             @if($st['attempt_count'] > 0)
-                                Skor terbaik <span class="game-stage-score-val">{{ $st['best_score'] }} XP</span>
+                                Skor terbaik <span class="game-stage-score-val"><x-sc-icon name="xp-kilat" :size="14" />{{ $st['best_score'] }} XP</span>
                             @else
                                 Belum dicuba
                             @endif

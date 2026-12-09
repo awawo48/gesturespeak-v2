@@ -1,0 +1,292 @@
+<style>
+  .sc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .sc-card.option {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .sc-preview {
+    background: #fffdf7;
+    padding: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .sc-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #16324f;
+    color: #ffffff;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .sc-pill-yellow {
+    background: #ffe942;
+    color: #0f2238;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+  .sc-pill-green {
+    background: #22c55e;
+    color: #052e16;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+  .sc-sky {
+    position: relative;
+    background: linear-gradient(180deg, #dbeafe 0%, #f0f9ff 82%, #4ade80 82%, #22c55e 91%, #15803d 91%);
+    border: 2px solid #93c5fd;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sc-cloud {
+    position: absolute;
+    background: #ffffff;
+    height: 10px;
+    border-radius: 2px;
+    box-shadow: 6px -4px 0 #ffffff, 12px 0 0 #ffffff;
+    opacity: 0.9;
+  }
+  .sc-bubble {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-family: monospace;
+    font-weight: 900;
+    box-shadow: 0 3px 0 rgba(22, 50, 79, 0.25);
+  }
+  .sc-bubble--active {
+    background: #ffe942;
+    color: #0f2238;
+    border: 2px solid #16324f;
+  }
+  .sc-bubble--idle {
+    background: #ffffff;
+    color: #16324f;
+    border: 2px solid #38bdf8;
+  }
+  .sc-beam {
+    position: absolute;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, #ffe942 0 6px, transparent 6px 10px);
+  }
+  .sc-kiko {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #26b0e5;
+    color: #ffffff;
+    border: 2px solid #0f2238;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .sc-cam {
+    background: #0f2238;
+    border: 2px solid #58caf3;
+    border-radius: 10px;
+    color: #e2e8f0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+  }
+  .sc-cam-corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: #58caf3;
+    border-style: solid;
+  }
+  .sc-cam-tl { top: 5px; left: 5px; border-width: 2px 0 0 2px; }
+  .sc-cam-tr { top: 5px; right: 5px; border-width: 2px 2px 0 0; }
+  .sc-cam-bl { bottom: 5px; left: 5px; border-width: 0 0 2px 2px; }
+  .sc-cam-br { bottom: 5px; right: 5px; border-width: 0 2px 2px 0; }
+  .sc-hint-box {
+    background: #ffffff;
+    border: 1px solid rgba(22, 50, 79, 0.16);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11px;
+    color: #16324f;
+    margin-top: 6px;
+  }
+  .sc-body {
+    padding: 14px 16px 16px;
+  }
+  .sc-badge-rec {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+</style>
+
+<h2>Susun Atur Skrin: Penembak Buih Bintang (8-Bit Camera AI)</h2>
+<p class="subtitle">Bagaimana pentas arked 8-bit &amp; tetingkap Kamera AI patut disusun untuk murid 5–12 tahun? Klik pilihan yang paling sesuai.</p>
+
+<div class="sc-grid options">
+
+  <!-- OPTION A -->
+  <div class="sc-card option" data-choice="layout-a-split" onclick="toggleSelect(this)">
+    <div class="sc-preview">
+      <div class="sc-hud">
+        <span>✕ Keluar · Buih Bintang</span>
+        <span>Buih 4/10</span>
+        <span class="sc-pill-yellow">3x Kombo · ★ +40 XP</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; height: 196px;">
+        <!-- Left 60%: 8-bit Sky -->
+        <div class="sc-sky">
+          <div class="sc-cloud" style="top: 14px; left: 16px; width: 22px;"></div>
+          <div class="sc-cloud" style="top: 26px; right: 24px; width: 18px;"></div>
+          <div class="sc-bubble sc-bubble--active" style="top: 38px; left: 42%; width: 44px; height: 42px; font-size: 15px;">
+            B
+            <span style="font-size: 8px; font-weight: 700;">SASARAN</span>
+          </div>
+          <div class="sc-bubble sc-bubble--idle" style="top: 20px; left: 14%; width: 36px; height: 34px; font-size: 13px;">5</div>
+          <div class="sc-bubble sc-bubble--idle" style="top: 60px; right: 12%; width: 46px; height: 34px; font-size: 10px;">SAYA</div>
+          <div class="sc-beam" style="top: 82px; bottom: 38px; left: 53%;"></div>
+          <div class="sc-kiko">KIKO ★ PEW!</div>
+        </div>
+        <!-- Right 40%: Camera + Hint -->
+        <div style="display: flex; flex-direction: column;">
+          <div class="sc-cam" style="flex: 1;">
+            <span class="sc-cam-corner sc-cam-tl"></span>
+            <span class="sc-cam-corner sc-cam-tr"></span>
+            <span class="sc-cam-corner sc-cam-bl"></span>
+            <span class="sc-cam-corner sc-cam-br"></span>
+            <svg width="54" height="54" viewBox="0 0 60 60" fill="none">
+              <polyline points="30,52 30,36 18,18" stroke="#58caf3" stroke-width="2.5"/>
+              <polyline points="30,36 25,12" stroke="#58caf3" stroke-width="2.5"/>
+              <polyline points="30,36 33,10" stroke="#58caf3" stroke-width="2.5"/>
+              <polyline points="30,36 41,14" stroke="#58caf3" stroke-width="2.5"/>
+              <circle cx="30" cy="52" r="3.5" fill="#ffe942"/>
+              <circle cx="25" cy="12" r="3" fill="#ffe942"/>
+              <circle cx="33" cy="10" r="3" fill="#ffe942"/>
+            </svg>
+            <span class="sc-pill-green" style="font-size: 9px; margin-top: 4px;">PADANAN B · 94%</span>
+          </div>
+          <div class="sc-hint-box">
+            <strong>Sasaran: Huruf B</strong><br/>
+            <span style="color: #475569; font-size: 10px;">Tegakkan 4 jari rapat · [Pembayang]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+        <div class="letter">A</div>
+        <h3 style="margin: 0;">Bersebelahan 60/40 (Konsol Terbelah)</h3>
+      </div>
+      <span class="sc-badge-rec">Pilihan Cadangan Saya</span>
+      <p style="margin: 4px 0 0; font-size: 13px;">Pentas langit 8-bit di kiri, Kamera AI besar + kad pembayang jari di kanan. Tangan murid nampak jelas tanpa menghalang buih jatuh (automatik jadi atas-bawah di telefon).</p>
+    </div>
+  </div>
+
+  <!-- OPTION B -->
+  <div class="sc-card option" data-choice="layout-b-pip" onclick="toggleSelect(this)">
+    <div class="sc-preview">
+      <div class="sc-hud">
+        <span>✕ Keluar · Buih Bintang</span>
+        <span>Buih 4/10</span>
+        <span class="sc-pill-yellow">3x Kombo · ★ +40 XP</span>
+      </div>
+      <div class="sc-sky" style="height: 196px;">
+        <div class="sc-cloud" style="top: 14px; left: 20px; width: 26px;"></div>
+        <div class="sc-cloud" style="top: 22px; left: 52%; width: 22px;"></div>
+        <div class="sc-bubble sc-bubble--idle" style="top: 24px; left: 12%; width: 38px; height: 36px; font-size: 13px;">A</div>
+        <div class="sc-bubble sc-bubble--active" style="top: 42px; left: 38%; width: 46px; height: 44px; font-size: 15px;">
+          B
+          <span style="font-size: 8px;">94%</span>
+        </div>
+        <div class="sc-bubble sc-bubble--idle" style="top: 28px; left: 66%; width: 38px; height: 36px; font-size: 13px;">5</div>
+        <div class="sc-beam" style="top: 88px; bottom: 38px; left: 45%;"></div>
+        <div class="sc-kiko" style="left: 45%;">KIKO ★ PEW!</div>
+
+        <!-- Floating PiP Camera -->
+        <div class="sc-cam" style="position: absolute; right: 8px; bottom: 8px; width: 92px; height: 74px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+          <span class="sc-cam-corner sc-cam-tl"></span>
+          <span class="sc-cam-corner sc-cam-br"></span>
+          <span style="font-size: 9px; color: #58caf3;">KAMERA AI</span>
+          <span class="sc-pill-green" style="font-size: 8px; margin-top: 4px;">HURUF B · 94%</span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+        <div class="letter">B</div>
+        <h3 style="margin: 0;">Pentas Penuh + Kamera Terapung (PiP)</h3>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 13px;">Langit arked 8-bit memenuhi seluruh skrin dengan Kamera AI kecil di bucu kanan bawah. Paling imersif macam arked penuh, tetapi kamera lebih kecil untuk semak jari sendiri.</p>
+    </div>
+  </div>
+
+  <!-- OPTION C -->
+  <div class="sc-card option" data-choice="layout-c-ds" onclick="toggleSelect(this)">
+    <div class="sc-preview">
+      <div class="sc-hud">
+        <span>✕ Keluar · Buih Bintang</span>
+        <span>Buih 4/10</span>
+        <span class="sc-pill-yellow">★ +40 XP</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; height: 196px;">
+        <!-- Top Sky -->
+        <div class="sc-sky" style="height: 112px;">
+          <div class="sc-cloud" style="top: 10px; left: 18px; width: 20px;"></div>
+          <div class="sc-bubble sc-bubble--idle" style="top: 14px; left: 20%; width: 34px; height: 32px; font-size: 12px;">5</div>
+          <div class="sc-bubble sc-bubble--active" style="top: 20px; left: 48%; width: 40px; height: 36px; font-size: 14px;">B</div>
+          <div class="sc-kiko" style="bottom: 8px;">KIKO ★</div>
+        </div>
+        <!-- Bottom Deck -->
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; flex: 1;">
+          <div class="sc-cam">
+            <span class="sc-cam-corner sc-cam-tl"></span>
+            <span class="sc-cam-corner sc-cam-br"></span>
+            <span style="font-size: 9px; color: #58caf3;">21 SENDI AI</span>
+            <span class="sc-pill-green" style="font-size: 8px; margin-top: 3px;">94%</span>
+          </div>
+          <div class="sc-hint-box" style="margin-top: 0; display: flex; flex-direction: column; justify-content: center;">
+            <strong>Sasaran Semasa: Huruf B</strong>
+            <span style="color: #475569; font-size: 10px;">Tegakkan 4 jari rapat ke atas di depan kamera untuk tembak buih!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-body">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+        <div class="letter">C</div>
+        <h3 style="margin: 0;">Atas-Bawah Gaya Konsol DS</h3>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 13px;">Pentas langit di separuh atas, dek kawalan Kamera AI &amp; pembayang di separuh bawah. Sesuai untuk tablet/menegak, tetapi jarak menegak buih jatuh jadi lebih pendek di laptop.</p>
+    </div>
+  </div>
+
+</div>

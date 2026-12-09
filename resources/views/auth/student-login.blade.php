@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-split">
     {{-- LEFT COLUMN: STUDENT LOGIN CARD --}}
-    <div class="auth-card">
+    <div class="auth-card duo-card">
         <div class="auth-kicker">
             <x-sc-icon name="pelajar" :size="18" />
             <span>Akses pelajar</span>
@@ -121,7 +121,7 @@
     </div>
 
     {{-- RIGHT COLUMN: STUDENT WORLD PREVIEW PANEL --}}
-    <aside class="auth-showcase" aria-label="Pratonton dunia belajar pelajar">
+    <aside class="auth-showcase duo-card" aria-label="Pratonton dunia belajar pelajar">
         <div class="student-pass">
             <div style="display: flex; align-items: center; gap: 0.95rem;">
                 <x-sc-icon name="mascot" :size="56" />

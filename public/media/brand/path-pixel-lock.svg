@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="36" height="40" viewBox="0 0 36 40">
+  <title>path-pixel-lock</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Shackle_Top" data-name="Shackle Top" x="12" y="4" width="12" height="4" fill="#94a3b8"/>
+    <rect id="Shackle_L" data-name="Shackle L" x="10" y="8" width="4" height="10" fill="#94a3b8"/>
+    <rect id="Shackle_R" data-name="Shackle R" x="22" y="8" width="4" height="10" fill="#94a3b8"/>
+    <rect id="Lock_Body" data-name="Lock Body" x="5" y="16" width="26" height="20" fill="#94a3b8"/>
+    <rect id="Lock_Hi" data-name="Lock Hi" x="7" y="18" width="22" height="2" fill="#cbd5e1"/>
+    <rect id="Keyhole" x="16" y="23" width="4" height="6" fill="#e2e8f0"/>
+  </g>
+</svg>

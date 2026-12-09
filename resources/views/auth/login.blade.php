@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-split">
     {{-- LEFT COLUMN: ADULT LOGIN CARD --}}
-    <div class="auth-card">
+    <div class="auth-card duo-card">
         <div class="auth-kicker">
             <x-sc-icon name="keluarga-guru" :size="18" />
             <span>Portal dewasa</span>
@@ -94,7 +94,7 @@
 
         <div style="text-align: center; margin-top: 1.25rem; font-size: 0.94rem;">
             Belum mempunyai akaun?
-            <a href="{{ route('register') }}" style="color: var(--secondary-dark); font-weight: 800;">Daftar di sini</a>
+            <a href="{{ route('register') }}" style="color: var(--secondary-text); font-weight: 700;">Daftar di sini</a>
         </div>
 
         {{-- QUICK TEST CREDENTIALS BOX --}}
@@ -118,7 +118,7 @@
     </div>
 
     {{-- RIGHT COLUMN: HOME SCHOOL PORTAL SHOWCASE --}}
-    <aside class="auth-showcase" aria-label="Maklumat portal ibu bapa dan guru">
+    <aside class="auth-showcase duo-card" aria-label="Maklumat portal ibu bapa dan guru">
         <div>
             <h2 style="font-size: 1.45rem; margin: 0 0 0.25rem;">Kerjasama rumah dan sekolah</h2>
             <p style="font-size: 0.95rem; color: var(--text-muted); margin: 0;">
@@ -126,7 +126,7 @@
             </p>
         </div>
 
-        <div class="step-mini-card" style="background: #fff;">
+        <div class="step-mini-card">
             <x-sc-icon name="ibu-bapa" :size="44" />
             <div>
                 <h3 style="font-size: 1.08rem; margin: 0 0 0.35rem;">Untuk Ibu Bapa</h3>
@@ -138,7 +138,7 @@
             </div>
         </div>
 
-        <div class="step-mini-card" style="background: #fff;">
+        <div class="step-mini-card">
             <x-sc-icon name="guru" :size="44" />
             <div>
                 <h3 style="font-size: 1.08rem; margin: 0 0 0.35rem;">Untuk Cikgu</h3>

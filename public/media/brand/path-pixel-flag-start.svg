@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="42" viewBox="0 0 32 42">
+  <title>path-pixel-flag-start</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="Flag_Pole" data-name="Flag Pole" x="2" y="2" width="4" height="40" fill="#132f4c"/>
+    <rect id="Flag_Cloth" data-name="Flag Cloth" x="6" y="4" width="22" height="16" fill="#ffe14d"/>
+    <rect id="Flag_Shade" data-name="Flag Shade" x="6" y="16" width="22" height="4" fill="#eab308"/>
+    <rect id="Flag_Base" data-name="Flag Base" x="0" y="38" width="14" height="4" fill="#15803d"/>
+  </g>
+</svg>

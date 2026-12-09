@@ -79,7 +79,6 @@ Route::middleware(['auth:web', 'role:parent,teacher', 'approved'])->name('guardi
     Route::get('/child/{student}', [GuardianController::class, 'showChild'])->name('child.show');
     Route::post('/child/{student}/start', [GuardianController::class, 'startLearning'])->name('child.start');
     Route::put('/child/{student}/profile', [GuardianController::class, 'updateChild'])->name('child.update');
-    Route::post('/child/{student}/remind', [GuardianController::class, 'sendReminder'])->name('child.remind');
     Route::delete('/child/{student}', [GuardianController::class, 'unlinkChild'])->name('child.unlink');
     Route::delete('/child/{student}/destroy', [GuardianController::class, 'destroyChild'])->name('child.destroy');
 
@@ -102,7 +101,7 @@ Route::middleware(['auth:web', 'role:parent,teacher', 'approved'])->name('guardi
 // AI Dataset Endpoint (Accessible for student learning & camera recognition)
 Route::get('/ai/dataset', [AiTrainingController::class, 'dataset'])->name('ai.public_dataset');
 
-// Bahasa Melayu TTS Audio Endpoint (ElevenLabs + Disk Cache + Malay Fallback)
+// Bahasa Melayu TTS Audio Endpoint (Google AI Studio Gemini TTS + Disk Cache + Malay Fallback)
 Route::get('/tts', [TtsController::class, 'speak'])->name('tts.speak');
 
 // ==========================================
@@ -114,6 +113,11 @@ Route::middleware(['auth:web', 'role:admin'])->name('admin.')->prefix('admin')->
     Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.delete');
     Route::patch('/users/{user}/approve', [AdminController::class, 'approveUser'])->name('users.approve');
     Route::patch('/users/{user}/reject', [AdminController::class, 'rejectUser'])->name('users.reject');
+    Route::patch('/settings/teacher-limit', [AdminController::class, 'updateTeacherLimit'])->name('settings.teacher_limit');
+    Route::post('/teachers/rebalance', [AdminController::class, 'rebalanceTeachers'])->name('teachers.rebalance');
+    Route::get('/teachers/{user}/card', [AdminController::class, 'teacherCard'])->name('teachers.card');
+    Route::patch('/transfer-requests/{transferRequest}/approve', [AdminController::class, 'approveTransferRequest'])->name('transfer_requests.approve');
+    Route::patch('/transfer-requests/{transferRequest}/reject', [AdminController::class, 'rejectTransferRequest'])->name('transfer_requests.reject');
     Route::get('/students', [AdminController::class, 'students'])->name('students');
     Route::get('/students/{student}', [AdminController::class, 'showStudent'])->name('students.show');
     Route::delete('/students/{student}', [AdminController::class, 'deleteStudent'])->name('students.delete');

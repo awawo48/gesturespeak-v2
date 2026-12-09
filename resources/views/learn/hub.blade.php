@@ -1,336 +1,307 @@
 @extends('layouts.app', ['title' => 'Pusat Pembelajaran - Sign Cilik'])
 
-@push('styles')
-<style>
-    .hub-arcade-banner {
-        position: relative;
-        background: var(--primary-dark);
-        color: #ffffff;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: var(--space-4);
-        flex-wrap: wrap;
-        padding: var(--space-5);
-        margin-bottom: var(--space-5);
-        border: 1px solid rgba(88, 202, 243, 0.24);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-sm);
-        transition: border-color 160ms var(--ease-out);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        .hub-arcade-banner:hover {
-            border-color: rgba(88, 202, 243, 0.5);
-        }
-    }
-
-    .hub-arcade-tick {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        pointer-events: none;
-        border-color: var(--secondary-light);
-        border-style: solid;
-        border-width: 0;
-    }
-
-    .hub-arcade-tick--tl { top: 12px; left: 12px; border-top-width: 2px; border-left-width: 2px; }
-    .hub-arcade-tick--tr { top: 12px; right: 12px; border-top-width: 2px; border-right-width: 2px; }
-    .hub-arcade-tick--bl { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; }
-    .hub-arcade-tick--br { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
-
-    .hub-arcade-main {
-        display: flex;
-        align-items: center;
-        gap: var(--space-4);
-        flex: 1 1 280px;
-        min-width: 0;
-    }
-
-    .hub-arcade-emblem {
-        width: 64px;
-        height: 64px;
-        padding: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(88, 202, 243, 0.28);
-        border-radius: 12px;
-        flex-shrink: 0;
-    }
-
-    .hub-arcade-emblem img {
-        width: 56px;
-        height: 56px;
-        display: block;
-        image-rendering: pixelated;
-    }
-
-    .hub-arcade-copy {
-        min-width: 0;
-    }
-
-    .hub-arcade-kicker {
-        font-family: var(--font-pixel);
-        font-weight: 400;
-        font-size: 0.88rem;
-        line-height: 1.2;
-        color: var(--secondary-light);
-        margin-bottom: var(--space-1);
-    }
-
-    .hub-arcade-title {
-        font-family: var(--font-pixel);
-        font-weight: 500;
-        font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.6rem);
-        color: #ffffff;
-        line-height: 1.2;
-        margin: 0;
-    }
-
-    .hub-arcade-desc {
-        font-family: var(--font-main);
-        font-weight: 400;
-        font-size: 0.94rem;
-        line-height: 1.5;
-        color: #cbd5e1;
-        margin: var(--space-1) 0 0;
-        max-width: 52ch;
-    }
-
-    .hub-arcade-cta {
-        font-family: var(--font-pixel);
-        font-weight: 500;
-        min-block-size: var(--touch-kid);
-        border-radius: 12px;
-        flex-shrink: 0;
-    }
-</style>
-@endpush
-
 @section('content')
-{{-- HERO WELCOME CARD --}}
-<section class="card pixel-card student-banner">
-    <div style="display: flex; align-items: center; gap: var(--space-4);">
-        <span class="student-avatar-circle" aria-hidden="true">
-            {{ $student->avatarEmoji() }}
-        </span>
-        <div>
-            <div class="pixel-hud" style="color: #7dd3fc; margin-bottom: 0.25rem;">SELAMAT BELAJAR</div>
-            <h1 style="font-size: 2.2rem; color: #fff; margin: 0;">{{ $student->name }}! 🌟</h1>
-            <div style="margin-top: var(--space-2); font-size: 0.92rem; color: #cbd5e1; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                <span>Kod Murid:</span> <span class="pixel-code pixel-code--dark">{{ $student->student_code }}</span>
-            </div>
-        </div>
-    </div>
-
-    <div style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
-        <button type="button" onclick="window.Kiko?.randomCheer(true)" class="btn" style="background: #ffffff; color: #16324f;">
-            🐾 Semangat Kiko!
-        </button>
-
-        <div class="student-stars-box">
-            <div class="pixel-hud" style="font-size: 0.82rem; color: #7dd3fc;">BINTANG TERKUMPUL</div>
-            <div class="pixel-stat-num" style="font-size: 2.15rem; font-weight: 500; color: #ffe942; line-height: 1.15; margin-top: 0.2rem; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
-                <x-sc-icon name="bintang-kuiz" :size="30" />
-                <span>{{ $student->stars }}</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- GENTLE WELCOME-BACK REMINDER FOR INACTIVE STUDENTS (7+ DAYS) --}}
 @php
-    $studentLastDates = array_filter([
-        $student->progress()->max('updated_at'),
-        $student->quizAttempts()->max('created_at'),
-        $student->gameAttempts()->max('created_at'),
-    ]);
-    $studentLastActive = $studentLastDates ? max($studentLastDates) : null;
-    $studentInactiveDays = $studentLastActive
-        ? (int) \Carbon\Carbon::parse($studentLastActive)->diffInDays(now())
+    $tExercise = $teacherExercise ?? $student->teacherExercises()->first();
+    $assignedCat = $student->assignedCategory;
+    $firstCat = $categories->first();
+
+    $assignedCatStats = $assignedCat
+        ? $categories->firstWhere('id', $assignedCat->id)
         : null;
+
+    if ($tExercise) {
+        $taskUrl = route('quiz.exercise', $tExercise);
+        $taskTeacher = $tExercise->teacher->name ?? 'Cikgu';
+        $exerciseItemCount = count($tExercise->items ?? []);
+        $taskPillText = 'Tugasan ' . $taskTeacher . ': Latihan: ' . $tExercise->title
+            . ($exerciseItemCount > 0 ? ' — ' . $exerciseItemCount . ' soalan latihan' : '');
+        $kikoSpeech = 'Cikgu sediakan latihan "' . $tExercise->title . '". Jom cuba sekarang bersama Kiko di Kamera AI!';
+    } elseif ($assignedCat) {
+        $taskUrl = route('learn.category', $assignedCat);
+        $taskTeacher = $student->teacherReviewer->name ?? 'Cikgu';
+        $assignedDone = (int) ($assignedCatStats->done ?? 0);
+        $assignedTotal = (int) ($assignedCatStats->signs_count ?? $assignedCat->signs()->count());
+        $assignedLeft = max(0, $assignedTotal - $assignedDone);
+        $taskPillText = 'Tugasan ' . $taskTeacher . ': Modul ' . $assignedCat->name
+            . ' — ' . $assignedDone . ' daripada ' . $assignedTotal . ' isyarat selesai';
+        $kikoSpeech = $assignedLeft > 0
+            ? 'Tinggal ' . $assignedLeft . ' isyarat lagi untuk siapkan Modul ' . $assignedCat->name . '. Jom sambung latihan dengan Kamera AI'
+            : 'Tahniah! Modul ' . $assignedCat->name . ' sudah selesai. Jom ulang kaji atau cuba modul lain dengan Kamera AI';
+    } else {
+        $taskUrl = $firstCat ? route('learn.category', $firstCat) : route('learn.hub');
+        $taskTeacher = $student->teacherReviewer->name ?? 'Cikgu';
+        $firstDone = (int) ($firstCat->done ?? 0);
+        $firstTotal = (int) ($firstCat->signs_count ?? 0);
+        $taskPillText = $firstCat
+            ? 'Tugasan ' . $taskTeacher . ': Modul ' . $firstCat->name . ' — ' . $firstDone . ' daripada ' . $firstTotal . ' isyarat selesai'
+            : 'Terokai modul Bahasa Isyarat Malaysia bersama Kiko';
+        $kikoSpeech = 'Jom sambung latihan hari ini dan kumpul bintang baharu bersama Kiko di Kamera AI';
+    }
+
+    $overallPct = (int) ($summary['overall'] ?? 0);
+    $totalDone = (int) $categories->sum('done');
+    $totalSigns = (int) $categories->sum('signs_count');
+    $cameraPracticeUrl = $assignedCat
+        ? route('learn.category', $assignedCat)
+        : ($firstCat ? route('learn.category', $firstCat) : route('learn.hub'));
 @endphp
-@if($studentLastActive === null || $studentInactiveDays >= 7)
-<section class="card" role="status" aria-label="Peringatan latihan Kiko" style="background: #fffbeb; border: 2px solid #d97706; box-shadow: 0 3px 0 #132f4c; margin-bottom: var(--space-5); display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
-    <div style="display: flex; align-items: center; gap: var(--space-4); flex: 1 1 280px;">
-        <x-sc-icon name="mascot" :size="48" />
-        <div>
-            <div style="font-size: 0.82rem; font-weight: 800; color: #92400e;">Peringatan Mesra Kiko</div>
-            <h2 style="font-size: 1.25rem; color: #132f4c; margin: 0.15rem 0;">
-                @if($studentInactiveDays !== null)
-                    Kiko rindu anda, {{ $student->name }} — sudah {{ $studentInactiveDays }} hari tidak berlatih.
-                @else
-                    Jom mulakan isyarat pertama anda hari ini, {{ $student->name }}.
-                @endif
-            </h2>
-            <p style="margin: 0; color: #78350f; font-size: 0.9rem;">
-                Luangkan 5 minit untuk berlatih 1 modul atau main Penembak Buih Bintang bagi kumpul bintang baharu.
-            </p>
-        </div>
-    </div>
-    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid" style="border: 2px solid #132f4c; box-shadow: 0 3px 0 #132f4c;">
-        <x-sc-icon name="permainan" :size="20" />
-        <span>Mula Latihan Sekarang</span>
-    </a>
-</section>
-@endif
 
-{{-- TEACHER HOMEWORK BANNER (IF ASSIGNED) --}}
-@if($student->assignedCategory || $student->teacher_note)
-<section class="card homework-banner" aria-label="Tugasan Cikgu">
-    <div style="display: flex; align-items: center; gap: var(--space-4);">
-        <x-sc-icon name="guru" :size="50" />
-        <div>
-            <div style="font-size: 0.82rem; font-weight: 900; text-transform: uppercase; opacity: 0.95;">
-                Tugasan daripada {{ $student->teacherReviewer->name ?? 'Cikgu' }}
-            </div>
-            @if($student->assignedCategory)
-                <h2 style="font-size: 1.4rem; color: #fff; margin: var(--space-1) 0;">
-                    Jom Latih Modul: {{ $student->assignedCategory->name }}!
-                </h2>
-            @endif
-            @if($student->teacher_note)
-                <p style="opacity: 0.95; font-size: 0.95rem; margin: var(--space-1) 0 0;">“{{ $student->teacher_note }}”</p>
-            @endif
-        </div>
-    </div>
-    @if($student->assignedCategory)
-        <a href="{{ route('learn.category', $student->assignedCategory) }}" class="btn btn-kid" style="background: #fff; color: #0369a1;">
-            <x-sc-icon name="bintang-kuiz" :size="22" /> Buka Tugasan Cikgu
+<div class="hub-page-shell">
+    {{-- Consistent Portal Murid Navigation (Belajar · Kuiz · Permainan · Profil) --}}
+    <nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
+        <a href="{{ route('learn.hub') }}" class="student-portal-nav__link is-active" aria-current="page">
+            <x-sc-icon name="abjad-nombor" :size="18" />
+            <span>Belajar</span>
         </a>
-    @endif
-</section>
-@endif
+        <a href="{{ route('quiz.index') }}" class="student-portal-nav__link">
+            <x-sc-icon name="bintang-kuiz" :size="18" />
+            <span>Kuiz</span>
+        </a>
+        <a href="{{ route('game.index') }}" class="student-portal-nav__link">
+            <x-sc-icon name="permainan" :size="18" />
+            <span>Permainan</span>
+        </a>
+        <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
+            <x-sc-icon name="pelajar" :size="18" />
+            <span>Profil</span>
+        </a>
+    </nav>
 
-{{-- ARCADE CAMERA AI GAME BANNER --}}
-<section class="hub-arcade-banner" aria-label="Arked Penembak Buih Bintang">
-    <span class="hub-arcade-tick hub-arcade-tick--tl" aria-hidden="true"></span>
-    <span class="hub-arcade-tick hub-arcade-tick--tr" aria-hidden="true"></span>
-    <span class="hub-arcade-tick hub-arcade-tick--bl" aria-hidden="true"></span>
-    <span class="hub-arcade-tick hub-arcade-tick--br" aria-hidden="true"></span>
+    {{-- 1. HERO QUEST HUD BANNER (FIGMA 1:1927 -> 1:1949) --}}
+    <section id="profil-murid" class="hero-master-console" aria-label="Konsol Utama Pelajar">
+        <div class="hub-hero-grid">
+            {{-- Left: Quest Identity + Teacher Quest Pill + Overall BIM Progress --}}
+            <div class="hub-hero-left">
+                <p class="hub-hero-eyebrow">Misi minggu ini &middot; Pelajar BIM</p>
+                <h1 class="hero-greeting">Hai, {{ $student->name }}</h1>
 
-    <div class="hub-arcade-main">
-        <div class="hub-arcade-emblem" aria-hidden="true">
-            <img
-                src="{{ asset('media/game/stage-campuran.svg') }}"
-                alt=""
-                width="56"
-                height="56"
-                decoding="async"
-            >
-        </div>
-        <div class="hub-arcade-copy">
-            <div class="hub-arcade-kicker">Arked Kamera AI &middot; 3 tahap</div>
-            <h2 class="hub-arcade-title">Penembak Buih Bintang</h2>
-            <p class="hub-arcade-desc">
-                Tunjukkan isyarat BIM di hadapan kamera untuk meletupkan buih bintang bersama Kiko
-            </p>
-        </div>
-    </div>
-    <a href="{{ route('game.index') }}" class="btn btn-accent btn-kid hub-arcade-cta">
-        <x-sc-icon name="permainan" :size="20" />
-        <span>Buka Arked 8-Bit</span>
-    </a>
-</section>
-
-{{-- QUIZ CHALLENGE BANNER --}}
-<section class="card card-hover quiz-banner" aria-label="Cabaran Kuiz BIM">
-    <div style="display: flex; align-items: center; gap: var(--space-4);">
-        <x-sc-icon name="trofi" :size="54" />
-        <div>
-            <h2 style="font-size: 1.55rem; color: #fff; margin: 0;">Jom Main Cabaran Kuiz &amp; Ejaan BIM!</h2>
-            <p style="opacity: 0.95; font-size: 0.95rem; margin: 0;">Uji kemahiran isyarat anda dan kumpulkan bintang tambahan!</p>
-        </div>
-    </div>
-    <a href="{{ route('quiz.index') }}" class="btn btn-kid" style="background: #fff; color: var(--primary);">
-        <x-sc-icon name="bintang-kuiz" :size="22" /> Buka Pilihan Kuiz
-    </a>
-</section>
-
-{{-- CATEGORIES GRID --}}
-<section style="margin-bottom: var(--space-6);">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-2);">
-        <h2 style="font-size: 1.65rem;">Pilih Modul Pembelajaran</h2>
-        <span class="pixel-code">{{ $categories->count() }} Modul Lengkap</span>
-    </div>
-
-    <div class="module-grid">
-        @foreach($categories as $cat)
-            @php $isAssigned = (int) $student->assigned_category_id === (int) $cat->id; @endphp
-            <div class="card card-hover module-card" style="border-top: 6px solid {{ $cat->color }}; {{ $isAssigned ? 'box-shadow: 0 0 0 3px var(--role-teacher), var(--shadow-md);' : '' }}">
-                @if($isAssigned)
-                    <div style="position: absolute; top: -12px; right: 14px; background: var(--role-teacher); color: #fff; font-size: 0.78rem; font-weight: 900; padding: 0.25rem 0.75rem; border-radius: var(--radius-full);">
-                        Tugasan Cikgu!
-                    </div>
-                @endif
-
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3);">
-                    <div class="module-icon-box" aria-hidden="true">
-                        <x-sc-category-icon :category="$cat" :size="50" />
-                    </div>
-                    <div style="text-align: right;">
-                        <span class="pixel-stat-num" style="font-size: 1.1rem; font-weight: 700; color: {{ $cat->color }}; display: block;">
-                            {{ $cat->percent }}%
-                        </span>
-                        @if($cat->percent >= 100)
-                            <span class="status-pill status-pill--done">Selesai!</span>
-                        @endif
-                    </div>
-                </div>
-
-                <h3 style="font-size: 1.35rem; margin-bottom: var(--space-1);">{{ $cat->name }}</h3>
-                <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: var(--space-4); font-weight: 700;">
-                    {{ $cat->name_en }} &bull; {{ $cat->signs_count }} Isyarat
-                </div>
-
-                <div class="progress-track" style="height: 12px; margin-bottom: var(--space-2);">
-                    <div class="progress-fill" style="width: {{ $cat->percent }}%; background: {{ $cat->color }};"></div>
-                </div>
-
-                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-5); font-weight: 700;">
-                    {{ $cat->done }} daripada {{ $cat->signs_count }} selesai
-                </div>
-
-                <a href="{{ route('learn.category', $cat) }}" class="btn btn-block" style="margin-top: auto; background: {{ $cat->color }}; color: #fff;">
-                    <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Mula Modul Ini
+                <a href="{{ $taskUrl }}" class="hub-quest-pill">
+                    <span class="hub-quest-pill__dot" aria-hidden="true"></span>
+                    <span class="hub-quest-pill__text">{{ $taskPillText }}</span>
                 </a>
+
+                <div class="hub-overall-progress">
+                    <div class="hub-overall-progress__row">
+                        <span class="hub-overall-progress__label">Penguasaan BIM keseluruhan</span>
+                        <span class="hub-overall-progress__pct">{{ $overallPct }}% ({{ $totalDone }}/{{ $totalSigns }} Isyarat)</span>
+                    </div>
+                    <div class="hub-overall-progress__track" role="progressbar" aria-valuenow="{{ $overallPct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Penguasaan BIM keseluruhan">
+                        <div class="hub-overall-progress__fill" style="width: {{ max(0, min(100, $overallPct)) }}%;"></div>
+                    </div>
+                </div>
             </div>
-        @endforeach
-    </div>
-</section>
 
-{{-- RECENT PRACTICE SHELF --}}
-@if($recentProgress->isNotEmpty())
-    <section class="card">
-        <h3 style="font-size: 1.25rem; margin-bottom: var(--space-4);">
-            <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);" aria-hidden="true"></i> Latihan Terkini Anda
-        </h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: var(--space-4);">
-            @foreach($recentProgress as $p)
-                <a href="{{ route('learn.sign', [$p->sign->category, $p->sign]) }}" class="card card-hover" style="padding: var(--space-4); text-align: center; border: 2px solid var(--border-light); background: #f8fafc;">
-                    <div style="display: flex; justify-content: center; margin-bottom: var(--space-2);" aria-hidden="true">
-                        <x-sc-icon :name="$p->sign->is_static ? 'kamera-ai' : 'robot-ai'" :size="36" />
+            {{-- Center-Right: White Kiko Pixel Speech Card --}}
+            <div class="hub-kiko-card">
+                <div>
+                    <div class="hub-kiko-card__label">Kiko &middot; Rakan BIM</div>
+                    <p id="hub-kiko-quote" class="hub-kiko-card__quote" aria-live="polite">{{ $kikoSpeech }}</p>
+                </div>
+
+                <div class="hub-kiko-card__bottom">
+                    <button type="button" onclick="window.Kiko?.randomCheer(true)" class="btn btn-kiko-cheer">
+                        <x-sc-icon name="suara-bm" :size="20" />
+                        <span>Dengar Suara Kiko</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Far-Right: Large Animated Kiko Pixel Mascot --}}
+            <div class="hub-hero-mascot-wrap">
+                <button
+                    type="button"
+                    id="hub-kiko-btn"
+                    onclick="window.Kiko?.randomCheer(true)"
+                    class="hub-kiko-card__sprite-btn"
+                    aria-label="Tekan Kiko untuk kata semangat"
+                    title="Tekan Kiko"
+                >
+                    <img
+                        id="hub-kiko-sprite"
+                        src="{{ asset('media/brand/mascot/kiko-pixel-happy.svg') }}"
+                        alt="Kiko Pixel"
+                        width="214"
+                        height="196"
+                        fetchpriority="high"
+                        class="hub-kiko-card__sprite"
+                    >
+                </button>
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. CREAM ARCADE BANNER (FIGMA 1:1927 -> 168:2) --}}
+    <section class="hub-arcade-card" aria-label="Permainan Arked Penembak Buih Bintang">
+        <div class="hero-arcade-strip__lead">
+            <span class="hub-arcade-icon-tile" aria-hidden="true">
+                <x-sc-icon name="permainan" :size="26" />
+            </span>
+            <div>
+                <div class="hero-arcade-strip__title">Penembak Buih Bintang</div>
+                <div class="hero-arcade-strip__sub">Permainan arked 8-bit Kamera AI &mdash; tembak buih isyarat BIM dengan avatar pilihan anda</div>
+            </div>
+        </div>
+        <a href="{{ route('game.index') }}" class="hub-arcade-cta">
+            <span>Main Permainan &rarr;</span>
+        </a>
+    </section>
+
+    {{-- 3. 3-COLUMN MODULE CARDS GRID (FIGMA 1:1927 -> 1:1967..1:2042) --}}
+    <section id="modul-pembelajaran" class="hub-modules-section" aria-labelledby="hub-modules-heading">
+        <div class="hub-section-header">
+            <h2 id="hub-modules-heading" class="hub-section-title">Pilih Dunia Modul BIM</h2>
+            <span class="hub-section-meta">{{ $categories->count() }} modul aktif &middot; {{ $totalSigns }} isyarat</span>
+        </div>
+
+        <div class="module-grid">
+            @foreach($categories as $cat)
+                @php
+                    $isAssigned = (int) $student->assigned_category_id === (int) $cat->id;
+                    $isDone = $cat->percent >= 100;
+                    $isNearDone = ! $isDone && $cat->percent >= 75;
+                    $isNew = ! $isAssigned && ! $isDone && ! $isNearDone && (int) $cat->done === 0;
+
+                    $catKey = strtolower(trim(($cat->slug ?? '') . ' ' . ($cat->name ?? '') . ' ' . ($cat->name_en ?? '')));
+                    $tileTone = match (true) {
+                        str_contains($catKey, 'abjad') || str_contains($catKey, 'huruf') || str_contains($catKey, 'alphabet') => 'mint',
+                        str_contains($catKey, 'nombor') || str_contains($catKey, 'number') || str_contains($catKey, 'soalan') || str_contains($catKey, 'question') => 'yellow',
+                        str_contains($catKey, 'perasaan') || str_contains($catKey, 'feeling') || str_contains($catKey, 'haiwan') || str_contains($catKey, 'animal') => 'pink',
+                        default => 'sky',
+                    };
+
+                    if ($isDone) {
+                        $ctaLabel = 'Ulang kaji';
+                    } elseif ($isAssigned || $isNearDone) {
+                        $ctaLabel = 'Sambung modul';
+                    } else {
+                        $ctaLabel = 'Mula modul';
+                    }
+                @endphp
+                <article class="module-card {{ $isAssigned ? 'is-assigned' : '' }}">
+                    {{-- Subgrid Row 1: Horizontal Icon Tile + Title/Sub + Semantic Badge --}}
+                    <div class="module-card__head">
+                        <div class="module-icon-box module-icon-box--{{ $tileTone }}" aria-hidden="true">
+                            <x-sc-category-icon :category="$cat" :size="42" />
+                        </div>
+
+                        <div class="module-card__identity">
+                            <div class="module-card__title-row">
+                                <h3 class="module-card-title">{{ $cat->name }}</h3>
+
+                                @if($isAssigned)
+                                    <span class="module-badge module-badge--assigned">Tugasan cikgu</span>
+                                @elseif($isDone)
+                                    <span class="module-badge module-badge--done">Selesai 100%</span>
+                                @elseif($isNearDone)
+                                    <span class="module-badge module-badge--near">Hampir siap</span>
+                                @elseif($isNew)
+                                    <span class="module-badge module-badge--new">Baru</span>
+                                @endif
+                            </div>
+
+                            <p class="module-card-sub">
+                                {{ $cat->name_en }} &middot; {{ $cat->signs_count }} isyarat BIM
+                            </p>
+                        </div>
                     </div>
-                    <div style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">
-                        {{ $p->sign->word }}
+
+                    {{-- Subgrid Row 2: Progress Copy + Pixel % + Segmented Track --}}
+                    <div class="module-card__progress">
+                        <div class="module-card__progress-row">
+                            <span class="module-card__done-text">{{ $cat->done }} daripada {{ $cat->signs_count }} selesai</span>
+                            <span class="module-card-pct {{ $isDone ? 'is-done' : ($isAssigned ? 'is-assigned' : '') }}">
+                                {{ $cat->percent }}%
+                            </span>
+                        </div>
+
+                        <div class="module-progress-track">
+                            <div class="module-progress-fill {{ $isDone ? 'is-done' : '' }}" style="width: {{ max(0, min(100, (int) $cat->percent)) }}%;"></div>
+                        </div>
                     </div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: var(--space-1);">
-                        {{ $p->sign->category->name }}
-                    </div>
-                    <div style="margin-top: var(--space-2); display: flex; justify-content: center; gap: 0.3rem; flex-wrap: wrap;">
-                        <span class="status-pill {{ $p->sign->is_static ? 'status-pill--ai' : 'status-pill--video' }}">
-                            {{ $p->sign->is_static ? 'Statik' : 'Dinamik' }}
-                        </span>
-                        @if($p->mastered)
-                            <span class="status-pill status-pill--done">Dikuasai</span>
-                        @endif
-                    </div>
-                </a>
+
+                    {{-- Subgrid Row 3: Full-Width CTA --}}
+                    <a
+                        href="{{ route('learn.category', $cat) }}"
+                        class="btn btn-block btn-module-cta {{ $isAssigned ? 'btn-module-cta--assigned' : '' }}"
+                    >
+                        <span>{{ $ctaLabel }} &rarr;</span>
+                        <span class="visually-hidden"> {{ $cat->name }}</span>
+                    </a>
+                </article>
             @endforeach
         </div>
     </section>
-@endif
+
+    {{-- 4. 2 BOTTOM QUICK-ACTION CARDS (FIGMA 1:1927 -> 1:2043 & 1:2050) --}}
+    <section class="hub-quick-actions" aria-label="Aksi pantas pembelajaran">
+        <article class="hub-quick-card hub-quick-card--sky">
+            <div class="hub-quick-card__lead">
+                <span class="hub-quick-card__icon" aria-hidden="true">
+                    <x-sc-icon name="kamera-ai" :size="50" />
+                </span>
+                <div>
+                    <h3 class="hub-quick-card__title">Latihan Kamera AI Langsung</h3>
+                    <p class="hub-quick-card__sub">Tunjuk isyarat tangan depan kamera untuk semakan AI masa nyata</p>
+                </div>
+            </div>
+            <a href="{{ $cameraPracticeUrl }}" class="hub-quick-cta hub-quick-cta--navy">
+                Buka Kamera &rarr;
+            </a>
+        </article>
+
+        <article class="hub-quick-card hub-quick-card--gold">
+            <div class="hub-quick-card__lead">
+                <span class="hub-quick-card__icon" aria-hidden="true">
+                    <x-sc-icon name="trofi" :size="50" />
+                </span>
+                <div>
+                    <h3 class="hub-quick-card__title">Cabaran Kuiz Bintang</h3>
+                    <p class="hub-quick-card__sub">Uji ingatan isyarat &amp; kumpul bintang emas untuk naik tahap</p>
+                </div>
+            </div>
+            <a href="{{ route('quiz.index') }}" class="hub-quick-cta hub-quick-cta--yellow">
+                Main Kuiz &rarr;
+            </a>
+        </article>
+    </section>
+
+    {{-- 5. RECENT PRACTICE SHELF (shown when learner has practice history) --}}
+    @if($recentProgress->isNotEmpty())
+        <section class="recent-shelf-section" aria-label="Latihan Terkini Anda">
+            <div class="recent-shelf-header">
+                <h3 class="recent-shelf-title">
+                    <x-sc-icon name="buku" :size="24" />
+                    <span>Latihan Terkini Anda</span>
+                </h3>
+                <span class="recent-shelf-sub">Sambung latihan isyarat bersama Kiko</span>
+            </div>
+
+            <div class="recent-shelf-grid">
+                @foreach($recentProgress as $p)
+                    <a href="{{ route('learn.sign', [$p->sign->category, $p->sign]) }}" class="recent-shelf-card">
+                        <div class="recent-shelf-card__icon" aria-hidden="true">
+                            <x-sc-icon :name="$p->sign->is_static ? 'kamera-ai' : 'robot-ai'" :size="36" />
+                        </div>
+                        <div class="recent-shelf-word">{{ $p->sign->word }}</div>
+                        <div class="recent-shelf-cat">{{ $p->sign->category->name }}</div>
+                        <div class="recent-shelf-badges">
+                            <span class="status-pill {{ $p->sign->is_static ? 'status-pill--ai' : 'status-pill--video' }}">
+                                {{ $p->sign->is_static ? 'Statik' : 'Dinamik' }}
+                            </span>
+                            @if($p->best_confidence)
+                                <span class="pixel-stat-chip">
+                                    Padanan: {{ round($p->best_confidence > 1 ? $p->best_confidence : $p->best_confidence * 100) }}%
+                                </span>
+                            @endif
+                            @if($p->mastered)
+                                <span class="status-pill status-pill--done">Dikuasai</span>
+                            @endif
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+</div>
 @endsection

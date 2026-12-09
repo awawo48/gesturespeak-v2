@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="44" viewBox="0 0 96 44">
+  <title>path-pixel-cloud</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="C1_Top" data-name="C1 Top" x="24" y="0" width="40" height="16" fill="#e0f2fe"/>
+    <rect id="C1_Mid" data-name="C1 Mid" x="12" y="12" width="72" height="16" fill="#e0f2fe"/>
+    <rect id="C1_Base" data-name="C1 Base" x="0" y="24" width="96" height="16" fill="#bae6fd"/>
+  </g>
+</svg>

@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="416" height="384" viewBox="0 0 416 384" shape-rendering="crispEdges"><g id="kiko-happy">
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 24 360 328" width="360" height="328" shape-rendering="crispEdges"><g id="kiko-happy">
     <rect x="264" y="24" width="16" height="8" fill="#16324f" />
     <rect x="256" y="32" width="8" height="8" fill="#16324f" />
     <rect x="264" y="32" width="16" height="8" fill="#fff6a8" />
@@ -444,7 +445,7 @@
     <rect x="224" y="344" width="32" height="8" fill="#16324f" />
     <rect x="288" y="344" width="32" height="8" fill="#16324f" />
     <rect x="208" y="272" width="32" height="8" fill="#d8f4fe" opacity="0.5" />
-    <rect x="226" y="280" width="24" height="8" fill="#d8f4fe" opacity="0.5" />
+    <rect x="226.483" y="280" width="24" height="8" fill="#d8f4fe" opacity="0.5" />
     <rect x="216" y="256" width="16" height="16" fill="#d8f4fe" opacity="0.5" />
     <rect x="184" y="184" width="8" height="8" fill="#d8f4fe" opacity="0.5" />
     <rect x="168" y="184" width="8" height="8" fill="#d8f4fe" opacity="0.5" />

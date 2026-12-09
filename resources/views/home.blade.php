@@ -1,275 +1,338 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Sign Cilik - Pembelajaran Bahasa Isyarat Interaktif'])
 
 @section('content')
-{{-- 1. HERO SECTION --}}
-<section class="hero-split">
-    <div>
-        <div class="hero-kicker">
-            <span>Bahasa Isyarat Malaysia &middot; Tahap Kanak-Kanak</span>
-        </div>
+@php
+    $previewAvatars = [
+        ['key' => 'adam', 'name' => 'Adam', 'bg' => '#e0f2fe', 'src' => 'media/avatars/avatar-adam-normal.svg'],
+        ['key' => 'aisyah', 'name' => 'Aisyah', 'bg' => '#fce7f3', 'src' => 'media/avatars/avatar-aisyah-normal.svg'],
+        ['key' => 'mei', 'name' => 'Mei', 'bg' => '#fee2e2', 'src' => 'media/avatars/avatar-mei-normal.svg'],
+        ['key' => 'kavya', 'name' => 'Kavya', 'bg' => '#fef3c7', 'src' => 'media/avatars/avatar-kavya-normal.svg'],
+        ['key' => 'elvin', 'name' => 'Elvin', 'bg' => '#dcfce7', 'src' => 'media/avatars/avatar-elvin.svg'],
+        ['key' => 'elena', 'name' => 'Elena', 'bg' => '#f3e8ff', 'src' => 'media/avatars/avatar-elena.svg'],
+    ];
+    $quizTargetUrl = Auth::guard('student')->check() ? route('quiz.index') : route('student.login');
+@endphp
 
-        <h1 class="hero-headline">
-            Belajar Bahasa Isyarat Malaysia sambil <span class="hero-highlight">bermain</span>
+{{-- 1. SPACE SPLASH BANNER (FIGMA 1:4522 — VECTORCRAFT BACKDROP + 3D PIXEL TYPE + KIKO PIXEL) --}}
+<section class="space-hero-banner" aria-label="Selamat Datang ke Sign Cilik">
+    <img
+        src="{{ asset('media/brand/space-hero-backdrop.svg') }}?v={{ filemtime(public_path('media/brand/space-hero-backdrop.svg')) }}"
+        alt=""
+        aria-hidden="true"
+        width="1440"
+        height="456"
+        fetchpriority="high"
+        class="space-hero-backdrop-img"
+    >
+    <div class="space-hero-inner">
+        <p class="space-hero-eyebrow" aria-hidden="true">Selamat Datang ke</p>
+        <div class="space-hero-brand" aria-hidden="true">
+            @foreach(['S','I','G','N',' ','C','I','L','I','K'] as $i => $ch)
+                @if($ch === ' ')
+                    <span class="space-hero-space">&nbsp;</span>
+                @else
+                    <span class="space-hero-char" style="--char-i: {{ $i }};">{{ $ch }}</span>
+                @endif
+            @endforeach
+        </div>
+        <div class="space-hero-mascot-wrap">
+            <img
+                src="{{ asset('media/brand/mascot/kiko-pixel-celebrate.svg') }}"
+                alt="Maskot Kiko Pixel Sign Cilik"
+                width="142"
+                height="126"
+                decoding="async"
+                class="space-hero-mascot"
+            >
+        </div>
+    </div>
+</section>
+
+{{-- 2. HERO SPLIT SECTION (FIGMA 1:4536 + 1:4642..1:4665) --}}
+<section class="home-hero-split" aria-labelledby="home-hero-heading">
+    <div class="home-hero-left">
+        <div class="home-hero-pill">BIM &middot; Mesra Kanak-Kanak</div>
+
+        <h1 id="home-hero-heading" class="home-hero-title">
+            <span class="home-hero-title-main">Belajar Bahasa Isyarat sambil bermain bersama</span>
+            <span class="home-hero-title-kiko">
+                <span class="home-hero-kiko-word">Kiko</span>
+                <img
+                    src="{{ asset('media/brand/signcilik-icon.svg') }}"
+                    alt=""
+                    aria-hidden="true"
+                    width="51"
+                    height="51"
+                    decoding="async"
+                    class="home-hero-kiko-badge"
+                >
+            </span>
         </h1>
-        <p class="hero-lead">
-            Tunjukkan isyarat tangan di hadapan kamera, dengar sebutan Bahasa Melayu yang jelas, dan kumpul bintang setiap hari bersama maskot Sign Cilik.
-        </p>
 
         <div class="hero-cta-row">
             @if(Auth::guard('student')->check())
-                <a href="{{ route('learn.hub') }}" class="btn btn-primary btn-kid">
-                    <x-sc-icon name="mascot" :size="24" />
-                    <span>Teruskan Belajar ({{ Auth::guard('student')->user()->name }})</span>
+                <a href="{{ route('learn.hub') }}" class="btn-duo-emerald">
+                    Teruskan Belajar ({{ Auth::guard('student')->user()->name }})
                 </a>
-                <a href="{{ route('quiz.index') }}" class="btn btn-soft btn-kid">
-                    <x-sc-icon name="trofi" :size="22" />
-                    <span>Buka Kuiz Bintang</span>
+                <a href="{{ route('quiz.index') }}" class="btn-figma-white">
+                    Buka Kuiz Bintang
                 </a>
             @elseif($adultUser = Auth::guard('web')->user())
-                <a href="{{ route($adultUser->homeRoute()) }}" class="btn btn-primary btn-kid">
-                    <x-sc-icon name="mascot" :size="24" />
-                    <span>Buka Dashboard ({{ $adultUser->name }})</span>
+                <a href="{{ route($adultUser->homeRoute()) }}" class="btn-duo-emerald">
+                    Buka Dashboard ({{ $adultUser->name }})
                 </a>
-                <a href="{{ route('student.login') }}" class="btn btn-soft btn-kid">
-                    <x-sc-icon name="kod-pin" :size="22" />
-                    <span>Masuk Kod + PIN</span>
+                <a href="{{ route('student.login') }}" class="btn-figma-white">
+                    Masuk Kod + PIN
                 </a>
             @else
-                <a href="{{ route('student.login') }}" class="btn btn-primary btn-kid">
-                    <x-sc-icon name="mascot" :size="24" />
-                    <span>Mula belajar sekarang</span>
+                <a href="{{ route('student.login') }}" class="btn-duo-emerald">
+                    Mula Belajar Percuma
                 </a>
-                <a href="#modul" class="btn btn-soft btn-kid">
-                    <span>Lihat modul BIM</span>
+                <a href="#modul" class="btn-figma-white">
+                    Cuba Kamera AI
                 </a>
             @endif
         </div>
+
+        {{-- Pilih Avatar Comel (6 Pastel 58x58 Pixel Tiles) --}}
+        <div class="home-avatar-picker" x-data="{ chosen: 'adam' }">
+            <div class="home-avatar-picker__label">Pilih avatar comel</div>
+            <div class="home-avatar-grid" role="group" aria-label="Pilih avatar comel">
+                @foreach($previewAvatars as $av)
+                    <button
+                        type="button"
+                        class="home-avatar-tile"
+                        style="--avatar-bg: {{ $av['bg'] }};"
+                        :class="{ 'is-selected': chosen === '{{ $av['key'] }}' }"
+                        @click="chosen = '{{ $av['key'] }}'"
+                        :aria-pressed="chosen === '{{ $av['key'] }}' ? 'true' : 'false'"
+                        aria-label="Pilih avatar {{ $av['name'] }}"
+                        title="{{ $av['name'] }}"
+                    >
+                        <img
+                            src="{{ asset($av['src']) }}"
+                            alt=""
+                            aria-hidden="true"
+                            width="44"
+                            height="48"
+                            decoding="async"
+                        >
+                    </button>
+                @endforeach
+            </div>
+        </div>
     </div>
 
-    {{-- Toy Camera Console Preview --}}
-    <div class="hero-console">
-        <div class="console-hud">
-            <div class="console-pill">
-                <x-sc-icon name="ucapan" :size="20" />
-                <span>Tahap 1: Ucapan Harian</span>
+    {{-- Right: Dark Navy GBA AI Camera Console (Figma 1:4536) --}}
+    <div class="home-ai-console" aria-label="Pratonton Sign Cilik AI Kamera BIM">
+        <div class="home-ai-console__bar">
+            <div class="home-ai-console__bar-left">
+                <span class="home-ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="home-ai-console__title">Sign Cilik AI &middot; Kamera BIM</span>
             </div>
-            <div class="console-pill">
-                <x-sc-icon name="bintang-kuiz" :size="20" />
-                <span>120 bintang</span>
-            </div>
+            <span class="home-ai-console__badge">Kamera Lancar</span>
         </div>
 
-        <div class="console-screen">
-            <div class="console-screen-top">
-                <div class="console-match-pill">
-                    <x-sc-icon name="trofi" :size="18" />
-                    <span>Padanan tepat | 96%</span>
-                </div>
-                <div class="console-bubble">Cuba buat isyarat ini</div>
-                <x-sc-icon name="mascot" :size="52" fetchpriority="high" />
+        <div class="home-ai-console__viewport">
+            <div class="home-ai-console__hud-row">
+                <span class="home-ai-target-pill">Sasaran: &ldquo;TERIMA KASIH&rdquo;</span>
+                <span class="home-ai-xp-pill">
+                    <img
+                        src="{{ asset('media/icons/star-gold-pixel.svg') }}"
+                        alt=""
+                        aria-hidden="true"
+                        width="20"
+                        height="20"
+                        class="sc-icon"
+                    >
+                    <span>Syabas +10 XP</span>
+                </span>
             </div>
 
-            <div class="console-hand-wrap" aria-hidden="true">
-                <span class="pixel-corner pixel-corner--tl"></span>
-                <span class="pixel-corner pixel-corner--tr"></span>
-                <span class="pixel-corner pixel-corner--bl"></span>
-                <span class="pixel-corner pixel-corner--br"></span>
-
-                <svg viewBox="0 0 176 140" width="176" height="140" fill="none" aria-hidden="true">
-                    <g stroke="#58caf3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
-                        <polyline points="88,116 88,92 40,68 28,54" />
-                        <polyline points="88,92 64,54 56,28" />
-                        <polyline points="88,92 86,44 86,18" />
-                        <polyline points="88,92 108,48 114,24" />
-                        <polyline points="88,92 126,64 136,44" />
-                        <line x1="64" y1="54" x2="126" y2="64" />
-                    </g>
-                    <g stroke="#0f2238" stroke-width="2">
-                        <circle cx="88" cy="116" r="6" fill="#ffe942" />
-                        <circle cx="88" cy="92" r="5" fill="#58caf3" />
-                        <circle cx="28" cy="54" r="5" fill="#ffe942" />
-                        <circle cx="56" cy="28" r="5" fill="#58caf3" />
-                        <circle cx="86" cy="18" r="5.5" fill="#ffe942" />
-                        <circle cx="114" cy="24" r="5" fill="#58caf3" />
-                        <circle cx="136" cy="44" r="5" fill="#58caf3" />
-                    </g>
-                </svg>
+            <div class="home-ai-scan-box" aria-hidden="true">
+                <img
+                    src="{{ asset('media/icons/icon-kamera-ai.svg') }}"
+                    alt=""
+                    width="110"
+                    height="110"
+                    decoding="async"
+                    class="home-ai-cam-icon"
+                >
             </div>
 
-            <div class="pixel-cam-hud" style="position: static; margin-top: auto;">
-                <span class="pixel-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                <span class="pixel-hud-label">AI BIM | 30 FPS</span>
-            </div>
+            <p class="home-ai-privacy-note">
+                Kamera kekal di peranti anda &middot; Video tidak dirakam atau dihantar
+            </p>
         </div>
 
-        <div class="console-answer-bar">
-            <div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Isyarat tangan dikesan</div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--primary);">
-                    <x-sc-icon name="ucapan" :size="24" />
-                    <span>Terima kasih</span>
+        <div class="home-ai-console__feedback">
+            <img
+                src="{{ asset('media/brand/mascot/kiko-pixel-happy.svg') }}"
+                alt=""
+                aria-hidden="true"
+                width="74"
+                height="68"
+                decoding="async"
+                class="home-ai-kiko-img"
+            >
+            <div class="home-ai-feedback-body">
+                <div class="home-ai-feedback-top">
+                    <span class="home-ai-feedback-msg">Tepat sekali Isyarat &ldquo;Terima Kasih&rdquo; dikesan</span>
+                    <div class="home-ai-feedback-right">
+                        <button type="button" id="btn-hero-speak" class="home-ai-speak-btn" aria-label="Dengar sebutan Bahasa Melayu Terima Kasih" title="Dengar sebutan BM">
+                            <x-sc-icon name="suara-bm" :size="16" />
+                        </button>
+                        <span class="home-ai-pct">96%</span>
+                    </div>
+                </div>
+                <div class="home-ai-confidence-track" role="progressbar" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100" aria-label="Ketepatan pengecaman isyarat 96 peratus">
+                    <div class="home-ai-confidence-fill" style="width: 96%;"></div>
                 </div>
             </div>
-            <button type="button" id="btn-hero-speak" class="btn btn-soft btn-sm">
-                <x-sc-icon name="suara-bm" :size="20" />
-                <span>Dengar sebutan BM</span>
-            </button>
         </div>
     </div>
 </section>
 
-{{-- 2. LEARNING WORLDS SECTION --}}
-<section id="modul" class="section-block">
-    <div class="section-header">
-        <div class="section-eyebrow">Hab pembelajaran kanak-kanak &middot; {{ $signCount }}+ Isyarat</div>
-        <h2 class="section-title">Pilih modul permainan mengikut topik</h2>
+{{-- 3. PETA DUNIA BIM — OVERWORLD MAP CARD (FIGMA 1:4557) --}}
+<section id="modul" class="overworld-map-card" aria-labelledby="overworld-heading">
+    <div class="overworld-map-head">
+        <div>
+            <h2 id="overworld-heading" class="overworld-map-title">Teroka Dunia Isyarat Malaysia</h2>
+            <p class="overworld-map-sub">
+                {{ $categories->count() }} modul BIM disusun langkah demi langkah &mdash; belajar isyarat, main Penembak Buih Bintang &amp; uji diri melalui kuiz kamera AI.
+            </p>
+        </div>
+        <span class="overworld-map-pill">{{ $categories->count() }} Modul &middot; {{ $signCount }} Isyarat</span>
     </div>
 
-    <div class="worlds-grid">
+    {{-- Pixel Clouds & Bushes (VectorCraft Assets) --}}
+    <img src="{{ asset('media/game/pixel-cloud.svg') }}" alt="" aria-hidden="true" width="76" height="24" loading="lazy" class="overworld-decor overworld-decor--cloud-l">
+    <img src="{{ asset('media/game/pixel-cloud.svg') }}" alt="" aria-hidden="true" width="84" height="26" loading="lazy" class="overworld-decor overworld-decor--cloud-r">
+    <img src="{{ asset('media/brand/overworld-bush.svg') }}?v={{ filemtime(public_path('media/brand/overworld-bush.svg')) }}" alt="" aria-hidden="true" width="56" height="28" loading="lazy" class="overworld-decor overworld-decor--bush-l">
+    <img src="{{ asset('media/brand/overworld-bush.svg') }}?v={{ filemtime(public_path('media/brand/overworld-bush.svg')) }}" alt="" aria-hidden="true" width="56" height="28" loading="lazy" class="overworld-decor overworld-decor--bush-r">
+
+    <div class="overworld-path">
         @foreach($categories as $category)
             @php
+                $idx = $loop->iteration;
                 $targetUrl = Auth::guard('student')->check()
                     ? route('learn.category', $category)
                     : route('student.login');
+                $stateClass = $idx <= 2
+                    ? 'overworld-node--done'
+                    : ($idx === 3 ? 'overworld-node--active' : 'overworld-node--next');
+                $waveClass = $idx % 2 === 1 ? 'overworld-node--low' : 'overworld-node--high';
             @endphp
-            <a href="{{ $targetUrl }}" class="world-card" style="border-top: 4px solid {{ $category->color }};">
-                <div class="world-badge-box">
-                    <x-sc-category-icon :category="$category" :size="50" />
-                </div>
-                <h3 style="font-size: 1.15rem; color: var(--primary); margin: 0;">{{ $category->name }}</h3>
-                <div class="pixel-code">{{ $category->signs_count }} isyarat</div>
+            <a href="{{ $targetUrl }}" class="overworld-node {{ $stateClass }} {{ $waveClass }}">
+                @if($idx === 3)
+                    <span class="overworld-node__pill">Sambung</span>
+                @endif
+                <span class="overworld-node__circle">
+                    <x-sc-category-icon :category="$category" :size="40" />
+                </span>
+                <span class="overworld-node__name">{{ $idx }}. {{ $category->name }}</span>
+                <span class="overworld-node__meta">
+                    {{ $category->signs_count }} isyarat{{ $idx === 3 ? ' · Aktif' : '' }}
+                </span>
             </a>
         @endforeach
+
+        <a href="{{ $quizTargetUrl }}" class="overworld-node overworld-node--trophy overworld-node--high">
+            <span class="overworld-node__circle overworld-node__circle--trophy">
+                <x-sc-icon name="trofi" :size="40" />
+            </span>
+            <span class="overworld-node__name">Piala Kuiz</span>
+            <span class="overworld-node__meta">Cabaran Akhir</span>
+        </a>
     </div>
 </section>
 
-{{-- 3. PLAYFUL FEATURES SECTION --}}
-<section id="ciri" class="section-block">
-    <div class="section-header">
-        <div class="section-eyebrow">Ciri pembelajaran interaktif</div>
-        <h2 class="section-title">Kenapa kanak-kanak seronok belajar di sini</h2>
-    </div>
-
-    <div class="features-grid-3">
-        <article class="card pixel-card">
-            <div class="world-badge-box" style="margin-bottom: 1rem;">
-                <x-sc-icon name="kamera-ai" :size="44" />
+{{-- 4. ASYMMETRIC 2-COLUMN ROLE CARDS (FIGMA 1:4627, 1:4634, 1:4638) --}}
+<section id="peranan" class="home-roles-section" aria-label="Pilih peranan pengguna Sign Cilik">
+    <div class="home-roles-asymmetric">
+        {{-- Left: Large Dark Navy Student Card --}}
+        <article class="role-card-student">
+            <div class="role-card-student__content">
+                <div class="role-card-student__kicker">Untuk Murid (5&ndash;12 Tahun)</div>
+                <h2 class="role-card-student__heading">
+                    <span class="visually-hidden">Saya Murid &mdash; </span>Main, tiru isyarat &amp; kumpul bintang
+                </h2>
+                <p class="role-card-student__lead">
+                    Tersilap pun tidak mengapa &mdash; main Penembak Buih Bintang dengan kamera AI, kumpul bintang XP &amp; cabar 4 mod kuiz bersama Kiko.
+                </p>
+                <a href="{{ route('student.login') }}" class="role-card-student__cta">
+                    Log Masuk Murid &rarr;
+                </a>
             </div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Pengecaman Kamera AI</h3>
-            <p style="font-size: 0.95rem; color: var(--text-muted);">
-                Tunjukkan isyarat tangan di hadapan kamera untuk semakan ketepatan 21 sendi jari secara langsung dan maklum balas segera.
-            </p>
+            <img
+                src="{{ asset('media/brand/mascot/kiko-pixel-celebrate.svg') }}"
+                alt=""
+                aria-hidden="true"
+                width="164"
+                height="150"
+                loading="lazy"
+                class="role-card-student__mascot"
+            >
         </article>
 
-        <article class="card pixel-card">
-            <div class="world-badge-box" style="margin-bottom: 1rem; background: #fefce8; border-color: rgba(234, 179, 8, 0.28);">
-                <x-sc-icon name="suara-bm" :size="44" />
-            </div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Suara Bahasa Melayu</h3>
-            <p style="font-size: 0.95rem; color: var(--text-muted);">
-                Setiap isyarat dilengkapi audio sebutan Bahasa Melayu yang jelas bagi membantu ingatan dan pertuturan kanak-kanak.
-            </p>
-        </article>
+        {{-- Right: 2 Stacked Crisp White Adult Cards (Single-destination links) --}}
+        <div class="role-stack-right">
+            <span class="visually-hidden">Portal Ibu Bapa &amp; Guru</span>
+            <span class="visually-hidden">Ibu Bapa & Guru</span>
 
-        <article class="card pixel-card">
-            <div class="world-badge-box" style="margin-bottom: 1rem; background: #ecfdf5; border-color: rgba(16, 185, 129, 0.28);">
-                <x-sc-icon name="bintang-kuiz" :size="44" />
-            </div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Penembak Buih Bintang &amp; Kuiz</h3>
-            <p style="font-size: 0.95rem; color: var(--text-muted);">
-                Main arked 8-bit Penembak Buih Bintang guna Kamera AI secara langsung, jawab kuiz bergambar, dan kumpul bintang setiap hari.
-            </p>
-        </article>
-    </div>
-</section>
-
-{{-- 4. PLAYFUL ROLES SECTION --}}
-<section id="peranan" class="section-block">
-    <div class="section-header">
-        <div class="section-eyebrow">Bersama di rumah &amp; sekolah</div>
-        <h2 class="section-title">Direka untuk pelajar, ibu bapa dan guru</h2>
-    </div>
-
-    <div class="roles-grid-3">
-        <div class="card pixel-card" style="display: flex; flex-direction: column;">
-            <div class="role-kicker-row">
-                <x-sc-icon name="pelajar" :size="20" />
-                <span>Adik-adik pelajar</span>
-            </div>
-            <h3 style="font-size: 1.28rem; margin-bottom: 0.75rem;">Saya Murid</h3>
-            <ul class="role-list">
-                <li>Log masuk mudah guna <strong>Kod Pelajar</strong> &amp; PIN</li>
-                <li>Pilih kategori bergambar mengikut tahap</li>
-                <li>Cuba kamera AI dan kumpul bintang kuiz</li>
-            </ul>
-            <a href="{{ route('student.login') }}" class="btn btn-accent btn-sm" style="margin-top: auto;">
-                <x-sc-icon name="kod-pin" :size="18" />
-                <span>Masuk Kod + PIN</span>
+            <a href="{{ route('login') }}" class="role-card-adult-link">
+                <article class="role-card-adult">
+                    <x-sc-icon name="ibu-bapa" :size="52" class="role-card-adult__icon" />
+                    <div class="role-card-adult__text">
+                        <h2>Ibu Bapa</h2>
+                        <p>Daftar anak (dipautkan guru secara automatik), pantau kemajuan BIM &amp; permainan arked, serta semak pesanan guru.</p>
+                    </div>
+                </article>
             </a>
-        </div>
 
-        <div class="card pixel-card" style="display: flex; flex-direction: column;">
-            <div class="role-kicker-row">
-                <x-sc-icon name="ibu-bapa" :size="20" />
-                <span>Ibu bapa di rumah</span>
-            </div>
-            <h3 style="font-size: 1.28rem; margin-bottom: 0.75rem;">Pantau &amp; Bimbing Anak</h3>
-            <ul class="role-list">
-                <li>Cipta profil anak dan kongsi Kod Pelajar</li>
-                <li>Pantau markah bintang dan kemajuan anak</li>
-                <li>Semak ulasan serta tugasan daripada guru</li>
-            </ul>
-            <a href="{{ route('login') }}" class="btn btn-primary btn-sm" style="margin-top: auto;">
-                Portal Ibu Bapa & Guru
-            </a>
-        </div>
-
-        <div class="card pixel-card" style="display: flex; flex-direction: column;">
-            <div class="role-kicker-row">
-                <x-sc-icon name="guru" :size="20" />
-                <span>Cikgu di sekolah</span>
-            </div>
-            <h3 style="font-size: 1.28rem; margin-bottom: 0.75rem;">Urus Kelas &amp; Bina Latihan</h3>
-            <ul class="role-list">
-                <li>Pautkan Kod Pelajar untuk pantau kelas</li>
-                <li>Tulis ulasan kemajuan dan modul mingguan</li>
-                <li>Bina set latihan dan kuiz mengikut topik</li>
-            </ul>
-            <a href="{{ route('register') }}" class="btn btn-outline btn-sm" style="margin-top: auto;">
-                Daftar Akaun Baru
+            <a href="{{ route('register') }}" class="role-card-adult-link">
+                <article class="role-card-adult">
+                    <x-sc-icon name="guru" :size="52" class="role-card-adult__icon" />
+                    <div class="role-card-adult__text">
+                        <h2>Guru</h2>
+                        <p>Terima agihan murid seimbang automatik, bina latihan khas pilihan &amp; kamera AI, dan semak laporan prestasi kelas.</p>
+                    </div>
+                </article>
             </a>
         </div>
     </div>
-</section>
-
-{{-- 5. CTA BANNER --}}
-<section class="cta-banner">
-    <div style="display: flex; align-items: center; gap: 1.25rem; flex: 1; min-width: 240px;">
-        <x-sc-icon name="mascot" :size="84" />
-        <div>
-            <h2 style="font-size: 1.65rem; color: #fff; margin: 0 0 0.4rem;">Mulakan pembelajaran Bahasa Isyarat hari ini</h2>
-            <p style="color: #cbd5e1; margin: 0; max-width: 56ch;">
-                Log masuk menggunakan Kod Pelajar dan PIN, atau daftar akaun ibu bapa dan guru secara percuma.
-            </p>
-        </div>
-    </div>
-    <a href="{{ route('student.login') }}" class="btn btn-cta-yellow btn-kid">
-        <x-sc-icon name="trofi" :size="22" />
-        <span>Mula belajar sekarang</span>
-    </a>
 </section>
 
 @push('scripts')
 <script>
     (() => {
         const speakBtn = document.getElementById('btn-hero-speak');
-        if (!speakBtn || !('speechSynthesis' in window)) return;
-        speakBtn.addEventListener('click', () => {
+        if (!speakBtn) return;
+
+        const ttsUrl = @json(route('tts.speak', ['text' => 'Terima kasih']));
+        const heroAudio = new Audio();
+        heroAudio.preload = 'none';
+
+        function fallbackSpeak() {
+            if (!('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance('Terima kasih');
             utter.lang = 'ms-MY';
             utter.rate = 0.92;
             window.speechSynthesis.speak(utter);
+        }
+
+        speakBtn.addEventListener('click', () => {
+            try { heroAudio.pause(); } catch {}
+            heroAudio.onerror = fallbackSpeak;
+            heroAudio.src = ttsUrl;
+            const playPromise = heroAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(err => {
+                    if (err && err.name === 'AbortError') return;
+                    fallbackSpeak();
+                });
+            }
         });
     })();
 </script>

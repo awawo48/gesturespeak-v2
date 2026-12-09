@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,7 +14,7 @@ use Illuminate\Notifications\Notifiable;
 /**
  * Adult account: parent, teacher or admin (Option 2 login).
  */
-#[Fillable(['name', 'email', 'password', 'role', 'status', 'approved_at'])]
+#[Fillable(['name', 'email', 'password', 'role', 'school_name', 'teacher_card_path', 'status', 'approved_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -41,8 +42,18 @@ class User extends Authenticatable
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(Student::class, 'student_guardians')
-            ->withPivot('relationship')
+            ->withPivot(['relationship', 'is_auto_assigned'])
             ->withTimestamps();
+    }
+
+    /** Scope for active/approved teachers eligible to receive students. */
+    public function scopeApprovedTeachers(Builder $query): Builder
+    {
+        return $query->where('users.role', self::ROLE_TEACHER)
+            ->where(function (Builder $q) {
+                $q->where('users.status', self::STATUS_APPROVED)
+                    ->orWhereNull('users.status');
+            });
     }
 
     public function isAdmin(): bool

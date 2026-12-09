@@ -3,31 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\GestureSample;
 use App\Models\QuizAttempt;
 use App\Models\Sign;
 use App\Models\SignProgress;
 use App\Models\Student;
+use App\Models\StudentTransferRequest;
 use App\Models\User;
+use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Administrator Control Panel:
  * - System overview & analytics
- * - User management (Parents & Teachers)
+ * - User management (Parents & Teachers), teacher quota & student balancing
  * - Student management & guardian links
  * - BIM sign content management
  */
 class AdminController extends Controller
 {
+    public function __construct(private readonly TeacherAssignmentService $teacherAssignment) {}
     public function dashboard(): View
     {
         $stats = [
             'total_users' => User::count(),
             'total_parents' => User::where('role', User::ROLE_PARENT)->count(),
             'total_teachers' => User::where('role', User::ROLE_TEACHER)->count(),
+            'approved_teachers' => $this->teacherAssignment->approvedTeacherCount(),
+            'max_teachers' => $this->teacherAssignment->getMaxTeachers(),
             'pending_teachers' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
+            'pending_transfer_requests' => StudentTransferRequest::pending()->count(),
             'total_students' => Student::count(),
             'total_signs' => Sign::count(),
             'total_practices' => SignProgress::sum('practice_count'),
@@ -38,10 +48,85 @@ class AdminController extends Controller
         $recentStudents = Student::with('guardians')->latest()->take(6)->get();
         $recentQuizzes = QuizAttempt::with(['student', 'category'])->latest()->take(6)->get();
 
+        // Real AI dataset readiness across BIM curriculum modules
+        $samplesByLabel = GestureSample::selectRaw('UPPER(label) as lbl, sample_type, COUNT(*) as total')
+            ->groupBy('lbl', 'sample_type')
+            ->get()
+            ->groupBy('lbl');
+
+        $moduleReadiness = Category::with('signs')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($cat) use ($samplesByLabel) {
+                $total = $cat->signs->count();
+                $steps = 0;
+                $dtw = 0;
+                $static = 0;
+                foreach ($cat->signs as $sign) {
+                    $types = $samplesByLabel->get(strtoupper($sign->label), collect())->pluck('total', 'sample_type');
+                    if (($types['steps'] ?? 0) > 0) {
+                        $steps++;
+                    } elseif (($types['sequence'] ?? 0) > 0) {
+                        $dtw++;
+                    } elseif (($types['static'] ?? 0) > 0) {
+                        $static++;
+                    }
+                }
+                $ready = $steps + $dtw + $static;
+
+                return [
+                    'name' => $cat->name,
+                    'total' => $total,
+                    'ready' => $ready,
+                    'steps' => $steps,
+                    'dtw' => $dtw,
+                    'static' => $static,
+                    'missing' => max(0, $total - $ready),
+                ];
+            });
+
+        // 7-day daily activity trend for line-chart analysis (SQLite & MySQL compatible)
+        $since = now()->subDays(6)->startOfDay();
+        $quizzesByDay = QuizAttempt::where('created_at', '>=', $since)
+            ->get(['score', 'total', 'created_at'])
+            ->groupBy(fn ($q) => $q->created_at->format('Y-m-d'));
+        $samplesByDay = GestureSample::where('created_at', '>=', $since)
+            ->get(['created_at'])
+            ->groupBy(fn ($s) => $s->created_at->format('Y-m-d'));
+
+        $dailyActivity = collect(range(6, 0))->map(function (int $daysAgo) use ($quizzesByDay, $samplesByDay) {
+            $date = now()->subDays($daysAgo);
+            $key = $date->format('Y-m-d');
+            $dayQuizzes = $quizzesByDay->get($key, collect());
+            $daySamples = $samplesByDay->get($key, collect());
+            $avgPct = $dayQuizzes->isNotEmpty()
+                ? (int) round($dayQuizzes->avg(fn ($q) => $q->total > 0 ? ($q->score / $q->total) * 100 : 0))
+                : null;
+
+            return [
+                'date' => $key,
+                'label' => $daysAgo === 0 ? 'Hari ini' : $date->format('d/m'),
+                'quizzes' => $dayQuizzes->count(),
+                'samples' => $daySamples->count(),
+                'avg_pct' => $avgPct,
+            ];
+        })->values();
+
+        $sampleTotals = GestureSample::selectRaw('sample_type, COUNT(*) as total')
+            ->groupBy('sample_type')
+            ->pluck('total', 'sample_type');
+
         return view('admin.dashboard', [
             'stats' => $stats,
             'recentStudents' => $recentStudents,
             'recentQuizzes' => $recentQuizzes,
+            'moduleReadiness' => $moduleReadiness,
+            'dailyActivity' => $dailyActivity,
+            'sampleTotals' => [
+                'steps' => (int) ($sampleTotals['steps'] ?? 0),
+                'sequence' => (int) ($sampleTotals['sequence'] ?? 0),
+                'static' => (int) ($sampleTotals['static'] ?? 0),
+            ],
         ]);
     }
 
@@ -72,14 +157,58 @@ class AdminController extends Controller
             'role' => $role,
             'status' => $status,
             'pendingCount' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
+            'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
+            'approvedTeachersCount' => $this->teacherAssignment->approvedTeacherCount(),
+            'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
+            'teacherDistribution' => $this->teacherAssignment->teacherDistribution(),
+            'unassignedStudentsCount' => $this->teacherAssignment->unassignedStudentsCount(),
+            'pendingTransferRequests' => StudentTransferRequest::pending()
+                ->with(['student:id,name,student_code', 'fromTeacher:id,name', 'toTeacher:id,name,email'])
+                ->latest()
+                ->get(),
         ]);
     }
 
     public function approveUser(User $user): RedirectResponse
     {
+        $isActivatingTeacher = $user->isTeacher() && ! $user->isApproved();
+
+        if ($isActivatingTeacher && $this->teacherAssignment->isTeacherLimitReached()) {
+            $max = $this->teacherAssignment->getMaxTeachers();
+
+            return back()->with('error', "Had maksimum guru ({$max}) telah dicapai. Naikkan had guru atau tolak/padam akaun guru lain terlebih dahulu.");
+        }
+
         $user->update(['status' => User::STATUS_APPROVED, 'approved_at' => now()]);
 
+        if ($isActivatingTeacher) {
+            $result = $this->teacherAssignment->rebalanceStudents();
+
+            if ($result['assigned'] > 0 || $result['moved'] > 0) {
+                return back()->with('success', "Akaun {$user->name} telah diluluskan dan agihan murid telah diseimbangkan ({$result['assigned']} murid baharu dipautkan, {$result['moved']} murid diagih semula).");
+            }
+        }
+
         return back()->with('success', "Akaun {$user->name} telah diluluskan.");
+    }
+
+    public function teacherCard(User $user): StreamedResponse
+    {
+        $path = $user->teacher_card_path ?? null;
+
+        if (
+            ! $user->isTeacher()
+            || ! is_string($path)
+            || $path === ''
+            || str_contains($path, '..')
+            || ! Storage::disk('public')->exists($path)
+        ) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function rejectUser(User $user): RedirectResponse
@@ -90,6 +219,13 @@ class AdminController extends Controller
 
         $user->update(['status' => User::STATUS_REJECTED, 'approved_at' => null]);
 
+        if ($user->isTeacher()) {
+            $user->students()->detach();
+            $this->teacherAssignment->rebalanceStudents();
+
+            return back()->with('success', "Akaun {$user->name} telah ditolak dan muridnya diagihkan semula secara seimbang.");
+        }
+
         return back()->with('success', "Akaun {$user->name} telah ditolak.");
     }
 
@@ -99,9 +235,102 @@ class AdminController extends Controller
             return back()->with('error', 'Cannot delete admin account.');
         }
 
+        $wasApprovedTeacher = $user->isTeacher() && $user->isApproved();
         $user->delete();
 
-        return back()->with('success', 'User account was deleted.');
+        if ($wasApprovedTeacher) {
+            $this->teacherAssignment->rebalanceStudents();
+
+            return back()->with('success', 'Akaun guru telah dipadam dan murid telah diagihkan semula secara seimbang.');
+        }
+
+        return back()->with('success', 'Akaun pengguna telah dipadam.');
+    }
+
+    public function updateTeacherLimit(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'max_teachers' => ['required', 'integer', 'min:1', 'max:500'],
+        ]);
+
+        $limit = (int) $data['max_teachers'];
+        $this->teacherAssignment->setMaxTeachers($limit);
+
+        return back()->with('success', "Had maksimum guru dalam sistem telah dikemas kini kepada {$limit} orang.");
+    }
+
+    public function rebalanceTeachers(): RedirectResponse
+    {
+        $result = $this->teacherAssignment->rebalanceStudents();
+
+        if ($result['teachers'] === 0) {
+            return back()->with('error', 'Tiada guru yang diluluskan untuk diagihkan murid.');
+        }
+
+        return back()->with('success', "Agihan murid selesai diseimbangkan merentas {$result['teachers']} guru ({$result['assigned']} murid baharu dipautkan, {$result['moved']} murid diagih semula).");
+    }
+
+    public function approveTransferRequest(Request $request, StudentTransferRequest $transferRequest): RedirectResponse
+    {
+        if (! $transferRequest->isPending()) {
+            return back()->with('error', 'Permohonan pertukaran guru ini telah diproses sebelum ini.');
+        }
+
+        $transferRequest->loadMissing(['student', 'toTeacher']);
+        $student = $transferRequest->student;
+        $toTeacher = $transferRequest->toTeacher;
+
+        if (! $student || ! $toTeacher || ! $toTeacher->isTeacher() || ! $toTeacher->isApproved()) {
+            $transferRequest->update([
+                'status' => StudentTransferRequest::STATUS_REJECTED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return back()->with('error', 'Permohonan tidak dapat diluluskan kerana murid atau akaun guru pemohon tidak lagi aktif.');
+        }
+
+        DB::transaction(function () use ($request, $transferRequest, $student, $toTeacher) {
+            $this->teacherAssignment->transferStudentToTeacher($student, $toTeacher);
+
+            $now = now();
+            $transferRequest->update([
+                'status' => StudentTransferRequest::STATUS_APPROVED,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => $now,
+            ]);
+
+            // Close any other competing pending requests for the same student.
+            StudentTransferRequest::pending()
+                ->where('student_id', $student->id)
+                ->whereKeyNot($transferRequest->id)
+                ->update([
+                    'status' => StudentTransferRequest::STATUS_REJECTED,
+                    'reviewed_by' => $request->user()->id,
+                    'reviewed_at' => $now,
+                ]);
+        });
+
+        return back()->with('success', "Permohonan diluluskan. {$student->name} ({$student->student_code}) kini dipautkan kepada {$toTeacher->name}.");
+    }
+
+    public function rejectTransferRequest(Request $request, StudentTransferRequest $transferRequest): RedirectResponse
+    {
+        if (! $transferRequest->isPending()) {
+            return back()->with('error', 'Permohonan pertukaran guru ini telah diproses sebelum ini.');
+        }
+
+        $transferRequest->loadMissing(['student', 'toTeacher']);
+
+        $transferRequest->update([
+            'status' => StudentTransferRequest::STATUS_REJECTED,
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+        ]);
+
+        $studentName = $transferRequest->student?->name ?? 'murid';
+
+        return back()->with('success', "Permohonan pertukaran guru bagi {$studentName} telah ditolak.");
     }
 
     public function students(Request $request): View

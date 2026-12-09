@@ -80,7 +80,7 @@
         font-weight: 500;
         font-size: 0.98rem;
         font-variant-numeric: tabular-nums;
-        color: #0284c7;
+        color: #0369a1;
         min-inline-size: 52px;
     }
 
@@ -149,9 +149,10 @@
     }
 
     .arcade-readout--xp {
-        background: #ffe942;
-        border-color: #16324f;
-        color: #16324f;
+        gap: 6px;
+        background: #fef9c3;
+        border-color: #92400e;
+        color: #92400e;
     }
 
     .arcade-hud-btn {
@@ -268,14 +269,14 @@
     .arcade-status-note {
         font-size: 0.88rem;
         font-weight: 600;
-        color: #0284c7;
+        color: #0369a1;
         margin: 0 0 var(--space-3);
     }
 
     .arcade-error-note {
         font-size: 0.88rem;
         font-weight: 600;
-        color: var(--danger);
+        color: #b91c1c;
         margin: 0 0 var(--space-3);
     }
 
@@ -284,8 +285,10 @@
         font-family: var(--font-pixel);
         font-weight: 500;
         font-size: 1.08rem;
-        border: 2px solid #16324f;
-        box-shadow: 0 4px 0 #16324f;
+        background: #15803d;
+        color: #ffffff;
+        border: 2px solid #14532d;
+        box-shadow: 0 4px 0 #14532d;
     }
 
     /* Cozy Docked Right-Side Camera Rail */
@@ -443,10 +446,10 @@
     }
 
     .pip-ctrl-btn--compact {
-        min-block-size: 34px;
-        padding-inline: 10px;
+        min-block-size: 44px;
+        padding-inline: 12px;
         font-family: var(--font-main);
-        font-size: 0.78rem;
+        font-size: 0.82rem;
         font-weight: 700;
         background: #fef9ef;
         box-shadow: 0 2px 0 #16324f;
@@ -514,9 +517,9 @@
     }
 
     .pip-hint-close {
-        min-block-size: 36px;
-        min-inline-size: 36px;
-        padding: 0 8px;
+        min-block-size: 44px;
+        min-inline-size: 44px;
+        padding: 0 10px;
         border: 2px solid #16324f;
         border-radius: 8px;
         background: #fef9ef;
@@ -711,8 +714,16 @@
         color: #16324f;
     }
 
+    .victory-stat-value--xp {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #92400e;
+    }
+
     .victory-stat-value--combo {
-        color: #0284c7;
+        color: #0369a1;
     }
 
     .victory-actions {
@@ -727,8 +738,10 @@
         font-family: var(--font-pixel);
         font-weight: 500;
         font-size: 1.08rem;
-        border: 2px solid #16324f;
-        box-shadow: 0 4px 0 #16324f;
+        background: #15803d;
+        color: #ffffff;
+        border: 2px solid #14532d;
+        box-shadow: 0 4px 0 #14532d;
     }
 
     .victory-cta-secondary {
@@ -742,6 +755,26 @@
 
 @section('content')
 <div class="arcade-shell">
+    {{-- Consistent Portal Murid Navigation --}}
+    <nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
+        <a href="{{ route('learn.hub') }}" class="student-portal-nav__link">
+            <x-sc-icon name="abjad-nombor" :size="18" />
+            <span>Belajar</span>
+        </a>
+        <a href="{{ route('quiz.index') }}" class="student-portal-nav__link">
+            <x-sc-icon name="bintang-kuiz" :size="18" />
+            <span>Kuiz</span>
+        </a>
+        <a href="{{ route('game.index') }}" class="student-portal-nav__link is-active" aria-current="page">
+            <x-sc-icon name="permainan" :size="18" />
+            <span>Permainan</span>
+        </a>
+        <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
+            <x-sc-icon name="pelajar" :size="18" />
+            <span>Profil</span>
+        </a>
+    </nav>
+
     <div class="arcade-hud">
         <div class="arcade-hud-left">
             <a href="{{ route('game.index') }}" class="arcade-back-btn">
@@ -766,7 +799,10 @@
                 @endfor
             </div>
             <span id="hud-combo" class="arcade-readout">0x Kombo</span>
-            <span id="hud-score" class="arcade-readout arcade-readout--xp">+0 XP</span>
+            <span class="arcade-readout arcade-readout--xp">
+                <x-sc-icon name="xp-kilat" :size="18" />
+                <span id="hud-score">+0 XP</span>
+            </span>
             <button type="button" id="btn-pause-toggle" class="arcade-hud-btn" aria-pressed="false" hidden>
                 Jeda
             </button>
@@ -821,7 +857,7 @@
                 </div>
 
                 <video id="hint-video" class="pip-hint-video" muted loop playsinline hidden></video>
-                <img id="hint-img" class="pip-hint-img" alt="" hidden>
+                <img id="hint-img" src="{{ asset('media/icons/icon-kamera-ai.svg') }}" class="pip-hint-img" alt="" hidden>
 
                 <p id="hint-instructions" class="pip-hint-instructions">Tiru gaya ini</p>
 
@@ -877,7 +913,10 @@
     <div class="victory-stats">
         <div>
             <div class="victory-stat-label">Jumlah Skor</div>
-            <div id="victory-score" class="victory-stat-value">+0 XP</div>
+            <div class="victory-stat-value victory-stat-value--xp">
+                <x-sc-icon name="xp-kilat" :size="20" />
+                <span id="victory-score">+0 XP</span>
+            </div>
         </div>
         <div>
             <div class="victory-stat-label">Kombo Tertinggi</div>

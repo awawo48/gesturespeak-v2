@@ -1,271 +1,285 @@
 {{--
-    Kiko - Watak Kartun Penceria Kanak-kanak (Rakan Ceria BIM)
-    Interactive animated SVG mascot with dynamic expressions, particle bursts, & Malay TTS voice!
+    Kiko Pixel — Maskot Rasmi Tunggal Sign Cilik (48x44 GBA/SNES Pixel Art)
+    Uses ONLY the official pixel SVG reactions in public/media/brand/mascot/:
+    happy, celebrate, encourage, coach, poke, speaking.
+    Public JS API (used by learn/* and quiz/*): window.Kiko = { say, celebrate, encourage, randomCheer, speak }
 --}}
 @php
     $kikoStudentName = Auth::guard('student')->check() ? Auth::guard('student')->user()->name : 'Kawan';
     $kikoInitialMood = 'happy';
 
-    if (request()->routeIs('student.login')) {
-        $kikoInitialMsg = 'Hai kawan! Saya Kiko 🐾 Masukkan Kod Murid & PIN untuk kita mula belajar sambil bermain!';
-    } elseif (request()->routeIs('learn.hub')) {
-        $kikoInitialMsg = "Hai {$kikoStudentName}! Pilih mana-mana modul warna-warni di bawah. Kiko akan temankan awak belajar! 🌟";
+    if (request()->routeIs('learn.hub')) {
+        $kikoInitialMsg = "Hai {$kikoStudentName}! Saya Kiko, rakan BIM Sign Cilik. Pilih mana-mana modul di bawah, Kiko temankan awak belajar!";
     } elseif (request()->routeIs('learn.category')) {
         $catName = isset($category) ? $category->name : 'ini';
-        $kikoInitialMsg = "Wah, Modul {$catName}! Klik mana-mana kad isyarat untuk tonton video & kumpul bintang bersama Kiko! ⭐";
+        $kikoInitialMsg = "Wah, Modul {$catName}! Klik mana-mana kad isyarat untuk tonton video dan kumpul bintang bersama Kiko.";
     } elseif (request()->routeIs('learn.sign')) {
         $sWord = isset($sign) ? $sign->word : 'isyarat ini';
-        $kikoInitialMsg = "Jom tiru isyarat \"{$sWord}\"! Buka Kamera AI dan tunjukkan gaya tangan awak pada Kiko ya! 📷🤟";
+        $kikoInitialMsg = "Jom tiru isyarat \"{$sWord}\"! Buka Kamera AI dan tunjukkan gaya tangan awak pada Kiko ya.";
         $kikoInitialMood = 'coach';
     } elseif (request()->routeIs('quiz.index')) {
-        $kikoInitialMsg = "Masa untuk Cabaran Kuiz, {$kikoStudentName}! Jom uji ingatan dan kumpul bintang emas! 🏆✨";
+        $kikoInitialMsg = "Masa untuk Cabaran Kuiz, {$kikoStudentName}! Jom uji ingatan dan kumpul bintang emas!";
         $kikoInitialMood = 'celebrate';
     } elseif (request()->routeIs('quiz.play')) {
-        $kikoInitialMsg = 'Perhatikan video atau gambar dengan teliti... Kiko yakin awak tahu jawapannya! 💡🐾';
+        $kikoInitialMsg = 'Perhatikan video atau gambar dengan teliti... Kiko yakin awak tahu jawapannya!';
         $kikoInitialMood = 'coach';
-    } elseif (request()->routeIs('game.index')) {
-        $kikoInitialMsg = "Selamat datang ke Arked Penembak Buih Bintang, {$kikoStudentName}! Pilih tahap dan sedia di hadapan kamera ya!";
-        $kikoInitialMood = 'celebrate';
     } else {
-        $kikoInitialMsg = "Hai {$kikoStudentName}! Klik Kiko bila-bila masa untuk dapatkan kata semangat! 🌈";
+        $kikoInitialMsg = "Hai {$kikoStudentName}! Tekan Kiko bila-bila masa untuk dapatkan kata semangat.";
     }
+
+    $kikoSprites = [
+        'happy' => asset('media/brand/mascot/kiko-pixel-happy.svg'),
+        'celebrate' => asset('media/brand/mascot/kiko-pixel-celebrate.svg'),
+        'encourage' => asset('media/brand/mascot/kiko-pixel-encourage.svg'),
+        'coach' => asset('media/brand/mascot/kiko-pixel-coach.svg'),
+        'poke' => asset('media/brand/mascot/kiko-pixel-poke.svg'),
+        'speaking' => asset('media/brand/mascot/kiko-pixel-speaking.svg'),
+    ];
 @endphp
 
 <style>
     .kiko-widget {
         position: fixed;
-        right: 18px;
-        bottom: 16px;
+        right: 16px;
+        bottom: 14px;
         z-index: 950;
         display: flex;
         align-items: flex-end;
-        gap: 0.65rem;
+        gap: 0.55rem;
         pointer-events: none;
         font-family: var(--font-main, 'Nunito', sans-serif);
     }
 
-    /* Speech Bubble */
+    /* ---------- Pixel v2 Speech Bubble ---------- */
     .kiko-bubble {
         pointer-events: auto;
         position: relative;
-        max-width: 285px;
+        max-width: 280px;
         background: #ffffff;
-        border: 3px solid var(--secondary);
-        border-radius: 22px 22px 6px 22px;
-        padding: 0.85rem 1rem;
-        box-shadow: 0 12px 28px rgba(15, 34, 56, 0.14);
+        border: 3px solid #16324f;
+        border-radius: 10px;
+        padding: 0.8rem 0.95rem;
+        box-shadow: 0 4px 0 #16324f;
         transform-origin: bottom right;
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+        transition: transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+                    opacity 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+                    border-color 180ms ease,
+                    background-color 180ms ease;
     }
 
     .kiko-widget.minimized .kiko-bubble {
         opacity: 0;
-        transform: scale(0.4) translateY(20px);
+        transform: scale(0.95) translateY(8px);
         pointer-events: none;
         position: absolute;
-        right: 90px;
+        right: 148px;
         bottom: 10px;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .kiko-widget.minimized .kiko-bubble { transform: none; }
+    }
+
     .kiko-bubble.pop {
-        animation: kikoBubblePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: kikoBubblePop 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .kiko-bubble.pop { animation-name: kikoFade; }
     }
 
     .kiko-widget[data-mood="celebrate"] .kiko-bubble {
-        border-color: #f59e0b;
-        background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
-        box-shadow: 0 14px 32px rgba(245, 158, 11, 0.28);
+        border-color: #16324f;
+        background-color: #fffbe0;
     }
 
     .kiko-widget[data-mood="encourage"] .kiko-bubble {
-        border-color: #ec4899;
-        background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 100%);
+        border-color: #047857;
+        background-color: #f0fdf6;
+    }
+
+    .kiko-widget[data-mood="coach"] .kiko-bubble {
+        border-color: #166891;
+        background-color: #f2fbfe;
     }
 
     .kiko-bubble-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.4rem;
+        gap: 0.5rem;
         margin-bottom: 0.35rem;
     }
 
     .kiko-name-tag {
-        font-family: var(--font-display, 'Fredoka', sans-serif);
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--secondary-dark);
-        background: #e0f2fe;
-        padding: 0.12rem 0.55rem;
-        border-radius: 999px;
         display: inline-flex;
         align-items: center;
-        gap: 0.3rem;
+        gap: 0.35rem;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #166891;
     }
 
     .kiko-bubble-actions {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
+        gap: 0.3rem;
     }
 
     .kiko-mini-btn {
-        border: none;
-        background: #f1f5f9;
-        color: #475569;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        font-size: 0.72rem;
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        border: 2px solid #cbd9e8;
+        background: #f8fafc;
+        color: #16324f;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.18s ease;
+        font-size: 0.78rem;
+        transition: transform 140ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 140ms ease, border-color 140ms ease;
     }
 
-    .kiko-mini-btn:hover {
-        background: var(--secondary-dark);
-        color: #fff;
-        transform: scale(1.1);
+    @media (hover: hover) and (pointer: fine) {
+        .kiko-mini-btn:hover { background: #e6f4fe; border-color: #166891; }
+    }
+
+    .kiko-mini-btn:active { transform: scale(0.95); }
+
+    .kiko-mini-btn:focus-visible,
+    .kiko-avatar-wrap:focus-visible {
+        outline: 3px solid #16324f;
+        outline-offset: 3px;
+    }
+
+    .kiko-mini-btn.is-active { background: #166891; color: #ffffff; border-color: #16324f; }
+
+    @media (pointer: coarse) {
+        .kiko-mini-btn { width: 44px; height: 44px; font-size: 0.9rem; }
     }
 
     .kiko-reward-pill {
         display: none;
         margin-bottom: 0.35rem;
-        background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
-        color: #78350f;
-        font-weight: 900;
-        font-size: 0.78rem;
-        padding: 0.2rem 0.65rem;
-        border-radius: 999px;
-        box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+        background: #ffe942;
+        color: #16324f;
+        font-family: var(--font-pixel, 'CutePixel', monospace);
+        font-weight: 500;
+        font-size: 0.86rem;
+        padding: 0.15rem 0.6rem;
+        border-radius: 6px;
+        border: 2px solid #16324f;
     }
+
+    .kiko-reward-pill i { margin-right: 0.25rem; }
 
     .kiko-text {
         font-size: 0.88rem;
-        font-weight: 800;
-        color: #1e293b;
+        font-weight: 700;
+        color: #16324f;
         line-height: 1.42;
         margin: 0;
     }
 
-    /* Mascot Character Stage */
+    /* ---------- Single Pixel Mascot Sprite (Kiko Pixel) ---------- */
     .kiko-avatar-wrap {
         pointer-events: auto;
         position: relative;
-        width: 108px;
-        height: 116px;
+        width: 132px;
+        height: 120px;
+        padding: 0;
+        border: 0;
+        background: none;
+        border-radius: 12px;
         cursor: pointer;
         user-select: none;
+        -webkit-tap-highlight-color: transparent;
         flex-shrink: 0;
-        filter: drop-shadow(0 8px 16px rgba(108, 92, 231, 0.25));
-        transition: transform 0.2s ease;
+        filter: drop-shadow(0 6px 0 rgba(22, 50, 79, 0.22));
+        transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
     }
 
-    .kiko-avatar-wrap:hover {
-        transform: scale(1.06);
+    @media (hover: hover) and (pointer: fine) {
+        .kiko-avatar-wrap:hover { transform: scale(1.04); }
     }
 
-    .kiko-avatar-wrap:active {
-        transform: scale(0.95);
-    }
+    .kiko-avatar-wrap:active { transform: scale(0.96); }
 
-    .kiko-svg {
+    .kiko-pixel-sprite {
         width: 100%;
         height: 100%;
-        overflow: visible;
-        animation: kikoFloat 3.2s ease-in-out infinite;
-    }
-
-    .kiko-widget[data-mood="celebrate"] .kiko-svg {
-        animation: kikoJump 0.65s ease-in-out infinite;
-    }
-
-    /* Tail, Ears, Eyes & Paws Animations */
-    .kiko-tail {
-        transform-origin: 78px 92px;
-        animation: kikoTailWag 2.2s ease-in-out infinite;
-    }
-
-    .kiko-ear-left {
-        transform-origin: 34px 34px;
-        animation: kikoEarTwitch 4.5s ease-in-out infinite;
-    }
-
-    .kiko-ear-right {
-        transform-origin: 76px 34px;
-        animation: kikoEarTwitchR 4.5s ease-in-out infinite;
-    }
-
-    .kiko-eyes-normal {
-        transform-origin: 55px 53px;
-        animation: kikoBlink 4.2s infinite;
-    }
-
-    .kiko-paw-wave {
-        transform-origin: 24px 76px;
-        animation: kikoWave 1.8s ease-in-out infinite;
-    }
-
-    /* Expression State Visibility */
-    .kiko-eyes-happy,
-    .kiko-mouth-big,
-    .kiko-mouth-encourage,
-    .kiko-sparkles,
-    .kiko-heart-badge,
-    .kiko-paws-cheer {
-        display: none;
-    }
-
-    .kiko-widget[data-mood="celebrate"] .kiko-eyes-normal,
-    .kiko-widget[data-mood="celebrate"] .kiko-mouth-normal,
-    .kiko-widget[data-mood="celebrate"] .kiko-paws-normal {
-        display: none;
-    }
-
-    .kiko-widget[data-mood="celebrate"] .kiko-eyes-happy,
-    .kiko-widget[data-mood="celebrate"] .kiko-mouth-big,
-    .kiko-widget[data-mood="celebrate"] .kiko-sparkles,
-    .kiko-widget[data-mood="celebrate"] .kiko-paws-cheer {
         display: block;
+        object-fit: contain;
+        image-rendering: pixelated;
+        transform-origin: center bottom;
+        will-change: transform;
     }
 
-    .kiko-widget[data-mood="encourage"] .kiko-mouth-normal {
-        display: none;
+    .kiko-ground-shadow {
+        position: absolute;
+        left: 50%;
+        bottom: 2px;
+        width: 68px;
+        height: 10px;
+        margin-left: -34px;
+        border-radius: 50%;
+        background: rgba(22, 50, 79, 0.22);
+        pointer-events: none;
+        transform-origin: center;
     }
 
-    .kiko-widget[data-mood="encourage"] .kiko-mouth-encourage,
-    .kiko-widget[data-mood="encourage"] .kiko-heart-badge {
-        display: block;
+    @media (hover: hover) and (pointer: fine) {
+        .kiko-avatar-wrap:hover .kiko-pixel-sprite {
+            transform: translateY(-4px) scale(1.05);
+        }
     }
 
-    .kiko-widget[data-mood="coach"] .kiko-sparkles {
-        display: block;
+    @media (prefers-reduced-motion: no-preference) {
+        .kiko-pixel-sprite {
+            animation: kikoPixelIdle 2.6s ease-in-out infinite;
+        }
+        .kiko-ground-shadow {
+            animation: kikoShadowPulse 2.6s ease-in-out infinite;
+        }
+        .kiko-widget[data-mood="celebrate"] .kiko-pixel-sprite {
+            animation: kikoPixelCelebrate 0.62s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) infinite;
+        }
+        .kiko-widget[data-mood="encourage"] .kiko-pixel-sprite {
+            animation: kikoPixelEncourage 1.8s ease-in-out infinite;
+        }
+        .kiko-widget[data-mood="coach"] .kiko-pixel-sprite {
+            animation: kikoPixelCoach 2.0s ease-in-out infinite;
+        }
+        .kiko-widget.is-speaking .kiko-pixel-sprite {
+            animation: kikoPixelTalk 0.36s ease-in-out infinite;
+        }
+        .kiko-widget.is-poked .kiko-pixel-sprite {
+            animation: kikoPixelPoke 420ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+        }
+        .kiko-widget.minimized .kiko-pixel-sprite,
+        .kiko-widget.minimized .kiko-ground-shadow {
+            animation: none;
+        }
     }
 
-    /* Minimized badge indicator */
     .kiko-peek-dot {
         display: none;
         position: absolute;
-        top: 2px;
-        right: 4px;
-        background: #ff7675;
-        color: #fff;
-        font-size: 0.7rem;
-        font-weight: 900;
-        padding: 0.1rem 0.42rem;
-        border-radius: 999px;
-        border: 2px solid #fff;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
-        animation: kikoPulseDot 1.8s infinite;
+        top: 0;
+        right: 2px;
+        z-index: 2;
+        background: #d63031;
+        color: #ffffff;
+        font-family: var(--font-pixel, 'CutePixel', monospace);
+        font-size: 0.78rem;
+        padding: 0.1rem 0.45rem;
+        border-radius: 6px;
+        border: 2px solid #16324f;
     }
 
-    .kiko-widget.minimized .kiko-peek-dot {
-        display: inline-block;
-    }
+    .kiko-widget.minimized .kiko-peek-dot { display: inline-block; }
 
-    /* Particle Burst Layer */
     .kiko-particles {
         position: absolute;
         inset: -20px;
@@ -275,212 +289,108 @@
 
     .kiko-particle {
         position: absolute;
-        left: 50%;
+        left: 55%;
         top: 45%;
-        font-size: 1.15rem;
+        width: 12px;
+        height: 12px;
         pointer-events: none;
-        animation: kikoParticleFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: kikoParticleFly 0.85s cubic-bezier(0.23, 1, 0.32, 1) forwards;
     }
 
-    @keyframes kikoFloat {
-        0%, 100% { transform: translateY(0px) rotate(0deg); }
-        50% { transform: translateY(-6px) rotate(1.2deg); }
+    @keyframes kikoFade { from { opacity: 0; } }
+    @keyframes kikoBubblePop { from { opacity: 0.6; transform: scale(0.95); } }
+    @keyframes kikoPixelIdle {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        30% { transform: translateY(-6px) rotate(-1.6deg); }
+        65% { transform: translateY(-2px) rotate(1.4deg); }
     }
-
-    @keyframes kikoJump {
-        0%, 100% { transform: translateY(0) scale(1); }
-        45% { transform: translateY(-14px) scale(1.05); }
+    @keyframes kikoShadowPulse {
+        0%, 100% { transform: scaleX(1); opacity: 0.24; }
+        30% { transform: scaleX(0.84); opacity: 0.14; }
+        65% { transform: scaleX(0.94); opacity: 0.2; }
     }
-
-    @keyframes kikoWave {
-        0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(-22deg); }
+    @keyframes kikoPixelCelebrate {
+        0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+        20% { transform: translateY(2px) scale(1.06, 0.93) rotate(-2deg); }
+        55% { transform: translateY(-13px) scale(0.96, 1.05) rotate(3deg); }
+        80% { transform: translateY(-2px) scale(1.03, 0.97) rotate(-1.5deg); }
     }
-
-    @keyframes kikoTailWag {
-        0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(16deg); }
+    @keyframes kikoPixelEncourage {
+        0%, 100% { transform: translateY(0) rotate(-2.2deg); }
+        50% { transform: translateY(-4px) rotate(2.2deg); }
     }
-
-    @keyframes kikoEarTwitch {
-        0%, 86%, 100% { transform: rotate(0deg); }
-        90% { transform: rotate(-8deg); }
-        95% { transform: rotate(4deg); }
+    @keyframes kikoPixelCoach {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        45% { transform: translateY(-3px) rotate(-2.4deg) scale(1.02); }
+        75% { transform: translateY(-1px) rotate(1deg); }
     }
-
-    @keyframes kikoEarTwitchR {
-        0%, 86%, 100% { transform: rotate(0deg); }
-        92% { transform: rotate(8deg); }
-        96% { transform: rotate(-3deg); }
+    @keyframes kikoPixelTalk {
+        0%, 100% { transform: translateY(0) scale(1, 1); }
+        50% { transform: translateY(-4px) scale(1.04, 0.96); }
     }
-
-    @keyframes kikoBlink {
-        0%, 93%, 100% { transform: scaleY(1); }
-        96% { transform: scaleY(0.1); }
+    @keyframes kikoPixelPoke {
+        0% { transform: scale(1, 1); }
+        25% { transform: translateY(3px) scale(1.1, 0.88); }
+        60% { transform: translateY(-14px) scale(0.95, 1.06) rotate(-4deg); }
+        100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
     }
-
-    @keyframes kikoBubblePop {
-        0% { transform: scale(0.75); }
-        70% { transform: scale(1.04); }
-        100% { transform: scale(1); }
-    }
-
-    @keyframes kikoPulseDot {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.15); }
-    }
-
     @keyframes kikoParticleFly {
-        0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
-        100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot)); }
+        0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+        100% { opacity: 0; transform: translate(var(--tx, 20px), var(--ty, -40px)) scale(1.1); }
+    }
+
+    .kiko-widget--hub-inline {
+        display: none;
     }
 
     @media (max-width: 640px) {
-        .kiko-widget {
-            right: 10px;
-            bottom: 10px;
-            gap: 0.4rem;
-        }
-        .kiko-bubble {
-            max-width: 215px;
-            padding: 0.65rem 0.8rem;
-        }
-        .kiko-text {
-            font-size: 0.8rem;
-        }
-        .kiko-avatar-wrap {
-            width: 84px;
-            height: 92px;
-        }
+        .kiko-widget { right: 10px; bottom: 10px; }
+        .kiko-bubble { max-width: 210px; padding: 0.65rem 0.8rem; }
+        .kiko-text { font-size: 0.82rem; }
+        .kiko-avatar-wrap { width: 104px; height: 96px; }
     }
 </style>
 
-<div class="kiko-widget" id="kiko-widget" data-mood="{{ $kikoInitialMood }}">
+<div class="kiko-widget {{ request()->routeIs('learn.hub', 'learn.category', 'learn.sign') ? 'kiko-widget--hub-inline' : '' }}" id="kiko-widget" data-mood="{{ $kikoInitialMood }}">
     {{-- Speech Bubble --}}
-    <div class="kiko-bubble" id="kiko-bubble">
+    <div class="kiko-bubble" id="kiko-bubble" role="status" aria-live="polite">
         <div class="kiko-bubble-header">
-            <span class="kiko-name-tag">🐾 Kiko &bull; Penceria BIM</span>
+            <span class="kiko-name-tag">
+                <x-sc-icon name="mascot" :size="16" />
+                <span>Kiko &middot; Rakan BIM</span>
+            </span>
             <div class="kiko-bubble-actions">
-                <button type="button" class="kiko-mini-btn" id="kiko-btn-speak" title="Dengar suara Kiko">
-                    <i class="fa-solid fa-volume-high"></i>
+                <button type="button" class="kiko-mini-btn" id="kiko-btn-speak" title="Dengar suara Kiko" aria-label="Dengar suara Kiko">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="kiko-mini-btn" id="kiko-btn-cheer" title="Kata semangat baru!">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <button type="button" class="kiko-mini-btn" id="kiko-btn-cheer" title="Kata semangat baru" aria-label="Kata semangat baru">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="kiko-mini-btn" id="kiko-btn-min" title="Kecilkan mesej">
-                    <i class="fa-solid fa-minus"></i>
+                <button type="button" class="kiko-mini-btn" id="kiko-btn-min" title="Kecilkan mesej" aria-label="Kecilkan mesej Kiko">
+                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
-        <div class="kiko-reward-pill" id="kiko-reward-pill">⭐ +3 Bintang!</div>
+        <div class="kiko-reward-pill" id="kiko-reward-pill"><i class="fa-solid fa-star" aria-hidden="true"></i><span id="kiko-reward-text">+3 Bintang</span></div>
         <p class="kiko-text" id="kiko-text">{{ $kikoInitialMsg }}</p>
     </div>
 
-    {{-- Animated SVG Cartoon Character: Kiko the Cheerful BIM Cat --}}
-    <div class="kiko-avatar-wrap" id="kiko-avatar" title="Klik Kiko untuk High-Five & Kata Semangat!">
-        <span class="kiko-peek-dot">Hai! 💬</span>
-        <div class="kiko-particles" id="kiko-particles"></div>
-
-        <svg class="kiko-svg" viewBox="0 0 110 118" xmlns="http://www.w3.org/2000/svg" aria-label="Watak Kartun Kiko">
-            {{-- Fluffy Wagging Tail --}}
-            <g class="kiko-tail">
-                <path d="M76 92 C96 88, 104 68, 94 58 C88 52, 82 62, 84 72 C85 78, 79 84, 74 86 Z" fill="#ffb142" stroke="#cc8e35" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M94 58 C90 54, 85 58, 85 65 C90 66, 95 63, 94 58 Z" fill="#fff7ed"/>
-            </g>
-
-            {{-- Chubby Body & Sign Cilik Scarf --}}
-            <ellipse cx="55" cy="88" rx="27" ry="23" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.4"/>
-            <ellipse cx="55" cy="91" rx="17" ry="16" fill="#fff7ed"/>
-
-            {{-- Cute Sky-Blue BIM Scarf / Collar --}}
-            <path d="M32 72 Q55 83 78 72 L74 80 Q55 89 36 80 Z" fill="#26b0e5" stroke="#0284c7" stroke-width="1.8"/>
-            <polygon points="55,77 57.5,82 63,82.6 58.8,86 60,91.3 55,88.4 50,91.3 51.2,86 47,82.6 52.5,82" fill="#fdcb6e" stroke="#d97706" stroke-width="1.2"/>
-
-            {{-- Normal Paws (Left Paw Waving!) --}}
-            <g class="kiko-paws-normal">
-                <g class="kiko-paw-wave">
-                    <ellipse cx="22" cy="70" rx="8.5" ry="11" transform="rotate(-25 22 70)" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.2"/>
-                    <circle cx="19" cy="66" r="3" fill="#ff9ff3" opacity="0.7"/>
-                </g>
-                <ellipse cx="83" cy="84" rx="8" ry="10" transform="rotate(15 83 84)" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.2"/>
-            </g>
-
-            {{-- Cheering Paws Raised High (Celebrate Mood) --}}
-            <g class="kiko-paws-cheer">
-                <ellipse cx="20" cy="56" rx="8.5" ry="12" transform="rotate(-38 20 56)" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.2"/>
-                <ellipse cx="90" cy="56" rx="8.5" ry="12" transform="rotate(38 90 56)" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.2"/>
-            </g>
-
-            {{-- Ears --}}
-            <g class="kiko-ear-left">
-                <path d="M24 40 L19 13 L43 26 Z" fill="#ffb142" stroke="#cc8e35" stroke-width="2.4" stroke-linejoin="round"/>
-                <path d="M26 36 L23 19 L39 28 Z" fill="#ff9ff3"/>
-            </g>
-            <g class="kiko-ear-right">
-                <path d="M86 40 L91 13 L67 26 Z" fill="#ffb142" stroke="#cc8e35" stroke-width="2.4" stroke-linejoin="round"/>
-                <path d="M84 36 L87 19 L71 28 Z" fill="#ff9ff3"/>
-            </g>
-
-            {{-- Round Cute Head --}}
-            <ellipse cx="55" cy="49" rx="33" ry="28" fill="#ffbe76" stroke="#cc8e35" stroke-width="2.5"/>
-
-            {{-- Forehead Tabby Stripes --}}
-            <path d="M55 22 L55 30 M47 24 L49 30 M63 24 L61 30" stroke="#e58e26" stroke-width="2.8" stroke-linecap="round"/>
-
-            {{-- Cream Muzzle Patch --}}
-            <ellipse cx="55" cy="57" rx="18" ry="12" fill="#fff7ed"/>
-
-            {{-- Rosy Cheeks --}}
-            <ellipse cx="31" cy="57" rx="6" ry="3.8" fill="#ff7675" opacity="0.55"/>
-            <ellipse cx="79" cy="57" rx="6" ry="3.8" fill="#ff7675" opacity="0.55"/>
-
-            {{-- Whiskers --}}
-            <path d="M18 52 L28 54 M17 58 L28 58 M92 52 L82 54 M93 58 L82 58" stroke="#b37428" stroke-width="1.8" stroke-linecap="round"/>
-
-            {{-- Eyes: Normal Glossy Anime Eyes --}}
-            <g class="kiko-eyes-normal">
-                <circle cx="41" cy="48" r="6.2" fill="#2d3436"/>
-                <circle cx="39" cy="45.8" r="2.3" fill="#ffffff"/>
-                <circle cx="43" cy="50.5" r="1.1" fill="#ffffff"/>
-
-                <circle cx="69" cy="48" r="6.2" fill="#2d3436"/>
-                <circle cx="67" cy="45.8" r="2.3" fill="#ffffff"/>
-                <circle cx="71" cy="50.5" r="1.1" fill="#ffffff"/>
-            </g>
-
-            {{-- Eyes: Happy Crescent ^ ^ (Celebrate Mood) --}}
-            <g class="kiko-eyes-happy">
-                <path d="M34 49 Q41 41 48 49" fill="none" stroke="#2d3436" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M62 49 Q69 41 76 49" fill="none" stroke="#2d3436" stroke-width="3.2" stroke-linecap="round"/>
-            </g>
-
-            {{-- Cute Pink Triangle Nose --}}
-            <polygon points="55,54 51.5,50.5 58.5,50.5" fill="#ff6b81"/>
-
-            {{-- Mouth: Normal Cute Cat Smile --}}
-            <path class="kiko-mouth-normal" d="M48 58 Q51.5 62.5 55 58 Q58.5 62.5 62 58" fill="none" stroke="#2d3436" stroke-width="2.3" stroke-linecap="round"/>
-
-            {{-- Mouth: Big Joyful Open Laugh (Celebrate Mood) --}}
-            <g class="kiko-mouth-big">
-                <path d="M46 57 Q55 70 64 57 Z" fill="#d63031" stroke="#2d3436" stroke-width="2"/>
-                <ellipse cx="55" cy="62" rx="5" ry="2.8" fill="#ff7675"/>
-            </g>
-
-            {{-- Mouth: Encouraging Warm Smile --}}
-            <path class="kiko-mouth-encourage" d="M47 58 Q55 65 63 58" fill="none" stroke="#2d3436" stroke-width="2.6" stroke-linecap="round"/>
-
-            {{-- Floating Sparkles (Celebrate / Coach) --}}
-            <g class="kiko-sparkles">
-                <polygon points="14,22 16,27 21,29 16,31 14,36 12,31 7,29 12,27" fill="#fdcb6e"/>
-                <polygon points="96,18 97.8,22 102,23.8 97.8,25.5 96,30 94.2,25.5 90,23.8 94.2,22" fill="#00cec9"/>
-            </g>
-
-            {{-- Floating Support Heart (Encourage Mood) --}}
-            <g class="kiko-heart-badge">
-                <path d="M93 30 C93 26, 87 26, 87 30 C87 26, 81 26, 81 30 C81 35, 87 39, 87 39 C87 39, 93 35, 93 30 Z" fill="#ff6b81"/>
-            </g>
-        </svg>
-    </div>
+    {{-- Single Official Pixel Mascot (Kiko Pixel 48x44) --}}
+    <button type="button" class="kiko-avatar-wrap" id="kiko-avatar" aria-label="Tekan Kiko untuk kata semangat" title="Tekan Kiko untuk kata semangat">
+        <span class="kiko-peek-dot" aria-hidden="true">Hai</span>
+        <span class="kiko-particles" id="kiko-particles" aria-hidden="true"></span>
+        <span class="kiko-ground-shadow" aria-hidden="true"></span>
+        <img
+            id="kiko-pixel-img"
+            class="kiko-pixel-sprite"
+            src="{{ $kikoSprites[$kikoInitialMood] ?? $kikoSprites['happy'] }}"
+            alt=""
+            aria-hidden="true"
+            width="132"
+            height="120"
+            decoding="async"
+        >
+    </button>
 </div>
 
 <script>
@@ -489,7 +399,9 @@
         const bubble = document.getElementById('kiko-bubble');
         const textEl = document.getElementById('kiko-text');
         const rewardPill = document.getElementById('kiko-reward-pill');
+        const rewardText = document.getElementById('kiko-reward-text');
         const avatar = document.getElementById('kiko-avatar');
+        const spriteImg = document.getElementById('kiko-pixel-img');
         const particlesBox = document.getElementById('kiko-particles');
         const btnSpeak = document.getElementById('kiko-btn-speak');
         const btnCheer = document.getElementById('kiko-btn-cheer');
@@ -497,18 +409,49 @@
 
         if (!widget || !textEl) return;
 
+        const SPRITES = @json($kikoSprites);
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const COLORS = {
+            party: ['#ffe942', '#58caf3', '#26b0e5', '#28c76f', '#ff8fa3'],
+            soft: ['#28c76f', '#58caf3', '#ff8fa3'],
+            spark: ['#ffe942', '#58caf3'],
+        };
+
         const studentName = @json($kikoStudentName);
         const cheerLines = [
-            { text: `High-five, ${studentName}! Awak memang rajin belajar Bahasa Isyarat hari ini! 🙌🌟`, mood: 'celebrate' },
-            { text: 'Tip Kiko: Senyuman dan mimik muka buat isyarat BIM awak jauh lebih jelas! 😊✨', mood: 'coach' },
-            { text: 'Jangan risau kalau tersilap! Praktis sikit-sikit, lama-lama jadi juara BIM! 💪💖', mood: 'encourage' },
-            { text: 'Setiap isyarat baru yang awak kuasai beri 3 bintang emas! Jom kumpul banyak-banyak! ⭐', mood: 'happy' },
-            { text: `Kiko bangga sangat dengan usaha ${studentName}! Teruskan semangat hebat awak! 🎉🐾`, mood: 'celebrate' },
-            { text: 'Tahukah awak? Tangan yang terang di tengah kamera memudahkan AI membaca jari awak! 📷✋', mood: 'coach' },
-            { text: 'Yay! Belajar Bahasa Isyarat membolehkan kita berkawan dengan semua orang! 🌈🤟', mood: 'happy' },
+            { text: `Hebat, ${studentName}. Awak memang rajin belajar Bahasa Isyarat hari ini.`, mood: 'celebrate' },
+            { text: 'Tip Kiko: Senyuman dan mimik muka buat isyarat BIM awak jauh lebih jelas.', mood: 'coach' },
+            { text: 'Jangan risau kalau tersilap. Praktis sikit-sikit, lama-lama jadi juara BIM.', mood: 'encourage' },
+            { text: 'Setiap isyarat baru yang awak kuasai beri 3 bintang emas. Jom kumpul banyak-banyak.', mood: 'happy' },
+            { text: `Bip bip. Kiko bangga dengan usaha ${studentName}. Teruskan semangat hebat awak.`, mood: 'celebrate' },
+            { text: 'Tangan yang terang di tengah kamera memudahkan AI membaca jari awak.', mood: 'coach' },
+            { text: 'Belajar Bahasa Isyarat membolehkan kita berkawan dengan semua orang.', mood: 'happy' },
         ];
         let cheerIdx = 0;
         let moodResetTimer = null;
+        let pokeTimer = null;
+
+        function syncSprite() {
+            let key = widget.dataset.mood || 'happy';
+            if (widget.classList.contains('is-poked')) {
+                key = 'poke';
+            } else if (widget.classList.contains('is-speaking')) {
+                key = 'speaking';
+            }
+            const nextSrc = SPRITES[key] || SPRITES.happy;
+            if (spriteImg && spriteImg.getAttribute('src') !== nextSrc) {
+                spriteImg.setAttribute('src', nextSrc);
+            }
+            const hubSprite = document.getElementById('hub-kiko-sprite');
+            if (hubSprite) {
+                if (hubSprite.getAttribute('src') !== nextSrc) {
+                    hubSprite.setAttribute('src', nextSrc);
+                }
+                hubSprite.classList.remove('is-hopping');
+                void hubSprite.offsetWidth;
+                hubSprite.classList.add('is-hopping');
+            }
+        }
 
         try {
             if (sessionStorage.getItem('gs_kiko_min') === '1') {
@@ -521,30 +464,41 @@
             try { sessionStorage.setItem('gs_kiko_min', min ? '1' : '0'); } catch {}
         }
 
-        function spawnParticles(emojis = ['⭐', '🌟', '✨', '🎉', '💖'], count = 12) {
-            if (!particlesBox) return;
+        function spawnParticles(colors = COLORS.party, count = 10) {
+            if (!particlesBox || reduceMotion.matches) return;
             for (let i = 0; i < count; i++) {
-                const span = document.createElement('span');
-                span.className = 'kiko-particle';
-                span.textContent = emojis[i % emojis.length];
+                const star = document.createElement('span');
+                star.className = 'kiko-particle';
+                star.style.background = colors[i % colors.length];
                 const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
-                const dist = 48 + Math.random() * 44;
-                span.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
-                span.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 18)}px`);
-                span.style.setProperty('--rot', `${Math.round(Math.random() * 90 - 45)}deg`);
-                particlesBox.appendChild(span);
-                setTimeout(() => span.remove(), 1000);
+                const dist = 42 + Math.random() * 34;
+                star.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+                star.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 16)}px`);
+                particlesBox.appendChild(star);
+                setTimeout(() => star.remove(), 900);
             }
+        }
+
+        function poke() {
+            clearTimeout(pokeTimer);
+            widget.classList.remove('is-poked');
+            void widget.offsetWidth;
+            widget.classList.add('is-poked');
+            syncSprite();
+            pokeTimer = setTimeout(() => {
+                widget.classList.remove('is-poked');
+                syncSprite();
+            }, 650);
         }
 
         const ttsBaseUrl = @json(route('tts.speak'));
         const kikoAudio = new Audio();
-        kikoAudio.preload = 'auto';
+        kikoAudio.preload = 'none';
 
         function setSpeakingUi(active) {
-            if (!btnSpeak) return;
-            btnSpeak.style.background = active ? '#0284c7' : '';
-            btnSpeak.style.color = active ? '#ffffff' : '';
+            widget.classList.toggle('is-speaking', active);
+            btnSpeak?.classList.toggle('is-active', active);
+            syncSprite();
         }
 
         kikoAudio.addEventListener('playing', () => setSpeakingUi(true));
@@ -562,34 +516,43 @@
             const voices = window.speechSynthesis.getVoices();
             const myVoice = voices.find(v => v.lang.startsWith('ms') || v.lang.startsWith('id') || v.lang.includes('Malay'));
             if (myVoice) utter.voice = myVoice;
+            utter.onstart = () => setSpeakingUi(true);
+            utter.onend = () => setSpeakingUi(false);
+            utter.onerror = () => setSpeakingUi(false);
             window.speechSynthesis.speak(utter);
         }
+
+        let speakReqId = 0;
 
         function speakKiko(text) {
             if (!text) return;
             const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '').trim();
             if (!clean) return;
 
+            const reqId = ++speakReqId;
+            let fellBack = false;
+            const triggerFallback = () => {
+                if (reqId !== speakReqId || fellBack) return;
+                fellBack = true;
+                fallbackBrowserSpeak(clean);
+            };
+
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
             }
 
-            try {
-                kikoAudio.pause();
-            } catch {}
+            try { kikoAudio.pause(); } catch {}
 
             setSpeakingUi(true);
             const url = `${ttsBaseUrl}?text=${encodeURIComponent(clean)}`;
-            kikoAudio.onerror = () => fallbackBrowserSpeak(clean);
+            kikoAudio.onerror = triggerFallback;
             kikoAudio.src = url;
 
-            // Calling play() synchronously inside the click stack preserves browser autoplay permission
             const playPromise = kikoAudio.play();
             if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(err => {
                     if (err && err.name === 'AbortError') return;
-                    console.warn('Audio playback notice, using speechSynthesis fallback:', err);
-                    fallbackBrowserSpeak(clean);
+                    triggerFallback();
                 });
             }
         }
@@ -600,11 +563,16 @@
                 setMinimized(false);
             }
             widget.dataset.mood = mood;
+            syncSprite();
             textEl.textContent = message;
+            const hubQuote = document.getElementById('hub-kiko-quote');
+            if (hubQuote) {
+                hubQuote.textContent = message;
+            }
 
             if (rewardPill) {
                 if (opts.rewardText) {
-                    rewardPill.textContent = opts.rewardText;
+                    if (rewardText) rewardText.textContent = opts.rewardText;
                     rewardPill.style.display = 'inline-block';
                 } else {
                     rewardPill.style.display = 'none';
@@ -622,20 +590,21 @@
             if (opts.duration && opts.duration > 0) {
                 moodResetTimer = setTimeout(() => {
                     widget.dataset.mood = 'happy';
+                    syncSprite();
                     if (rewardPill) rewardPill.style.display = 'none';
                 }, opts.duration);
             }
         }
 
         function celebrate(message, opts = {}) {
-            const rewardText = opts.stars > 0 ? `🌟 +${opts.stars} Bintang Diperoleh!` : (opts.rewardText || null);
+            const reward = opts.stars > 0 ? `+${opts.stars} Bintang Diperoleh` : (opts.rewardText || null);
             say(message, 'celebrate', {
                 openBubble: true,
-                rewardText,
+                rewardText: reward,
                 autoSpeak: Boolean(opts.autoSpeak),
                 duration: opts.duration || 5500,
             });
-            spawnParticles(['🌟', '⭐', '🎉', '✨', '🥳', '💖'], 16);
+            spawnParticles(COLORS.party, 14);
         }
 
         function encourage(message, opts = {}) {
@@ -644,20 +613,21 @@
                 autoSpeak: Boolean(opts.autoSpeak),
                 duration: opts.duration || 4500,
             });
-            spawnParticles(['💪', '💖', '✨', '🌈'], 7);
+            spawnParticles(COLORS.soft, 7);
         }
 
         function randomCheer(autoSpeak = false) {
             const item = cheerLines[cheerIdx % cheerLines.length];
             cheerIdx++;
             say(item.text, item.mood, { openBubble: true, autoSpeak, duration: 5000 });
-            spawnParticles(['⭐', '✨', '🐾', '💖'], 9);
+            spawnParticles(COLORS.spark, 8);
         }
 
         avatar.addEventListener('click', () => {
+            poke();
             if (widget.classList.contains('minimized')) {
                 setMinimized(false);
-                spawnParticles(['🐾', '✨', '⭐'], 6);
+                spawnParticles(COLORS.spark, 6);
                 speakKiko(textEl.textContent);
             } else {
                 randomCheer(true);
@@ -672,7 +642,7 @@
         btnSpeak?.addEventListener('click', e => {
             e.stopPropagation();
             speakKiko(textEl.textContent);
-            spawnParticles(['🔊', '🎵', '✨'], 5);
+            spawnParticles(COLORS.spark, 5);
         });
 
         btnMin?.addEventListener('click', e => {
@@ -683,4 +653,3 @@
         window.Kiko = { say, celebrate, encourage, randomCheer, speak: speakKiko };
     })();
 </script>
-

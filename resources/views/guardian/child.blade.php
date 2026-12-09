@@ -1,61 +1,9 @@
-@extends('layouts.app', ['title' => 'Laporan Kemajuan: '.$child->name])
+@extends('layouts.app', ['title' => 'Laporan Kemajuan: '.$child->name.' - Sign Cilik'])
 
 @push('styles')
 <style>
     .print-only {
         display: none;
-    }
-
-    .progress-view-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1.2rem;
-    }
-
-    .progress-view-toggle {
-        display: inline-flex;
-        align-items: center;
-        padding: 3px;
-        background: #f8fafc;
-        border: 2px solid #132f4c;
-        border-radius: 10px;
-        gap: 4px;
-    }
-
-    .progress-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        min-height: 36px;
-        border: none;
-        border-radius: 7px;
-        background: transparent;
-        color: #132f4c;
-        font-family: var(--font-main);
-        font-weight: 700;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-    }
-
-    .progress-toggle-btn:active {
-        transform: scale(0.97);
-    }
-
-    .progress-toggle-btn.is-active {
-        background: #132f4c;
-        color: #ffffff;
-    }
-
-    .progress-chart-wrap {
-        position: relative;
-        height: 290px;
-        width: 100%;
-        padding: 0.5rem 0.25rem;
     }
 
     @media print {
@@ -94,7 +42,8 @@
             margin: 0 !important;
         }
 
-        .card {
+        .card,
+        .sc-quiet-card {
             box-shadow: none !important;
             border: 1px solid #cbd5e1 !important;
             padding: 0.9rem 1.1rem !important;
@@ -103,20 +52,23 @@
             page-break-inside: avoid;
         }
 
-        .print-grid-2 {
+        .print-grid-2,
+        .sc-report-two-col {
             display: grid !important;
             grid-template-columns: 1fr 1fr !important;
             gap: 0.8rem !important;
         }
 
-        .print-metrics-row {
+        .print-metrics-row,
+        .sc-report-metrics {
             display: grid !important;
             grid-template-columns: 1fr 1.8fr !important;
             gap: 0.9rem !important;
             margin-bottom: 0.9rem !important;
         }
 
-        .progress-track {
+        .progress-track,
+        .sc-progress-bar {
             background: #e2e8f0 !important;
             border: 1px solid #cbd5e1 !important;
         }
@@ -144,12 +96,12 @@
                     datasets: [{
                         label: 'Bilangan Latihan Isyarat',
                         data: data,
-                        borderColor: '#0284c7',
-                        backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                        borderColor: '#0369a1',
+                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
                         borderWidth: 3,
                         fill: true,
                         tension: 0.35,
-                        pointBackgroundColor: '#0284c7',
+                        pointBackgroundColor: '#16324f',
                         pointRadius: 4,
                     }]
                 },
@@ -168,87 +120,6 @@
                 }
             });
         }
-
-        // Toggle Senarai <-> Graf untuk Kemajuan Modul Murid
-        const toggleBtns = Array.from(document.querySelectorAll('[data-progress-view]'));
-        const listPanel = document.getElementById('progress-view-list');
-        const chartPanel = document.getElementById('progress-view-chart');
-        const modCtx = document.getElementById('moduleProgressChart');
-        let modChart = null;
-        const catData = @json($summary['categories']);
-
-        const initModuleChart = () => {
-            if (modChart || !modCtx || typeof Chart === 'undefined') return;
-            modChart = new Chart(modCtx, {
-                type: 'bar',
-                data: {
-                    labels: catData.map(c => c.name),
-                    datasets: [{
-                        label: 'Penguasaan (%)',
-                        data: catData.map(c => c.percent),
-                        backgroundColor: catData.map(c => c.color || '#38bdf8'),
-                        borderColor: '#132f4c',
-                        borderWidth: 2,
-                        borderRadius: 8,
-                        maxBarThickness: 56,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => {
-                                    const item = catData[ctx.dataIndex];
-                                    return `${item.percent}% (${item.done}/${item.total} isyarat)`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: {
-                                stepSize: 25,
-                                callback: (v) => v + '%',
-                                color: '#475569',
-                                font: { weight: '700' }
-                            },
-                            grid: { color: '#e2e8f0' }
-                        },
-                        x: {
-                            ticks: { color: '#132f4c', font: { weight: '700' } },
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-        };
-
-        const setProgressView = (mode) => {
-            const isChart = mode === 'chart';
-            if (listPanel) listPanel.hidden = isChart;
-            if (chartPanel) chartPanel.hidden = !isChart;
-            toggleBtns.forEach(btn => {
-                const active = btn.dataset.progressView === mode;
-                btn.classList.toggle('is-active', active);
-                btn.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            if (isChart) initModuleChart();
-            try { localStorage.setItem('sc_child_progress_view', mode); } catch {}
-        };
-
-        toggleBtns.forEach(btn => {
-            btn.addEventListener('click', () => setProgressView(btn.dataset.progressView));
-        });
-
-        try {
-            const saved = localStorage.getItem('sc_child_progress_view');
-            if (saved === 'chart') setProgressView('chart');
-        } catch {}
     });
 </script>
 @endpush
@@ -257,115 +128,145 @@
 @php
     $isTeacher = Auth::user()->isTeacher();
     $canEditProfile = $isCreator || Auth::user()->isParent();
+    $overallPct = (int) ($summary['overall'] ?? 0);
+    $overallDone = $overallPct >= 100;
 @endphp
 
 {{-- PRINT-ONLY OFFICIAL REPORT LETTERHEAD --}}
-<div class="print-only" style="border-bottom: 3px solid #0984e3; padding-bottom: 0.8rem; margin-bottom: 1rem;">
+<div class="print-only" style="border-bottom: 3px solid #16324f; padding-bottom: 0.8rem; margin-bottom: 1rem;">
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
         <div>
-            <div style="font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; color: #0984e3;">
-                🤟 GestureSpeak V2 &bull; Sistem Pembelajaran Bahasa Isyarat Malaysia (BIM)
+            <div style="font-size: 0.82rem; font-weight: 700; color: #166891;">
+                Sign Cilik &bull; Sistem Pembelajaran Bahasa Isyarat Malaysia (BIM)
             </div>
             <h1 style="font-size: 1.55rem; margin: 0.15rem 0 0; color: #0f172a;">
-                LAPORAN PRESTASI &amp; PENGUASAAN MURID
+                Laporan Prestasi &amp; Penguasaan Murid
             </h1>
         </div>
         <div style="text-align: right; font-size: 0.8rem; color: #475569;">
-            <div><strong>Tarikh Cetakan:</strong> {{ now()->format('d/m/Y, h:i A') }}</div>
-            <div><strong>Dicetak Oleh:</strong> {{ Auth::user()->name }} ({{ $isTeacher ? 'Guru' : 'Ibu Bapa' }})</div>
+            <div><strong>Tarikh cetakan:</strong> {{ now()->format('d/m/Y, h:i A') }}</div>
+            <div><strong>Dicetak oleh:</strong> {{ Auth::user()->name }} ({{ $isTeacher ? 'Guru' : 'Ibu Bapa' }})</div>
         </div>
     </div>
 </div>
 
-<div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem;">
-    <a href="{{ route('guardian.dashboard') }}" style="color: var(--primary); font-weight: 800; font-size: 0.95rem;">
-        <i class="fa-solid fa-arrow-left"></i> Kembali ke {{ $isTeacher ? 'Portal Kelas' : 'Portal Ibu Bapa' }}
+@if($isTeacher)
+    <nav class="sc-guru-nav no-print" aria-label="Navigasi Portal Guru">
+        <a href="{{ route('guardian.dashboard') }}" class="sc-guru-nav__item is-active">
+            <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> Kelas Saya
+        </a>
+        <a href="{{ route('guardian.exercises.index') }}" class="sc-guru-nav__item">
+            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Tugasan
+        </a>
+        <a href="{{ route('guardian.exercises.index') }}#keputusan" class="sc-guru-nav__item">
+            <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Keputusan
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#notifikasi-guru" class="sc-guru-nav__item">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i> Notifikasi
+        </a>
+        <a href="{{ route('guardian.dashboard') }}?modal=link" class="sc-guru-nav__item">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Murid
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#slip-kod" class="sc-guru-nav__item">
+            <i class="fa-solid fa-id-card" aria-hidden="true"></i> Slip Kod
+        </a>
+        <a href="{{ route('guardian.dashboard') }}#profil-guru" class="sc-guru-nav__item">
+            <i class="fa-solid fa-user-tie" aria-hidden="true"></i> Profil
+        </a>
+    </nav>
+@endif
+
+<div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <a href="{{ route('guardian.dashboard') }}" class="sc-back-link">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke {{ $isTeacher ? 'Portal Kelas' : 'Portal Ibu Bapa' }}
     </a>
 
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm" style="background: #0984e3;">
-        <i class="fa-solid fa-print"></i> Cetak / Simpan PDF Laporan
+    <button type="button" onclick="window.print()" class="btn sc-btn-sky btn-sm">
+        <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak / simpan PDF laporan
     </button>
 </div>
 
 {{-- CHILD PROFILE BANNER --}}
-<div class="card" style="margin-bottom: 2rem; border-top: 5px solid {{ $isTeacher ? '#0984e3' : 'var(--primary)' }}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-    <div style="display: flex; align-items: center; gap: 1.2rem;">
-        <span style="font-size: 3.5rem; background: #f0edff; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-            {{ $child->avatarEmoji() }}
-        </span>
-        <div>
-            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-                <h1 style="font-size: 2rem; margin: 0;">{{ $child->name }}</h1>
-                <div class="star-pill">⭐ {{ $child->stars }} Bintang</div>
+<section class="sc-quiet-card" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
+        <x-sc-avatar :student="$child" :size="60" class="sc-child-avatar sc-child-avatar--lg" />
+        <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h1 class="sc-portal-header__title">{{ $child->name }}</h1>
+                <div class="sc-star-badge">
+                    <x-sc-icon name="bintang-kuiz" :size="18" />
+                    <span>{{ $child->stars }} bintang</span>
+                </div>
             </div>
-            <div style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.2rem;">
-                Kod Murid: <strong style="color: var(--primary);">{{ $child->student_code }}</strong> &bull;
-                Umur: <strong>{{ $child->age ?? '-' }} Tahun</strong>
+            <div style="color: var(--text-muted); font-size: 0.94rem; margin-top: 4px;">
+                Kod murid: <strong class="sc-num-pixel" style="color: var(--primary);">{{ $child->student_code }}</strong> &bull;
+                Umur: <strong>{{ $child->age ?? '-' }} tahun</strong>
                 @if($child->creator)
                     &bull; Didaftar oleh: <strong>{{ $child->creator->name }}</strong>
                 @endif
             </div>
 
             {{-- LINKED GUARDIANS PILLS --}}
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-                <span style="font-size: 0.8rem; color: var(--text-muted); align-self: center;">Akses Bersama:</span>
+            <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Akses bersama:</span>
                 @foreach($child->guardians as $g)
                     <span class="role-badge {{ $g->role }}">
-                        <i class="fa-solid fa-user-check"></i> {{ $g->name }} ({{ $g->role === 'teacher' ? 'Guru' : 'Ibu Bapa' }})
+                        <i class="fa-solid fa-user-check" aria-hidden="true"></i> {{ $g->name }} ({{ $g->role === 'teacher' ? 'Guru' : 'Ibu Bapa' }})
                     </span>
                 @endforeach
             </div>
         </div>
     </div>
 
-    <div class="no-print" style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-        <form action="{{ route('guardian.child.start', $child) }}" method="POST">
+    <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <form action="{{ route('guardian.child.start', $child) }}" method="POST" style="margin: 0;">
             @csrf
-            <button type="submit" class="btn btn-accent">
-                <i class="fa-solid fa-play"></i> Buka Mod Murid
+            <button type="submit" class="btn sc-btn-green">
+                <i class="fa-solid fa-play" aria-hidden="true"></i> Buka mod murid
             </button>
         </form>
 
         @if($canEditProfile)
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('modal-edit-child').style.display='flex'">
-                <i class="fa-solid fa-key"></i> Urus Profil / Reset PIN
+            <button type="button" id="urus-profil" class="btn sc-btn-sky" onclick="document.getElementById('modal-edit-child').style.display='flex'">
+                <i class="fa-solid fa-key" aria-hidden="true"></i> Urus profil / reset PIN
             </button>
         @endif
 
-        <form action="{{ route('guardian.child.unlink', $child) }}" method="POST" onsubmit="return confirm('Nyahpautkan murid ini dari akaun anda? (Profil murid kekal disimpan)')">
+        <form action="{{ route('guardian.child.unlink', $child) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Nyahpautkan murid ini dari akaun anda? (Profil murid kekal disimpan)')">
             @csrf
             @method('DELETE')
-            <button type="submit" class="btn btn-outline" style="color: #d46b08; border-color: #d46b08;" title="Nyahpautkan dari akaun anda">
-                <i class="fa-solid fa-unlink"></i> Nyahpaut
+            <button type="submit" class="btn sc-btn-gold-outline" title="Nyahpautkan dari akaun anda">
+                <i class="fa-solid fa-unlink" aria-hidden="true"></i> Nyahpaut
             </button>
         </form>
 
         @if($isCreator)
-            <form action="{{ route('guardian.child.destroy', $child) }}" method="POST" onsubmit="return confirm('AMARAN: Padam profil {{ $child->name }} dan semua rekod kemajuannya secara kekal?')">
+            <form action="{{ route('guardian.child.destroy', $child) }}" method="POST" style="margin: 0;" onsubmit="return confirm('AMARAN: Padam profil {{ $child->name }} dan semua rekod kemajuannya secara kekal?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" title="Padam profil murid sepenuhnya">
-                    <i class="fa-solid fa-trash"></i> Padam Profil
+                <button type="submit" class="btn sc-btn-danger-outline" title="Padam profil murid sepenuhnya">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Padam profil
                 </button>
             </form>
         @endif
     </div>
-</div>
+</section>
 
 {{-- ROLE-SPECIFIC PANEL: TEACHER FEEDBACK FORM (NO-PRINT) --}}
 @if($isTeacher)
-    <div class="card no-print" style="margin-bottom: 2rem; border-left: 5px solid #0984e3; background: #f8fbff;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+    <section id="ulasan-guru" class="sc-quiet-card no-print" style="margin-bottom: 24px; background: #f8fbff;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
             <div>
-                <h3 style="font-size: 1.25rem; margin: 0; color: #0984e3;">
-                    <i class="fa-solid fa-chalkboard-user"></i> Ulasan Guru &amp; Tugasan Mingguan (Kerja Rumah)
-                </h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0;">
+                <h2 class="sc-section-heading" style="margin-bottom: 4px; color: var(--secondary-text);">
+                    <x-sc-icon name="guru" :size="24" />
+                    <span>Ulasan guru &amp; tugasan mingguan</span>
+                </h2>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 62ch;">
                     Ulasan dan modul sasaran di bawah akan dipaparkan terus di Portal Ibu Bapa, Pusat Pembelajaran {{ $child->name }}, dan pada cetakan laporan rasmi.
                 </p>
             </div>
             @if($child->teacher_note_updated_at)
-                <span style="font-size: 0.8rem; color: var(--text-muted);">
+                <span style="font-size: 0.82rem; color: var(--text-muted);">
                     Dikemas kini: {{ $child->teacher_note_updated_at->format('d/m/Y, h:i A') }}
                 </span>
             @endif
@@ -373,49 +274,51 @@
 
         <form action="{{ route('guardian.child.note', $child) }}" method="POST">
             @csrf
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px;">
                 <div>
-                    <label class="form-label" for="assigned_category_id">📌 Modul Sasaran / Kerja Rumah Minggu Ini:</label>
+                    <label class="form-label" for="assigned_category_id">Modul sasaran / kerja rumah minggu ini</label>
                     <select id="assigned_category_id" name="assigned_category_id" class="form-select">
-                        <option value="">-- Tiada Tugasan Khusus --</option>
+                        <option value="">-- Tiada tugasan khusus --</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ (int) $child->assigned_category_id === (int) $cat->id ? 'selected' : '' }}>
-                                {{ $cat->icon }} {{ $cat->name }}
+                                {{ $cat->name }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label class="form-label" for="teacher_note">💬 Nota / Maklum Balas untuk Ibu Bapa:</label>
+                    <label class="form-label" for="teacher_note">Nota / maklum balas untuk ibu bapa</label>
                     <textarea id="teacher_note" name="teacher_note" rows="2" class="form-input" placeholder="Contoh: {{ $child->name }} sudah mahir abjad A-F. Mohon ibu bapa bantu latih isyarat Keluarga di rumah.">{{ old('teacher_note', $child->teacher_note) }}</textarea>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-sm" style="background: #0984e3;">
-                <i class="fa-solid fa-paper-plane"></i> Simpan Ulasan &amp; Hantar ke Ibu Bapa
+            <button type="submit" class="btn sc-btn-green btn-sm">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Simpan ulasan &amp; hantar ke ibu bapa
             </button>
         </form>
-    </div>
+    </section>
 @endif
 
 {{-- READ-ONLY TEACHER REVIEW CARD (VISIBLE TO PARENTS ON SCREEN + ALWAYS VISIBLE ON PRINT) --}}
-<div class="card {{ $isTeacher ? 'print-only' : '' }}" style="margin-bottom: 2rem; border-left: 5px solid #0984e3; background: #f8fbff;">
-    <h3 style="font-size: 1.2rem; margin: 0 0 0.6rem; color: #0984e3;">
-        <i class="fa-solid fa-school"></i> Ulasan Guru Sekolah &amp; Fokus Latihan
-    </h3>
+<section class="sc-quiet-card {{ $isTeacher ? 'print-only' : '' }}" style="margin-bottom: 24px; background: #f8fbff;">
+    <h2 class="sc-section-heading" style="color: var(--sc-sky); margin-bottom: 12px;">
+        <x-sc-icon name="guru" :size="22" />
+        <span>Ulasan guru sekolah &amp; fokus latihan</span>
+    </h2>
     @if($child->teacher_note || $child->assignedCategory)
         @if($child->assignedCategory)
-            <div style="display: inline-block; background: #fff; border: 2px solid #0984e3; color: #0984e3; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 900; font-size: 0.88rem; margin-bottom: 0.6rem;">
-                📌 Fokus Minggu Ini: {{ $child->assignedCategory->icon }} {{ $child->assignedCategory->name }}
+            <div class="sc-sky-pill" style="margin-bottom: 10px;">
+                <x-sc-category-icon :category="$child->assignedCategory" :size="20" />
+                <span>Fokus minggu ini: {{ $child->assignedCategory->name }}</span>
             </div>
         @endif
         @if($child->teacher_note)
-            <p style="font-size: 0.98rem; background: #fff; padding: 0.85rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin: 0 0 0.45rem;">
+            <p style="font-size: 0.96rem; background: #ffffff; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--border-quiet); margin: 0 0 8px;">
                 “{{ $child->teacher_note }}”
             </p>
         @endif
-        <div style="font-size: 0.8rem; color: var(--text-muted);">
+        <div style="font-size: 0.82rem; color: var(--text-muted);">
             Daripada: <strong>{{ $child->teacherReviewer->name ?? 'Guru Sekolah' }}</strong>
             @if($child->teacher_note_updated_at)
                 &bull; {{ $child->teacher_note_updated_at->format('d/m/Y, h:i A') }}
@@ -426,101 +329,94 @@
             Tiada ulasan khusus direkodkan buat masa ini.
         </p>
     @endif
-</div>
+</section>
 
 {{-- METRICS SUMMARY ROW --}}
-<div class="print-metrics-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-
+<div class="sc-report-metrics print-metrics-row">
     {{-- OVERALL PROGRESS CARD --}}
-    <div class="card">
-        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Penguasaan Keseluruhan BIM</h3>
-        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem;">
-            <span style="font-size: 3rem; font-weight: 900; color: var(--primary); font-family: var(--font-display);">
-                {{ $summary['overall'] }}%
+    <div class="sc-quiet-card">
+        <h2 class="sc-section-heading">Penguasaan keseluruhan BIM</h2>
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;">
+            <span class="sc-num-pixel" style="font-size: 2.6rem; color: {{ $overallDone ? 'var(--success-text)' : 'var(--primary)' }};">
+                {{ $overallPct }}%
             </span>
             <span style="color: var(--text-muted); font-size: 0.9rem;">selesai</span>
         </div>
-        <div class="progress-track" style="height: 18px;">
-            <div class="progress-fill" style="width: {{ $summary['overall'] }}%;"></div>
+        <div class="sc-progress-bar" style="height: 16px;">
+            <div class="sc-progress-bar__fill {{ $overallDone ? 'sc-progress-bar__fill--done' : '' }}" style="width: {{ $overallPct }}%;"></div>
         </div>
     </div>
 
     {{-- ACTIVITY CHART CARD --}}
-    <div class="card" style="grid-column: span 2;">
-        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Aktiviti Latihan (14 Hari Lepas)</h3>
+    <div class="sc-quiet-card">
+        <h2 class="sc-section-heading" style="margin-bottom: 10px;">Aktiviti latihan (14 hari lepas)</h2>
         <div style="height: 160px; width: 100%;">
             <canvas id="activityChart"></canvas>
         </div>
     </div>
-
 </div>
 
 {{-- CATEGORY PROGRESS BREAKDOWN --}}
-<div class="card" style="margin-bottom: 2rem;">
-    <div class="progress-view-head">
-        <h3 style="font-size: 1.3rem; margin: 0;">Pecahan Mengikut Kategori Modul</h3>
-        <div class="progress-view-toggle no-print" role="tablist" aria-label="Tukar paparan kemajuan murid">
-            <button type="button" class="progress-toggle-btn is-active" data-progress-view="list" role="tab" aria-selected="true" aria-controls="progress-view-list">
-                <i class="fa-solid fa-bars-progress" aria-hidden="true"></i>
-                <span>Senarai</span>
-            </button>
-            <button type="button" class="progress-toggle-btn" data-progress-view="chart" role="tab" aria-selected="false" aria-controls="progress-view-chart">
-                <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
-                <span>Graf</span>
-            </button>
-        </div>
-    </div>
+<section class="sc-quiet-card" style="margin-bottom: 24px;">
+    <h2 class="sc-section-heading">Pecahan mengikut kategori modul</h2>
 
-    <div id="progress-view-list" class="print-grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem;">
+    <div class="sc-category-grid print-grid-2">
         @foreach($summary['categories'] as $cat)
-            <div style="background: #f8fafc; border-radius: var(--radius-md); padding: 1rem; border-left: 5px solid {{ $cat['color'] }};">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                    <div style="font-weight: 800; font-size: 1.05rem;">
-                        {{ $cat['icon'] }} {{ $cat['name'] }}
+            @php
+                $catPct = (int) ($cat['percent'] ?? 0);
+                $catDone = $catPct >= 100;
+            @endphp
+            <div class="sc-category-tile">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <div style="font-weight: 700; font-size: 1rem; color: var(--primary);">
+                        {{ $cat['name'] }}
                     </div>
-                    <div style="font-weight: 900; color: {{ $cat['color'] }}; font-size: 1.1rem;">
-                        {{ $cat['percent'] }}%
+                    <div class="sc-progress-pct {{ $catDone ? 'sc-progress-pct--done' : '' }}">
+                        {{ $catPct }}%
                     </div>
                 </div>
 
-                <div class="progress-track" style="height: 10px; margin-bottom: 0.4rem;">
-                    <div class="progress-fill" style="width: {{ $cat['percent'] }}%; background: {{ $cat['color'] }};"></div>
+                <div class="sc-progress-bar" style="margin-bottom: 6px;">
+                    <div class="sc-progress-bar__fill {{ $catDone ? 'sc-progress-bar__fill--done' : '' }}" style="width: {{ $catPct }}%;"></div>
                 </div>
 
-                <div style="font-size: 0.8rem; color: var(--text-muted); text-align: right;">
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums;">
                     {{ $cat['done'] }} / {{ $cat['total'] }} isyarat
                 </div>
             </div>
         @endforeach
     </div>
+</section>
 
-    <div id="progress-view-chart" class="progress-chart-wrap" hidden>
-        <canvas id="moduleProgressChart" aria-label="Graf bar kemajuan mengikut kategori modul"></canvas>
-    </div>
-</div>
-
-<div class="print-grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-
+<div class="sc-report-two-col print-grid-2">
     {{-- QUIZ ATTEMPTS HISTORY --}}
-    <div class="card">
-        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Sejarah Skor Kuiz</h3>
+    <section class="sc-quiet-card">
+        <h2 class="sc-section-heading">
+            <x-sc-icon name="bintang-kuiz" :size="22" />
+            <span>Sejarah skor kuiz</span>
+        </h2>
         @if($attempts->isEmpty())
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Belum ada kuiz diselesaikan.</p>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0;">Belum ada kuiz diselesaikan.</p>
         @else
-            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
                 @foreach($attempts as $att)
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; background: #f8fafc; border-radius: var(--radius-sm);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border-quiet); border-radius: 8px;">
                         <div>
-                            <strong>{{ $att->category->name }}</strong>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                            <strong style="color: var(--primary);">{{ $att->category->name }}</strong>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">
                                 {{ $att->created_at->format('d/m/Y, h:i A') }}
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div style="color: #f39c12; font-weight: 900;">
-                                @for($i = 0; $i < $att->stars; $i++) ⭐ @endfor
+                            <div style="display: inline-flex; align-items: center; gap: 2px;" aria-label="{{ $att->stars }} bintang">
+                                @for($i = 0; $i < $att->stars; $i++)
+                                    <x-sc-icon name="bintang-kuiz" :size="16" />
+                                @endfor
+                                @if($att->stars === 0)
+                                    <span style="color: var(--text-muted);">-</span>
+                                @endif
                             </div>
-                            <div style="font-size: 0.8rem; font-weight: 800; color: var(--primary);">
+                            <div class="sc-num-pixel" style="font-size: 0.85rem; color: var(--primary);">
                                 {{ $att->score }} / {{ $att->total }} mata
                             </div>
                         </div>
@@ -528,94 +424,106 @@
                 @endforeach
             </div>
         @endif
-    </div>
-
-    {{-- ARCADE GAME ATTEMPTS HISTORY --}}
-    <div class="card">
-        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Sejarah Permainan Arked BIM</h3>
-        @if(($gameAttempts ?? collect())->isEmpty())
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Belum ada pusingan Penembak Buih Bintang diselesaikan.</p>
-        @else
-            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
-                @foreach($gameAttempts as $gAtt)
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; background: #f8fafc; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
-                        <div>
-                            <strong>{{ $gAtt->stageLabel() }}</strong>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">
-                                {{ $gAtt->created_at->format('d/m/Y, h:i A') }} &bull; Kombo {{ $gAtt->max_combo }}x
-                            </div>
-                        </div>
-                        <div style="text-align: right;">
-                            <div style="display: inline-flex; gap: 3px;" aria-label="{{ $gAtt->stars }} bintang">
-                                @for($i = 1; $i <= 3; $i++)
-                                    <img
-                                        src="{{ asset($i <= $gAtt->stars ? 'media/icons/star-gold-pixel.svg' : 'media/icons/star-empty-pixel.svg') }}"
-                                        alt=""
-                                        width="16"
-                                        height="16"
-                                        decoding="async"
-                                    >
-                                @endfor
-                            </div>
-                            <div style="font-size: 0.8rem; font-weight: 800; color: var(--primary);">
-                                +{{ $gAtt->score }} XP
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </div>
+    </section>
 
     {{-- SIGNS NEEDING PRACTICE --}}
-    <div class="card">
-        <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Perlu Latihan Tambahan</h3>
+    <section class="sc-quiet-card">
+        <h2 class="sc-section-heading">
+            <x-sc-icon name="soalan" :size="22" />
+            <span>Perlu latihan tambahan</span>
+        </h2>
         @if($needsPractice->isEmpty())
-            <div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎉</div>
-                Semua isyarat yang dilatih telah berjaya dikuasai!
+            <div style="text-align: center; padding: 20px 12px; color: var(--text-muted);">
+                <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+                    <x-sc-icon name="trofi" :size="44" />
+                </div>
+                <p style="margin: 0; font-size: 0.92rem;">Semua isyarat yang dilatih telah berjaya dikuasai.</p>
             </div>
         @else
-            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
                 @foreach($needsPractice as $p)
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; background: #fff5f5; border-radius: var(--radius-sm); border-left: 4px solid #ff7675;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: #fef2f2; border-radius: 8px; border: 1px solid rgba(214, 48, 49, 0.28);">
                         <div>
-                            <strong>{{ $p->sign->word }}</strong> ({{ $p->sign->meaning_en }})
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                            <strong style="color: var(--primary);">{{ $p->sign->word }}</strong> ({{ $p->sign->meaning_en }})
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">
                                 Dilatih {{ $p->practice_count }} kali
                             </div>
                         </div>
-                        <div style="font-size: 0.85rem; font-weight: 800; color: #ff7675;">
-                            Ketepatan: {{ (int)$p->best_confidence }}%
+                        <div class="sc-num-pixel" style="font-size: 0.88rem; color: var(--sc-danger-dark);">
+                            Ketepatan: {{ (int) $p->best_confidence }}%
                         </div>
                     </div>
                 @endforeach
             </div>
         @endif
-    </div>
-
+    </section>
 </div>
+
+{{-- ARCADE GAME HISTORY (PENEMBAK BUIH BINTANG) --}}
+<section class="sc-quiet-card" style="margin-bottom: 24px;">
+    <h2 class="sc-section-heading">
+        <x-sc-icon name="permainan" :size="22" />
+        <span>Sejarah Permainan Arked BIM</span>
+    </h2>
+    @if(isset($gameAttempts) && $gameAttempts->isNotEmpty())
+        @php
+            $stageLabels = [
+                'huruf' => 'Tahap 1: Huruf Pantas',
+                'nombor' => 'Tahap 2: Nombor Bintang',
+                'campuran' => 'Tahap 3: Campuran BIM',
+            ];
+        @endphp
+        <div style="overflow-x: auto;">
+            <table class="sc-data-table">
+                <thead>
+                    <tr>
+                        <th>Tahap</th>
+                        <th>Skor</th>
+                        <th>Bintang</th>
+                        <th>Kombo maks</th>
+                        <th>Tarikh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($gameAttempts as $ga)
+                        <tr>
+                            <td style="font-weight: 700; color: var(--primary);">{{ $stageLabels[$ga->stage] ?? ucfirst($ga->stage) }}</td>
+                            <td class="sc-num-pixel">+{{ $ga->score }} XP</td>
+                            <td class="sc-num-pixel">{{ $ga->stars }} / 3</td>
+                            <td class="sc-num-pixel">{{ $ga->max_combo }}x</td>
+                            <td style="color: var(--text-muted);">{{ $ga->created_at?->format('d/m/Y, h:i A') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.92rem;">
+            Belum ada rekod permainan Penembak Buih Bintang lagi.
+        </p>
+    @endif
+</section>
 
 {{-- PRINT-ONLY OFFICIAL SIGNATURE BLOCK --}}
 <div class="print-only" style="margin-top: 2.2rem; padding-top: 1.2rem; border-top: 2px dashed #cbd5e1; break-inside: avoid; page-break-inside: avoid;">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
         <div>
-            <div style="font-size: 0.82rem; font-weight: 800; color: #475569; margin-bottom: 2.8rem;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #475569; margin-bottom: 2.8rem;">
                 Disahkan Oleh (Guru Kelas / Pembimbing):
             </div>
             <div style="border-bottom: 1.5px solid #1e293b; margin-bottom: 0.35rem;"></div>
-            <div style="font-size: 0.85rem; font-weight: 800;">
+            <div style="font-size: 0.85rem; font-weight: 700;">
                 Nama: {{ $isTeacher ? Auth::user()->name : ($child->teacherReviewer->name ?? '..................................................') }}
             </div>
             <div style="font-size: 0.8rem; color: #64748b;">Tarikh: ....................................</div>
         </div>
 
         <div>
-            <div style="font-size: 0.82rem; font-weight: 800; color: #475569; margin-bottom: 2.8rem;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #475569; margin-bottom: 2.8rem;">
                 Diterima &amp; Disemak Oleh (Ibu Bapa / Penjaga):
             </div>
             <div style="border-bottom: 1.5px solid #1e293b; margin-bottom: 0.35rem;"></div>
-            <div style="font-size: 0.85rem; font-weight: 800;">
+            <div style="font-size: 0.85rem; font-weight: 700;">
                 Nama: {{ ! $isTeacher ? Auth::user()->name : '..................................................' }}
             </div>
             <div style="font-size: 0.8rem; color: #64748b;">Tarikh: ....................................</div>
@@ -624,15 +532,15 @@
 </div>
 
 @if($canEditProfile)
-<div id="modal-edit-child" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 1rem;">
-    <div class="card" style="max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative;">
-        <button type="button" onclick="document.getElementById('modal-edit-child').style.display='none'" style="position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
+<div id="modal-edit-child" class="sc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-child-title">
+    <div class="sc-modal-card">
+        <button type="button" class="sc-modal-close" onclick="document.getElementById('modal-edit-child').style.display='none'" aria-label="Tutup">
             &times;
         </button>
 
-        <h2 style="font-size: 1.5rem; margin-bottom: 0.3rem;">Kemas Kini Profil &amp; PIN {{ $child->name }}</h2>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.2rem;">
-            Biarkan ruangan PIN kosong jika tidak mahu menukar PIN 4-digit sedia ada.
+        <h2 id="modal-edit-child-title" class="sc-modal-title">Kemas kini profil &amp; PIN {{ $child->name }}</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0 0 16px;">
+            Biarkan ruangan PIN kosong jika tidak mahu menukar PIN 4 digit sedia ada.
         </p>
 
         <form action="{{ route('guardian.child.update', $child) }}" method="POST">
@@ -640,36 +548,38 @@
             @method('PUT')
 
             <div class="form-group">
-                <label class="form-label" for="edit_name">Nama Murid:</label>
+                <label class="form-label" for="edit_name">Nama murid</label>
                 <input type="text" id="edit_name" name="name" value="{{ $child->name }}" class="form-input" required>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                 <div class="form-group">
-                    <label class="form-label" for="edit_age">Umur (Tahun):</label>
+                    <label class="form-label" for="edit_age">Umur (tahun)</label>
                     <input type="number" id="edit_age" name="age" min="2" max="18" value="{{ $child->age }}" class="form-input">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="edit_pin">PIN 4-Digit Baharu (Pilihan):</label>
-                    <input type="password" id="edit_pin" name="pin" maxlength="4" pattern="\d{4}" class="form-input" placeholder="••••">
+                    <label class="form-label" for="edit_pin">PIN 4 digit baharu (pilihan)</label>
+                    <input type="password" id="edit_pin" name="pin" maxlength="4" pattern="\d{4}" inputmode="numeric" class="form-input" placeholder="••••">
                 </div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Avatar:</label>
+                <label class="form-label">Avatar</label>
                 <div class="avatar-selector">
-                    @foreach($avatars as $key => $emoji)
-                        <label>
-                            <input type="radio" name="avatar" value="{{ $key }}" class="avatar-radio" {{ $child->avatar === $key ? 'checked' : '' }}>
-                            <div class="avatar-box">{{ $emoji }}</div>
+                    @foreach($avatars as $key => $meta)
+                        <label title="{{ $meta['name'] ?? ucfirst($key) }}">
+                            <input type="radio" name="avatar" value="{{ $key }}" class="avatar-radio" {{ $child->pixelAvatarKey() === $key ? 'checked' : '' }}>
+                            <div class="avatar-box" style="background: {{ $meta['bg'] ?? '#e0f2fe' }};">
+                                <img src="{{ asset($meta['full'] ?? $meta['head']) }}" alt="{{ $meta['name'] ?? ucfirst($key) }}" width="40" height="44" decoding="async" style="width: 40px; height: 44px; object-fit: contain; image-rendering: pixelated; display: block;">
+                            </div>
                         </label>
                     @endforeach
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%;">
-                <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+            <button type="submit" class="btn sc-btn-green btn-block">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan perubahan
             </button>
         </form>
     </div>

@@ -22,6 +22,7 @@ class LearningController extends Controller
     {
         $student = Auth::guard('student')->user();
         $student->load(['assignedCategory', 'teacherReviewer']);
+        $teacherExercise = $student->teacherExercises()->first();
         $summary = $student->progressSummary();
 
         $categories = Category::withCount('signs')
@@ -47,12 +48,14 @@ class LearningController extends Controller
             'categories' => $categories,
             'summary' => $summary,
             'recentProgress' => $recentProgress,
+            'teacherExercise' => $teacherExercise,
         ]);
     }
 
     public function category(Category $category): View
     {
         $student = Auth::guard('student')->user();
+        $student->loadMissing('teacherReviewer');
 
         $signs = $category->signs()->get();
         $progress = $student->progress()
