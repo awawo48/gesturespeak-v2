@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Belajar: '.$sign->word.' - Sign Cilik'])
+@extends('layouts.app', ['title' => 'Latihan: '.$sign->word.' - Sign Cilik'])
 
 @push('styles')
 <style>
@@ -19,30 +19,30 @@
         left: 14px;
         right: 14px;
         padding: 0.75rem 1rem;
-        border-radius: 8px;
-        background: rgba(14, 34, 56, 0.88);
-        border: 2px solid rgba(88, 202, 243, 0.45);
-        color: #fff;
-        font-weight: 700;
+        border-radius: 12px;
+        background: rgba(15, 41, 66, 0.92);
+        border: 2px solid rgba(56, 189, 248, 0.55);
+        color: #ffffff;
+        font-weight: 800;
         text-align: center;
         backdrop-filter: blur(8px);
         transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
     }
     .feedback-success {
-        background: rgba(4, 120, 87, 0.94) !important;
-        border-color: #74e8a6 !important;
+        background: rgba(21, 128, 61, 0.95) !important;
+        border-color: #86efac !important;
         transform: scale(1.01);
     }
     .face-hud-pill {
         padding: 0.32rem 0.65rem;
-        border-radius: 6px;
-        border: 2px solid rgba(88, 202, 243, 0.35);
+        border-radius: 8px;
+        border: 2px solid rgba(56, 189, 248, 0.45);
         font-family: var(--font-pixel);
         font-size: 0.92rem;
         font-weight: 500;
         letter-spacing: 0.03em;
-        color: #fff;
-        background: rgba(15, 34, 56, 0.88);
+        color: #ffffff;
+        background: rgba(15, 41, 66, 0.9);
         backdrop-filter: blur(6px);
         display: none;
         align-items: center;
@@ -50,11 +50,11 @@
         pointer-events: none;
     }
     .face-hud-pill.ok {
-        background: rgba(4, 120, 87, 0.92);
-        border-color: #74e8a6;
+        background: rgba(21, 128, 61, 0.94);
+        border-color: #86efac;
     }
     .face-hud-pill.warn {
-        background: rgba(180, 83, 9, 0.92);
+        background: rgba(146, 64, 14, 0.94);
         border-color: #fde047;
     }
 </style>
@@ -81,163 +81,162 @@
             $sign->is_static
                 ? 'Pegang bentuk jari dengan tenang di tengah bingkai Kamera AI selama 1–2 saat.'
                 : 'Lakukan gerakan tangan mengikut video contoh lalu berhenti sekejap di hujung isyarat.',
-            'Ulang sekali lagi di depan Kamera AI sehingga bar bertukar hijau untuk kumpul bintang.'
+            'Ulang sekali lagi di depan Kamera AI sehingga bar bertukar hijau untuk kumpul XP.'
         );
     } elseif ($instructionSteps->count() === 2) {
         $instructionSteps->push('Ulang sekali lagi di depan Kamera AI sehingga bar bertukar hijau.');
     }
 
     $studentName = $student->name ?? 'Kawan';
+    $sessionPct = $totalSigns > 0 ? (int) round(($currentIndex / $totalSigns) * 100) : 100;
     $initialCoachQuote = $progress->mastered
-        ? "Bagus {$studentName}, awak sudah kuasai isyarat {$sign->word}. Tekan butang kuning untuk terus ke isyarat seterusnya!"
-        : "Jom tunjukkan isyarat {$sign->word} di depan Kamera AI, {$studentName}. Kiko akan semak ketepatan tangan awak!";
+        ? "Bagus {$studentName}, awak sudah kuasai isyarat {$sign->word}. Tekan TERUSKAN untuk ke isyarat seterusnya!"
+        : "Jom tunjukkan isyarat {$sign->word} di depan Kamera AI, {$studentName}. Kiko sedia menyemak ketepatan tangan awak!";
 @endphp
 
-<div class="sign-practice-shell">
-    {{-- Consistent Portal Murid Navigation --}}
-    <nav class="student-portal-nav" aria-label="Navigasi Portal Murid">
-        <a href="{{ route('learn.hub') }}" class="student-portal-nav__link is-active" aria-current="page">
-            <x-sc-icon name="abjad-nombor" :size="18" />
-            <span>Belajar</span>
-        </a>
-        <a href="{{ route('quiz.index') }}" class="student-portal-nav__link">
-            <x-sc-icon name="bintang-kuiz" :size="18" />
-            <span>Kuiz</span>
-        </a>
-        <a href="{{ route('game.index') }}" class="student-portal-nav__link">
-            <x-sc-icon name="permainan" :size="18" />
-            <span>Permainan</span>
-        </a>
-        <a href="{{ route('learn.hub') }}#profil-murid" class="student-portal-nav__link">
-            <x-sc-icon name="pelajar" :size="18" />
-            <span>Profil</span>
-        </a>
-    </nav>
-
-    {{-- TOP ACTION ROW (Figma 1:2254 & 1:2258) --}}
-    <div class="sign-practice-topbar">
-        <a href="{{ route('learn.category', $category) }}" class="sign-back-link">
-            &larr; Kembali ke Modul {{ $category->name }}
+<div class="duo-session-page">
+    {{-- 1. FULL-FOCUS DUOLINGO TOP PROGRESS BAR (Figma 212:862 — NO hearts!) --}}
+    <header class="duo-session-topbar" aria-label="Kemajuan sesi latihan">
+        <a
+            href="{{ route('learn.category', $category) }}"
+            class="duo-session-close"
+            aria-label="Tutup sesi dan kembali ke {{ $category->name }}"
+            title="Kembali ke Buku Panduan Unit"
+        >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </a>
 
-        <div class="sign-topbar-right">
+        <div
+            class="duo-session-progress"
+            role="progressbar"
+            aria-valuenow="{{ $sessionPct }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Isyarat {{ $currentIndex }} daripada {{ $totalSigns }}"
+        >
+            <div class="duo-session-progress__fill" style="width: {{ max(12, min(100, $sessionPct)) }}%;"></div>
+        </div>
+
+        <div class="duo-session-xp-bare" title="Ganjaran sesi latihan">
+            <x-sc-icon name="xp-kilat" :size="20" />
+            <span>+10</span>
+        </div>
+    </header>
+
+    {{-- 2. HEADING ROW: "Tunjukkan isyarat ini" + Sky 3D Dengar Button (Figma 212:862) --}}
+    <div class="duo-session-heading-row">
+        <div class="duo-session-heading-left">
+            <h1 class="duo-session-heading">Tunjukkan isyarat ini</h1>
             @if($prevSign)
-                <a href="{{ route('learn.sign', [$category, $prevSign]) }}" class="sign-nav-mini-btn">
+                <a href="{{ route('learn.sign', [$category, $prevSign]) }}" class="duo-session-prev-link">
                     &larr; {{ $prevSign->word }}
                 </a>
             @endif
-            <span class="sign-step-pill">
-                Isyarat {{ $currentIndex }}/{{ $totalSigns }}
-            </span>
         </div>
+
+        <button
+            type="button"
+            class="duo-btn-sky-soft duo-session-listen-btn"
+            onclick="speakWord('{{ addslashes($sign->word) }}')"
+            title="Dengar sebutan audio perkataan ini"
+        >
+            <x-sc-icon name="suara-bm" :size="20" />
+            <span>Dengar</span>
+        </button>
     </div>
 
-    {{-- MAIN 2-COLUMN PRACTICE WORKSPACE (Figma 1:2263 & 1:2278 — 520px + 800px) --}}
-    <div class="practice-container sign-practice-grid">
-
-        {{-- LEFT COLUMN: REFERENCE VIDEO & STEPS CARD (Figma 1:2263) --}}
-        <section class="sign-ref-card" aria-label="Panduan isyarat {{ $sign->word }}">
-            <div class="sign-ref-head">
-                <p class="sign-ref-eyebrow">
-                    {{ $category->name }} &middot; {{ $sign->is_static ? 'Isyarat statik' : 'Isyarat dinamik' }}
-                </p>
+    {{-- 3. 2-COLUMN FOCUSED STAGE (Left 400px Sign Card | Right FILL Dark Navy Kamera AI — Figma 212:862) --}}
+    <div class="practice-container duo-session-stage">
+        {{-- LEFT COLUMN: Crisp White Sign Card --}}
+        <section class="duo-sign-card" aria-label="Panduan isyarat {{ $sign->word }}">
+            <div class="duo-sign-card__pills">
+                <span class="duo-pill-sky-xs">{{ $category->name }}</span>
                 @if($progress->mastered)
-                    <span class="sign-mastered-badge">
-                        <x-sc-icon name="bintang-kuiz" :size="14" />
-                        <span>Dikuasai</span>
-                    </span>
+                    <span class="duo-pill-emerald">&#10003; Dikuasai</span>
                 @endif
             </div>
 
-            <h1 class="sign-practice-title">{{ $sign->word }}</h1>
-            <p class="sign-ref-meaning">Maksud Inggeris: {{ $sign->meaning_en ?? $sign->word }}</p>
+            <div class="duo-sign-card__word-row">
+                <h2 class="duo-sign-card__word">{{ $sign->word }}</h2>
+                <p class="duo-sign-card__meaning">{{ $sign->meaning_en ?? $sign->word }}</p>
+            </div>
 
-            {{-- Reference Video / Flashcard Stage (Figma 1:2267 — 236px tall) --}}
-            <div class="sign-ref-player">
+            {{-- Dark-Navy Video / Image Showcase Frame --}}
+            <div class="duo-sign-media">
                 @if($hasVideo)
-                    <video id="sign-demo-video" controls autoplay loop muted playsinline class="sign-ref-video">
+                    <span class="duo-sign-media__time" aria-hidden="true">0:04</span>
+                    <video id="sign-demo-video" controls autoplay loop muted playsinline class="duo-sign-video">
                         <source src="{{ asset($sign->video) }}" type="video/mp4">
                         Pelayar anda tidak menyokong video HTML5.
                     </video>
                 @elseif($hasImage)
-                    <img src="{{ asset($sign->image) }}" alt="{{ $sign->word }}" class="sign-ref-image">
+                    <img src="{{ asset($sign->image) }}" alt="{{ $sign->word }}" class="duo-sign-image">
                 @else
-                    <div class="sign-ref-fallback">
-                        <x-sc-category-icon :category="$category" :size="82" />
+                    <span class="duo-sign-media__time" aria-hidden="true">0:04</span>
+                    <div class="duo-sign-fallback">
+                        <span class="duo-sign-fallback__disc" aria-hidden="true">
+                            <x-sc-category-icon :category="$category" :size="58" />
+                        </span>
                         <button
                             type="button"
-                            class="sign-ref-play-pill"
+                            class="duo-sign-fallback__btn"
                             onclick="speakWord('{{ addslashes($sign->word) }}')"
                         >
-                            Main panduan suara &rarr;
+                            <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            <span>Main Video</span>
                         </button>
                     </div>
                 @endif
             </div>
 
-            {{-- Step-by-Step Instructions (Figma 1:2271..1:2274) --}}
-            <div class="sign-steps-block">
-                <h2 class="sign-steps-heading">Cara buat isyarat</h2>
-                <ol class="sign-steps-list">
-                    @foreach($instructionSteps->take(3) as $stepIndex => $stepText)
-                        <li>{{ $stepIndex + 1 }}. {{ $stepText }}</li>
-                    @endforeach
-                </ol>
+            {{-- "Cara isyarat" Bordered Hint Box (Figma 212:862) --}}
+            <div class="duo-sign-hint-box">
+                <h3 class="duo-sign-hint-box__title">Cara isyarat</h3>
+                <p class="duo-sign-hint-box__lead">{{ $instructionSteps->first() }}</p>
             </div>
 
             {{-- Dynamic Mode Hint / Step Sequence Progress --}}
             @if($sign->label === 'J')
-                <div class="sign-mode-note">
-                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk "J" di udara lalu berhenti sekejap.</span>
+                <div class="duo-sign-dynamic-note">
+                    <span>Panduan Gerakan J: Angkat kelengkeng tegak, lukis cangkuk &ldquo;J&rdquo; di udara lalu berhenti sekejap.</span>
                 </div>
             @elseif(!$sign->is_static)
-                <div id="dynamic-mirror-banner" class="sign-mode-note">
+                <div id="dynamic-mirror-banner" class="duo-sign-dynamic-note">
                     <span id="dynamic-banner-text">Isyarat Dinamik: Tiru gerakan tangan <strong>{{ $sign->word }}</strong> mengikut video panduan lalu berhenti sekejap.</span>
                 </div>
                 <div id="step-progress-bar" class="sign-step-sequence" style="display: none;"></div>
             @endif
-
-            {{-- Listen BM Audio Button (Figma 1:2275) --}}
-            <button
-                type="button"
-                class="sign-listen-btn"
-                onclick="speakWord('{{ addslashes($sign->word) }}')"
-                title="Dengar sebutan audio perkataan ini"
-            >
-                <x-sc-icon name="suara-bm" :size="22" />
-                <span>Dengar sebutan Bahasa Melayu</span>
-            </button>
         </section>
 
-        {{-- RIGHT COLUMN: KONSOL KAMERA AI LANGSUNG (Figma 1:2278 — Focal Dark Navy Console) --}}
-        <section class="sign-ai-console" aria-label="Konsol Kamera AI Langsung">
-            <div class="sign-ai-console__head">
-                <h2 class="sign-ai-console__title">
-                    KAMERA AI LANGSUNG &middot; {{ $sign->is_static ? 'MOD STATIK' : 'MOD DINAMIK' }}
-                </h2>
+        {{-- RIGHT COLUMN (FILL): Dark Navy #0f2942 Kamera AI Studio Box (Figma 212:862) --}}
+        <section class="duo-camera-studio" aria-label="Kamera AI Langsung">
+            <div class="duo-camera-studio__head">
+                <div class="duo-camera-studio__title-wrap">
+                    <span class="duo-camera-studio__dot" aria-hidden="true"></span>
+                    <h2 class="duo-camera-studio__title">Kamera AI</h2>
+                </div>
 
-                <div class="sign-ai-console__badges">
+                <div class="duo-camera-studio__pills">
                     <button
                         type="button"
                         id="btn-toggle-face"
                         class="face-toggle-btn face-toggle-btn--dark active"
                         title="Aktifkan/Matikan Pengesan Wajah & Ekspresi BIM untuk ketepatan lebih tinggi"
                     >
-                        <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
+                        <span class="duo-camera-pill-dot" aria-hidden="true"></span>
                         <span>AI Wajah</span>
                     </button>
-                    <span id="ai-status-badge" class="sign-fps-badge">
-                        AI BIM | Kamera Lancar
+                    <span id="ai-status-badge" class="duo-camera-status-pill">
+                        Kamera Lancar
                     </span>
                 </div>
             </div>
 
-            {{-- Live Camera Viewfinder (Figma 1:2282 — 420px tall) --}}
-            <div class="camera-box sign-viewfinder" id="camera-box">
+            {{-- Live Webcam & Canvas Stage with Sky-Blue Pixel Corner Brackets --}}
+            <div class="camera-box duo-camera-viewfinder" id="camera-box">
                 <video id="webcam" class="camera-video" autoplay muted playsinline style="display: none;"></video>
                 <canvas id="output_canvas" class="camera-canvas"></canvas>
 
-                {{-- 4 Crisp Sky-Blue Corner Brackets (Figma 1:2283..1:2290) --}}
                 <div class="sign-vf-corners" aria-hidden="true">
                     <span class="sign-vf-bracket sign-vf-bracket--tl"></span>
                     <span class="sign-vf-bracket sign-vf-bracket--tr"></span>
@@ -245,10 +244,14 @@
                     <span class="sign-vf-bracket sign-vf-bracket--br"></span>
                 </div>
 
-                {{-- Live Face / Dynamic Mode HUD Pills --}}
                 <div class="sign-vf-hud-row">
                     <div id="face-hud-pill" class="face-hud-pill">
                         <span>Wajah: Memuat...</span>
+                    </div>
+
+                    <div id="match-top-pill" class="duo-camera-match-pill {{ $progress->mastered ? 'is-visible' : '' }}">
+                        <span class="duo-camera-pill-dot" aria-hidden="true"></span>
+                        <span>Isyarat dikesan tepat</span>
                     </div>
 
                     @if(!$sign->is_static)
@@ -258,17 +261,16 @@
                     @endif
                 </div>
 
-                {{-- Viewfinder Center Idle / Ready State (Figma 1:2291..1:2293) --}}
-                <div id="camera-placeholder" class="sign-vf-placeholder">
-                    <div class="sign-vf-icon">
-                        <x-sc-icon name="kamera-ai" :size="112" />
+                <div id="camera-placeholder" class="duo-camera-placeholder">
+                    <div class="duo-camera-placeholder__ring">
+                        <x-sc-icon name="kamera-ai" :size="64" />
                     </div>
-                    <p class="sign-vf-hint">Tangan kanan &amp; kiri dikesan &middot; Rangka MediaPipe aktif</p>
-                    <p class="sign-vf-target">SASARAN: {{ mb_strtoupper($sign->word) }}</p>
+                    <p class="duo-camera-placeholder__target">{{ mb_strtoupper($sign->word) }}</p>
+                    <p class="duo-camera-placeholder__hint">Tangan jelas dalam bingkai &middot; Privasi terjamin</p>
 
                     <div id="camera-error" class="sign-vf-error" style="display: none;"></div>
 
-                    <button type="button" class="sign-vf-start-btn" id="btn-start-camera">
+                    <button type="button" class="duo-btn-emerald duo-camera-start-btn" id="btn-start-camera">
                         <i class="fa-solid fa-video" aria-hidden="true"></i>
                         <span>Buka Kamera AI</span>
                     </button>
@@ -279,77 +281,156 @@
                 </div>
             </div>
 
-            {{-- Match Accuracy Bar Row (Figma 1:2294..1:2297) --}}
-            <div class="sign-accuracy-block">
-                <div class="sign-accuracy-row">
-                    <span class="sign-accuracy-label">Tahap ketepatan padanan isyarat</span>
-                    <span id="confidence-pct" class="sign-accuracy-pct">0%</span>
+            {{-- Inner Dark Box Telemetry Bar: Ketepatan Padanan (Figma 212:862) --}}
+            <div class="duo-camera-telemetry">
+                <div class="duo-camera-telemetry__row">
+                    <span class="duo-camera-telemetry__label">Ketepatan Padanan</span>
+                    <span id="confidence-pct" class="duo-camera-telemetry__pct">{{ $progress->mastered ? '96%' : '0%' }}</span>
                 </div>
-                <div class="sign-accuracy-track">
-                    <div id="confidence-bar" class="sign-accuracy-fill" style="width: 0%;"></div>
+                <div class="duo-camera-telemetry__track">
+                    <div id="confidence-bar" class="duo-camera-telemetry__fill" style="width: {{ $progress->mastered ? '96%' : '0%' }};"></div>
                 </div>
             </div>
 
-            {{-- Bottom Console Buttons (Figma 1:2298..1:2301) --}}
-            <div class="sign-console-actions">
-                <button type="button" id="btn-retry-practice" class="sign-btn-retry" onclick="window.resetPracticeSession?.()">
-                    Ulang latihan
-                </button>
+            {{-- Footer Meta & Secondary Camera Controls (Figma 212:862) --}}
+            <div class="duo-camera-aux-row">
+                <span class="duo-camera-watermark">SIGN CILIK &middot; KAMERA BIM</span>
 
-                <button type="button" id="btn-stop-camera" class="sign-btn-stop" style="display: none;">
-                    <i class="fa-solid fa-stop" aria-hidden="true"></i>
-                    <span>Tutup</span>
+                <div class="duo-camera-aux-right">
+                    <button type="button" id="btn-stop-camera" class="duo-btn-danger-sm" style="display: none;">
+                        <i class="fa-solid fa-stop" aria-hidden="true"></i>
+                        <span>Tutup Kamera</span>
+                    </button>
+
+                    <button type="button" class="duo-camera-manual-btn" onclick="manualComplete()">
+                        <span class="duo-camera-studio__dot duo-camera-studio__dot--xs" aria-hidden="true"></span>
+                        <span>Tiada kamera? Tandakan selesai</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    {{-- 4. FULL-WIDTH DUOLINGO BOTTOM CONFIRMATION BAR (Figma 212:862) --}}
+    <footer
+        id="duo-session-footer"
+        class="duo-session-footer {{ $progress->mastered ? 'is-success' : '' }}"
+        aria-label="Maklum balas Kiko dan kawalan seterusnya"
+    >
+        <div class="duo-session-footer__inner">
+            <div class="duo-session-footer__kiko">
+                <button
+                    type="button"
+                    id="hub-kiko-btn"
+                    onclick="window.Kiko?.say('{{ addslashes($initialCoachQuote) }}', 'coach', { autoSpeak: true, openBubble: false })"
+                    class="duo-session-kiko-btn"
+                    aria-label="Tekan Kiko untuk dengar panduan"
+                    title="Tekan Kiko"
+                >
+                    <img
+                        id="hub-kiko-sprite"
+                        src="{{ asset('media/brand/mascot/kiko-pixel-coach.svg') }}"
+                        alt="Kiko Pixel Mod Coach"
+                        width="54"
+                        height="50"
+                        class="duo-session-kiko-img"
+                    >
+                </button>
+                <div class="duo-session-footer__copy">
+                    <p class="duo-session-footer__kicker">
+                        {{ $progress->mastered ? 'Hebat! Isyarat dikuasai!' : 'Kiko · Jurulatih Kamera AI' }}
+                    </p>
+                    <p id="hub-kiko-quote" class="duo-session-footer__quote" aria-live="polite">
+                        @if($progress->mastered)
+                            <x-sc-icon name="xp-kilat" :size="16" class="duo-inline-xp" /> +10 XP diperoleh &middot; Tekan TERUSKAN untuk ke isyarat seterusnya!
+                        @else
+                            {{ $initialCoachQuote }}
+                        @endif
+                    </p>
+                </div>
+            </div>
+
+            <div class="duo-session-footer__actions">
+                <button type="button" id="btn-retry-practice" class="duo-btn-white duo-session-retry-btn" onclick="window.resetPracticeSession?.()">
+                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                    <span>Ulang</span>
                 </button>
 
                 @if($nextSign)
-                    <a href="{{ route('learn.sign', [$category, $nextSign]) }}" class="sign-btn-next">
-                        Isyarat seterusnya: {{ $nextSign->word }} &rarr;
+                    <a href="{{ route('learn.sign', [$category, $nextSign]) }}" class="duo-btn-emerald duo-session-next-btn">
+                        <span>TERUSKAN &rarr;</span>
                     </a>
                 @else
-                    <a href="{{ route('quiz.play', $category) }}" class="sign-btn-next">
-                        Tamat modul &middot; Mula Kuiz {{ $category->name }} &rarr;
+                    <a href="{{ route('learn.complete', $category) }}" class="duo-btn-emerald duo-session-next-btn">
+                        <span>TERUSKAN &rarr;</span>
                     </a>
                 @endif
             </div>
-
-            {{-- Compact Manual Completion Fallback --}}
-            <div class="sign-manual-row">
-                <button type="button" class="sign-manual-link" onclick="manualComplete()">
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    <span>Tiada kamera? Tandakan isyarat ini sebagai selesai</span>
-                </button>
-            </div>
-        </section>
-
-    </div>
-
-    {{-- BOTTOM KIKO COACH COMPANION DOCK (Figma 1:2302 — Full Width 1344x172px) --}}
-    <section class="sign-kiko-dock" aria-label="Kiko Jurulatih Kamera AI">
-        <div class="sign-kiko-dock__copy">
-            <p class="sign-kiko-dock__eyebrow">Kiko &middot; Jurulatih Kamera AI (Mod Coach)</p>
-            <p id="hub-kiko-quote" class="sign-kiko-dock__quote" aria-live="polite">
-                &ldquo;{{ $initialCoachQuote }}&rdquo;
-            </p>
         </div>
+    </footer>
 
-        <button
-            type="button"
-            id="hub-kiko-btn"
-            onclick="window.Kiko?.say('{{ addslashes($initialCoachQuote) }}', 'coach', { autoSpeak: true, openBubble: false })"
-            class="sign-kiko-dock__mascot-btn"
-            aria-label="Tekan Kiko untuk dengar panduan jurulatih"
-            title="Tekan Kiko"
-        >
-            <img
-                id="hub-kiko-sprite"
-                src="{{ asset('media/brand/mascot/kiko-pixel-coach.svg') }}"
-                alt="Kiko Pixel Mod Coach"
-                width="166"
-                height="152"
-                class="sign-kiko-dock__mascot"
-            >
-        </button>
-    </section>
+    {{-- 5. CHILD-SAFE CAMERA PERMISSION MODAL (Figma 214:313 — 08 · Kebenaran Kamera AI) --}}
+    <dialog id="camera-permission-modal" class="duo-cam-modal" aria-labelledby="cam-modal-title">
+        <div class="duo-cam-modal__card">
+            <button type="button" id="btn-close-cam-modal" class="duo-cam-modal__close" aria-label="Tutup tetingkap kebenaran kamera">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+
+            <div class="duo-cam-modal__visual" aria-hidden="true">
+                <img
+                    src="{{ asset('media/brand/mascot/kiko-pixel-camera.svg') }}"
+                    alt="Kiko Pixel Kamera"
+                    width="72"
+                    height="68"
+                >
+                <span class="duo-cam-modal__cam-tile">
+                    <x-sc-icon name="kamera-ai" :size="44" />
+                </span>
+            </div>
+
+            <h2 id="cam-modal-title" class="duo-cam-modal__title">Aktifkan Kamera AI untuk latihan langsung</h2>
+            <p class="duo-cam-modal__sub">
+                Kiko mengecam pergerakan tangan Bahasa Isyarat Malaysia secara masa nyata supaya kamu dapat maklum balas segera.
+            </p>
+
+            <ul class="duo-cam-modal__list">
+                <li>
+                    <span class="duo-cam-modal__ic duo-cam-modal__ic--green" aria-hidden="true">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <div>
+                        <strong>Tiada rakaman disimpan</strong>
+                        <span>Paparan kamera tidak pernah dirakam atau dihantar ke mana-mana pelayan.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="duo-cam-modal__ic duo-cam-modal__ic--sky" aria-hidden="true">
+                        <i class="fa-solid fa-microchip"></i>
+                    </span>
+                    <div>
+                        <strong>Proses pantas dalam peranti</strong>
+                        <span>Model AI mengecam 21 titik tangan terus di dalam pelayar peranti kamu.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="duo-cam-modal__ic duo-cam-modal__ic--amber" aria-hidden="true">
+                        <i class="fa-solid fa-sliders"></i>
+                    </span>
+                    <div>
+                        <strong>Boleh tukar mod bila-bila masa</strong>
+                        <span>Beralih ke mod tanpa kamera atau kuiz kad dengan satu klik sahaja.</span>
+                    </div>
+                </li>
+            </ul>
+
+            <button type="button" id="btn-confirm-camera" class="duo-btn-emerald duo-btn-block">
+                <span>BENARKAN KAMERA</span>
+            </button>
+            <button type="button" id="btn-skip-camera" class="duo-cam-modal__skip">
+                Guna Mod Tanpa Kamera
+            </button>
+        </div>
+    </dialog>
 </div>
 
 {{-- JAVASCRIPT: MEDIAPIPE HANDS + TTS + ASYNC PROGRESS --}}
@@ -421,6 +502,7 @@
     const confidenceBar = document.getElementById("confidence-bar");
     const confidencePct = document.getElementById("confidence-pct");
     const badge = document.getElementById("ai-status-badge");
+    const sessionFooter = document.getElementById("duo-session-footer");
 
     const targetSign = @json(strtoupper($sign->label));
     const signWord = @json($sign->word);
@@ -511,7 +593,7 @@
             dynamicModePill.textContent = dynamicEvalModeLabel;
         }
         if (badge && !webcamRunning) {
-            badge.innerText = "AI BIM | Kamera Lancar";
+            badge.innerText = "Kamera Lancar";
         }
     }
 
@@ -544,7 +626,7 @@
                 if (!isStaticSign) {
                     refreshDynamicModeIndicators();
                 } else if (mlReady && badge && !webcamRunning) {
-                    badge.innerText = "AI BIM | Kamera Lancar";
+                    badge.innerText = "Kamera Lancar";
                 }
             }
         } catch (e) {
@@ -584,7 +666,7 @@
                 if (faceHudPill && webcamRunning && enableFaceAi) {
                     faceHudPill.style.display = "inline-flex";
                     faceHudPill.className = "face-hud-pill";
-                    faceHudPill.innerText = "😊 Wajah: Memuat AI...";
+                    faceHudPill.innerText = "Wajah: Memuat AI...";
                 }
                 const { mod, fileset } = await getVisionRuntime();
                 const { FaceLandmarker } = mod;
@@ -664,7 +746,7 @@
 
         initPromise = (async () => {
             try {
-                if (badge && !webcamRunning) badge.innerText = "Memuatkan Model AI...";
+                if (badge && !webcamRunning) badge.innerText = "Memuatkan AI...";
                 const { mod, fileset } = await getVisionRuntime();
                 const { HandLandmarker } = mod;
                 const options = delegate => ({
@@ -696,12 +778,12 @@
                 if (badge) {
                     if (webcamRunning) {
                         badge.innerText = enableFaceAi
-                            ? (isStaticSign ? "Mengimbas Tangan + Wajah 🟢" : "Dinamik: 2 Tangan + Bahu + Wajah 🟢")
-                            : (isStaticSign ? "Sedang Mengimbas Tangan 🟢" : "Dinamik: 2 Tangan + Bahu 🟢");
+                            ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Dinamik: 2 Tangan + Bahu + Wajah")
+                            : (isStaticSign ? "Mengimbas Tangan" : "Dinamik: 2 Tangan + Bahu");
                         badge.style.background = "#dcfce7";
-                        badge.style.color = "#15803d";
+                        badge.style.color = "#14532d";
                     } else {
-                        badge.innerText = "Model AI Bersedia";
+                        badge.innerText = "Kamera Lancar";
                     }
                 }
                 return handLandmarker;
@@ -709,7 +791,7 @@
                 console.error("Gagal memuatkan MediaPipe:", e);
                 modelLoadFailed = true;
                 if (badge) {
-                    badge.innerText = webcamRunning ? "Kamera Aktif (Tanpa AI)" : "Model AI Luar Talian";
+                    badge.innerText = webcamRunning ? "Kamera Aktif (Mod Cermin)" : "AI Luar Talian";
                 }
                 return null;
             } finally {
@@ -803,10 +885,10 @@
                 if (!isStaticSign && !poseLandmarker) initPoseMediaPipe();
                 if (badge) {
                     badge.innerText = enableFaceAi
-                        ? (isStaticSign ? "Mengimbas Tangan + Wajah 🟢" : "Dinamik: 2 Tangan + Bahu + Wajah 🟢")
-                        : (isStaticSign ? "Sedang Mengimbas Tangan 🟢" : "Dinamik: 2 Tangan + Bahu 🟢");
+                        ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Dinamik: 2 Tangan + Bahu + Wajah")
+                        : (isStaticSign ? "Mengimbas Tangan" : "Dinamik: 2 Tangan + Bahu");
                     badge.style.background = "#dcfce7";
-                    badge.style.color = "#15803d";
+                    badge.style.color = "#14532d";
                 }
                 if (hasSucceeded) {
                     if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay feedback-success";
@@ -818,7 +900,7 @@
                 }
             } else {
                 if (badge) {
-                    badge.innerText = isStaticSign ? "Memuatkan AI Tangan & Wajah..." : "Memuatkan AI Dinamik (2 Tangan + Bahu)...";
+                    badge.innerText = isStaticSign ? "Memuatkan AI..." : "Memuatkan AI Dinamik...";
                     badge.style.background = "#fef9c3";
                     badge.style.color = "#92400e";
                 }
@@ -846,7 +928,7 @@
             isStartingCamera = false;
             if (btnStart) {
                 btnStart.disabled = false;
-                btnStart.innerHTML = '<i class="fa-solid fa-video"></i> Buka Kamera AI';
+                btnStart.innerHTML = '<i class="fa-solid fa-video"></i> <span>Buka Kamera AI</span>';
             }
         }
     }
@@ -875,7 +957,7 @@
         if (canvasCtx && canvasElement) {
             canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
         }
-        if (placeholderEl) placeholderEl.style.display = "block";
+        if (placeholderEl) placeholderEl.style.display = "flex";
         if (btnStop) btnStop.style.display = "none";
         if (faceHudPill) faceHudPill.style.display = "none";
         if (feedbackOverlay) feedbackOverlay.style.display = "none";
@@ -883,8 +965,8 @@
         if (confidenceBar) confidenceBar.style.width = "0%";
         if (badge) {
             badge.innerText = "Kamera Ditutup";
-            badge.style.background = "#edf2f7";
-            badge.style.color = "var(--text-muted)";
+            badge.style.background = "#1e3a5f";
+            badge.style.color = "#e0f2fe";
         }
     }
 
@@ -896,7 +978,7 @@
                 if (webcamRunning && !faceLandmarker) initFaceMediaPipe();
                 if (faceHudPill && webcamRunning) faceHudPill.style.display = "inline-flex";
                 if (badge && webcamRunning && handLandmarker) {
-                    badge.innerText = isStaticSign ? "Mengimbas Tangan + Wajah 🟢" : "Dinamik: 2 Tangan + Bahu + Wajah 🟢";
+                    badge.innerText = isStaticSign ? "Mengimbas Tangan + Wajah" : "Dinamik: 2 Tangan + Bahu + Wajah";
                 }
             } else {
                 latestFaceLandmarks = null;
@@ -904,15 +986,48 @@
                 latestFaceContext = null;
                 if (faceHudPill) faceHudPill.style.display = "none";
                 if (badge && webcamRunning && handLandmarker) {
-                    badge.innerText = isStaticSign ? "Sedang Mengimbas Tangan 🟢" : "Dinamik: 2 Tangan + Bahu 🟢";
+                    badge.innerText = isStaticSign ? "Mengimbas Tangan" : "Dinamik: 2 Tangan + Bahu";
                 }
             }
         });
     }
 
+    const camModal = document.getElementById("camera-permission-modal");
+    const btnConfirmCam = document.getElementById("btn-confirm-camera");
+    const btnCloseCamModal = document.getElementById("btn-close-cam-modal");
+    const btnSkipCam = document.getElementById("btn-skip-camera");
+    const matchTopPill = document.getElementById("match-top-pill");
+
+    function requestCameraWithGuide() {
+        if (camModal && typeof camModal.showModal === "function" && !sessionStorage.getItem("sc_cam_consent")) {
+            camModal.showModal();
+            return;
+        }
+        startCamera();
+    }
+
+    if (btnConfirmCam) {
+        btnConfirmCam.addEventListener("click", () => {
+            sessionStorage.setItem("sc_cam_consent", "1");
+            if (camModal?.open) camModal.close();
+            startCamera();
+        });
+    }
+    if (btnCloseCamModal) {
+        btnCloseCamModal.addEventListener("click", () => {
+            if (camModal?.open) camModal.close();
+        });
+    }
+    if (btnSkipCam) {
+        btnSkipCam.addEventListener("click", () => {
+            if (camModal?.open) camModal.close();
+            window.manualComplete?.();
+        });
+    }
+
     window.startCamera = startCamera;
     window.stopCamera = stopCamera;
-    if (btnStart) btnStart.addEventListener("click", startCamera);
+    if (btnStart) btnStart.addEventListener("click", requestCameraWithGuide);
     if (btnStop) btnStop.addEventListener("click", stopCamera);
     window.addEventListener("pagehide", stopCamera);
     window.addEventListener("beforeunload", stopCamera);
@@ -1001,7 +1116,7 @@
                 } else {
                     faceHudPill.style.display = "inline-flex";
                     if (!faceLandmarker) {
-                        faceHudPill.innerText = "😊 Wajah: Memuat AI...";
+                        faceHudPill.innerText = "Wajah: Memuat AI...";
                         faceHudPill.className = "face-hud-pill";
                     } else if (latestFaceContext?.hasFace) {
                         const zoneTag = (latestFaceContext.zone && latestFaceContext.zone !== "bebas")
@@ -1084,9 +1199,9 @@
                     if (stepRes.completed) {
                         const pctVal = Math.max(60, Math.min(100, Math.round(stepRes.confidence || 85)));
                         lastDynFeedbackUntil = nowMs + 2400;
-                        if (dynamicModePill) dynamicModePill.innerText = `✅ Lengkap! (${pctVal}%)`;
+                        if (dynamicModePill) dynamicModePill.innerText = `Lengkap! (${pctVal}%)`;
                         if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay feedback-success";
-                        if (feedbackText) feedbackText.innerText = `Hebat! Semua ${stepRes.totalSteps} langkah "${signWord}" tepat! ⭐`;
+                        if (feedbackText) feedbackText.innerText = `Hebat! Semua ${stepRes.totalSteps} langkah "${signWord}" tepat!`;
                         if (confidencePct) confidencePct.innerText = pctVal + "%";
                         if (confidenceBar) confidenceBar.style.width = pctVal + "%";
                         onGestureSuccess(pctVal);
@@ -1095,7 +1210,7 @@
                         const progPct = stepRes.totalSteps > 0
                             ? Math.round(((stepRes.currentStep + (stepRes.confidence / 100) * 0.6) / stepRes.totalSteps) * 100)
                             : 0;
-                        if (dynamicModePill) dynamicModePill.innerText = `🔢 Langkah ${stepRes.currentStep + 1}/${stepRes.totalSteps}`;
+                        if (dynamicModePill) dynamicModePill.innerText = `Langkah ${stepRes.currentStep + 1}/${stepRes.totalSteps}`;
                         if (feedbackOverlay) feedbackOverlay.className = stepRes.status === "step_advanced" ? "feedback-overlay feedback-success" : "feedback-overlay";
                         if (feedbackText) {
                             feedbackText.innerText = stepRes.status === "step_advanced"
@@ -1118,13 +1233,13 @@
 
                 if (segRes.event === "started") {
                     lastDynFeedbackUntil = 0;
-                    if (dynamicModePill) dynamicModePill.innerText = "🔴 Merakam Gerakan...";
+                    if (dynamicModePill) dynamicModePill.innerText = "Merakam Gerakan...";
                     if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay";
                     if (feedbackText) feedbackText.innerText = `Mengesan gerakan... Buat isyarat "${signWord}" lalu berhenti sekejap.`;
                     if (confidencePct) confidencePct.innerText = "35%";
                     if (confidenceBar) confidenceBar.style.width = "35%";
                 } else if (segRes.state === "CAPTURING") {
-                    if (dynamicModePill) dynamicModePill.innerText = "🔴 Merakam Gerakan...";
+                    if (dynamicModePill) dynamicModePill.innerText = "Merakam Gerakan...";
                     const liveProg = Math.min(72, 35 + Math.round((segRes.durationMs || 0) / 45));
                     if (confidencePct) confidencePct.innerText = liveProg + "%";
                     if (confidenceBar) confidenceBar.style.width = liveProg + "%";
@@ -1151,7 +1266,7 @@
                     if (confidenceBar) confidenceBar.style.width = pctVal + "%";
 
                     if (evalRes.matched) {
-                        if (dynamicModePill) dynamicModePill.innerText = `✅ Tepat! (${pctVal}%)`;
+                        if (dynamicModePill) dynamicModePill.innerText = `Tepat! (${pctVal}%)`;
                         if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay feedback-success";
                         if (feedbackText) feedbackText.innerText = evalRes.hint;
                         onGestureSuccess(Math.max(60, pctVal || 85));
@@ -1272,8 +1387,6 @@
 
     // ML + Mod Gerakan + Face Context + Heuristic Hybrid Classifier for BIM Signs
     function evaluateGesture(lm, target) {
-        // Tips: Thumb(4), Index(8), Middle(12), Ring(16), Pinky(20)
-        // PIPs: Index(6), Middle(10), Ring(14), Pinky(18)
         const isExtended = (tip, pip) => lm[tip].y < lm[pip].y;
 
         const indexUp = isExtended(8, 6);
@@ -1287,10 +1400,6 @@
             ? evaluateFaceSignBoost(target, activeFaceCtx)
             : null;
 
-        // =====================================================================
-        // DEDICATED STATIC CAMERA MODE (isStaticSign)
-        // Evaluates static handshapes when held steady.
-        // =====================================================================
         if (motionTracker && !motionTracker.isStill(0.085)) {
             return {
                 matched: false,
@@ -1349,7 +1458,7 @@
             };
         }
 
-        // 4. Heuristic geometry classifier fallback for static signs
+        // Heuristic geometry classifier fallback for static signs
         let matched = false;
         let confidence = 40;
         let hint = "Tiru kedudukan jari mengikut panduan...";
@@ -1357,7 +1466,6 @@
         switch(target) {
             case 'A':
             case '1':
-                // Fist, thumb upright on side
                 if (!indexUp && !middleUp && !ringUp && !pinkyUp && thumbOut) {
                     matched = true;
                     confidence = 92;
@@ -1366,7 +1474,6 @@
                 }
                 break;
             case 'B':
-                // Flat 4 fingers up, thumb tucked across palm
                 if (indexUp && middleUp && ringUp && pinkyUp) {
                     matched = true;
                     confidence = 90;
@@ -1375,7 +1482,6 @@
                 }
                 break;
             case 'C':
-                // Curved arch C-shape
                 const cDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
                 if (cDist > 0.1 && cDist < 0.25) {
                     matched = true;
@@ -1385,7 +1491,6 @@
                 }
                 break;
             case 'D':
-                // Index pointing straight up, other fingers touch thumb
                 if (indexUp && !middleUp && !ringUp && !pinkyUp) {
                     matched = true;
                     confidence = 94;
@@ -1394,7 +1499,6 @@
                 }
                 break;
             case 'L':
-                // Index and thumb form 90 degree angle
                 if (indexUp && thumbOut && !middleUp && !ringUp && !pinkyUp) {
                     matched = true;
                     confidence = 93;
@@ -1404,7 +1508,6 @@
                 break;
             case 'V':
             case '2':
-                // Index and Middle up (Peace)
                 if (indexUp && middleUp && !ringUp && !pinkyUp) {
                     matched = true;
                     confidence = 94;
@@ -1414,7 +1517,6 @@
                 break;
             case 'W':
             case '3':
-                // Index, Middle, Ring up
                 if (indexUp && middleUp && ringUp && !pinkyUp) {
                     matched = true;
                     confidence = 92;
@@ -1423,7 +1525,6 @@
                 }
                 break;
             case 'Y':
-                // Thumb and Pinky extended (Shaka)
                 if (thumbOut && pinkyUp && !indexUp && !middleUp && !ringUp) {
                     matched = true;
                     confidence = 95;
@@ -1433,7 +1534,6 @@
                 break;
             case '5':
             case 'LIMA':
-                // All 5 extended open palm
                 if (indexUp && middleUp && ringUp && pinkyUp && thumbOut) {
                     matched = true;
                     confidence = 95;
@@ -1442,14 +1542,12 @@
                 }
                 break;
             default:
-                // General active hand presence check for other static signs
                 if (lm && lm.length === 21) {
                     matched = true;
                     confidence = 85;
                 }
         }
 
-        // Apply BIM Face Zone & Expression verification/boost for contextual signs
         let faceHintOk = null;
         if (faceBoost) {
             if (faceBoost.strictBlocked) {
@@ -1478,6 +1576,13 @@
         isSaving = true;
         consecutiveMatches = 0;
 
+        if (sessionFooter) {
+            sessionFooter.classList.add("is-success");
+        }
+        if (matchTopPill) {
+            matchTopPill.classList.add("is-visible");
+        }
+
         if (feedbackOverlay && webcamRunning) {
             feedbackOverlay.className = "feedback-overlay feedback-success";
             feedbackOverlay.style.display = "block";
@@ -1499,7 +1604,6 @@
             const data = await resp.json();
             if (data.success) {
                 isMastered = true;
-                // Update star counter on header
                 const starNav = document.getElementById("nav-star-count");
                 if (starNav) starNav.innerText = data.total_stars;
 
@@ -1534,6 +1638,9 @@
         isSaving = false;
         consecutiveMatches = 0;
         hasShownHoldHint = false;
+        if (sessionFooter) {
+            sessionFooter.classList.remove("is-success");
+        }
         if (confidenceBar) confidenceBar.style.width = "0%";
         if (confidencePct) confidencePct.innerText = "0%";
         if (feedbackOverlay) {

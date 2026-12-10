@@ -58,11 +58,14 @@ class QuizController extends Controller
             ->get()
             ->keyBy('exercise_id');
 
+        $streakDays = $this->computeStreakDays($student);
+
         return view('quiz.index', [
             'student' => $student,
             'categories' => $categories,
             'exercises' => $exercises,
             'exerciseBest' => $exerciseBest,
+            'streakDays' => $streakDays,
         ]);
     }
 
@@ -350,6 +353,42 @@ class QuizController extends Controller
                 ? 'Luar biasa! 🌟 3 Bintang penuh!'
                 : ($stars === 2 ? 'Hebat! 🌟 2 Bintang!' : 'Bagus! Teruskan mencuba!'),
         ]);
+    }
+
+    private function computeStreakDays($student): int
+    {
+        $dates = collect()
+            ->merge($student->quizAttempts()->pluck('created_at'))
+            ->merge($student->exerciseAttempts()->pluck('created_at'))
+            ->merge($student->progress()->whereNotNull('updated_at')->pluck('updated_at'))
+            ->filter()
+            ->map(fn ($dt) => $dt->copy()->startOfDay()->toDateString())
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        if ($dates->isEmpty()) {
+            return 0;
+        }
+
+        $today = now()->startOfDay();
+        $latest = \Illuminate\Support\Carbon::parse($dates->first())->startOfDay();
+        if ($latest->diffInDays($today) > 1) {
+            return 0;
+        }
+
+        $streak = 0;
+        $cursor = $latest->copy();
+        foreach ($dates as $d) {
+            if ($d === $cursor->toDateString()) {
+                $streak++;
+                $cursor->subDay();
+            } else {
+                break;
+            }
+        }
+
+        return $streak;
     }
 
     private function authorizeExercise($student, Exercise $exercise): void

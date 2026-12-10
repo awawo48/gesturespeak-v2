@@ -1,33 +1,34 @@
-@extends('layouts.app', ['title' => 'Menunggu Kelulusan - Sign Cilik'])
+@extends('layouts.app', ['title' => 'Menunggu Kelulusan Guru - Sign Cilik'])
 
 @section('content')
-<div class="sc-auth-single-wrap" style="max-width: 640px;">
-    <div class="sc-pending-card duo-card">
-        <div style="display: flex; justify-content: center; margin-bottom: 12px;">
-            <x-sc-icon name="guru" :size="56" />
-        </div>
+<div class="duo-center-wrap">
+    <div class="duo-card duo-status-card">
+        <div class="duo-auth-mascot-head" style="margin-bottom: 12px;">
+            <span class="duo-kiko-badge" aria-hidden="true">
+                <img
+                    src="{{ asset($user->isRejected() ? 'media/brand/mascot/kiko-pixel-poke.svg' : 'media/brand/mascot/kiko-pixel-thinking.svg') }}"
+                    alt=""
+                    width="56"
+                    height="52"
+                >
+            </span>
 
-        <div style="margin-bottom: 12px;">
             @if($user->isRejected())
-                <span class="duo-role-pill duo-role-pill--danger">Permohonan ditolak</span>
+                <span class="duo-pill-red">PERMOHONAN DITOLAK</span>
             @else
-                <span class="duo-role-pill duo-role-pill--warn">Menunggu kelulusan Admin</span>
+                <span class="duo-pill-amber">MENUNGGU KELULUSAN ADMIN</span>
             @endif
         </div>
 
         @if($user->isRejected())
-            <h1 style="font-family: var(--font-pixel); font-size: 1.7rem; font-weight: 500; color: var(--primary); margin: 0 0 10px;">
-                Permohonan akaun guru ditolak
-            </h1>
-            <p style="color: var(--text-muted); margin: 0 auto 24px; max-width: 50ch;">
-                Maaf {{ $user->name }}, permohonan akaun guru anda tidak diluluskan oleh Admin selepas semakan maklumat sekolah, dokumen pengesahan, atau kuota guru aktif.
+            <h1 class="duo-status-title">Permohonan Akaun Guru Ditolak</h1>
+            <p class="duo-status-desc">
+                Maaf {{ $user->name }}, permohonan akaun guru anda tidak diluluskan oleh Admin selepas semakan maklumat sekolah, dokumen pengesahan atau kuota guru aktif.
                 Sila hubungi pentadbir sekolah atau sistem jika anda rasa ini satu kesilapan.
             </p>
         @else
-            <h1 style="font-family: var(--font-pixel); font-size: 1.7rem; font-weight: 500; color: var(--primary); margin: 0 0 10px;">
-                Akaun guru sedang disemak Admin
-            </h1>
-            <p style="color: var(--text-muted); margin: 0 auto 18px; max-width: 52ch;">
+            <h1 class="duo-status-title">Akaun Guru Sedang Disemak Admin</h1>
+            <p class="duo-status-desc">
                 Terima kasih {{ $user->name }}. Akaun anda (<strong>{{ $user->email }}</strong>) telah berjaya didaftarkan.
                 Admin sedang menyemak <strong>nama sekolah</strong>, <strong>bukti kad guru</strong>, dan <strong>kuota guru aktif</strong> sebelum membuka Portal Guru anda.
             </p>
@@ -52,7 +53,7 @@
             <div class="duo-review-summary">
                 <div class="duo-review-summary__title">
                     <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
-                    Butiran sedang disemak oleh Admin
+                    <span>Butiran sedang disemak oleh Admin</span>
                 </div>
                 <ul class="duo-review-list">
                     <li>
@@ -62,19 +63,19 @@
                     <li>
                         <span>Bukti Kad Guru / Pengesahan</span>
                         @if($user->teacher_card_path)
-                            <span class="duo-role-pill duo-role-pill--ok">Dimuat naik</span>
+                            <span class="duo-pill-green">Dimuat naik</span>
                         @else
-                            <span class="duo-role-pill duo-role-pill--warn">Tiada lampiran</span>
+                            <span class="duo-pill-amber">Tiada lampiran</span>
                         @endif
                     </li>
                     <li>
                         <span>Semakan Kuota Guru Aktif</span>
-                        <span class="duo-role-pill duo-role-pill--warn">Dalam giliran Admin</span>
+                        <span class="duo-pill-amber">Dalam giliran Admin</span>
                     </li>
                 </ul>
             </div>
 
-            <div class="duo-doc-card" style="text-align: left; margin-bottom: 24px;">
+            <div class="duo-doc-card" style="text-align: left;">
                 <h3>Selepas diluluskan, anda boleh:</h3>
                 <ul class="duo-doc-list">
                     <li>Menerima agihan murid secara automatik dan seimbang, serta memohon pautan Kod Murid</li>
@@ -82,20 +83,24 @@
                     <li>Menulis ulasan kemajuan dan menetapkan latihan kamera AI untuk ibu bapa</li>
                 </ul>
             </div>
-
-            <div style="margin-bottom: 12px;">
-                <a href="{{ route('guardian.pending') }}" class="btn btn-primary">
-                    <i class="fa-solid fa-rotate" aria-hidden="true"></i> Semak status semula
-                </a>
-            </div>
         @endif
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="btn btn-outline btn-sm">
-                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log keluar
-            </button>
-        </form>
+        <div class="duo-status-actions">
+            @unless($user->isRejected())
+                <a href="{{ route('guardian.pending') }}" class="duo-btn-green">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    <span>SEMAK STATUS SEMULA</span>
+                </a>
+            @endunless
+
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="duo-btn-white">
+                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    <span>LOG KELUAR</span>
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 @endsection

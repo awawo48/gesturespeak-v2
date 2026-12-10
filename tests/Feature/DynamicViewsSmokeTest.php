@@ -188,5 +188,15 @@ class DynamicViewsSmokeTest extends TestCase
         $this->actingAs($admin)->get(route('admin.signs'))
             ->assertStatus(200)
             ->assertSee('BUKU', false);
+
+        $this->actingAs($admin)->get(route('admin.quota'))
+            ->assertStatus(200)
+            ->assertSee('Kuota Guru, Agihan &amp; Pertukaran', false)
+            ->assertSee('Had Maksimum Guru dalam Sistem', false);
+
+        $this->actingAs($admin)->get(route('admin.reports'))
+            ->assertStatus(200)
+            ->assertSee('Laporan &amp; Analitik Kuiz', false)
+            ->assertSee('Kelas Terbaik', false);
     }
 }

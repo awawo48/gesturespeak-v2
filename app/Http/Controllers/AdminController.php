@@ -133,19 +133,23 @@ class AdminController extends Controller
     public function users(Request $request): View
     {
         $query = User::withCount('students')->where('role', '!=', User::ROLE_ADMIN);
+        $search = (string) $request->input('search', '');
+        $role = (string) $request->input('role', '');
+        $status = (string) $request->input('status', '');
 
-        if ($search = $request->input('search')) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('school_name', 'like', "%{$search}%");
             });
         }
 
-        if ($role = $request->input('role')) {
+        if ($role !== '') {
             $query->where('role', $role);
         }
 
-        if ($status = $request->input('status')) {
+        if ($status !== '') {
             $query->where('status', $status);
         }
 
@@ -157,6 +161,8 @@ class AdminController extends Controller
             'role' => $role,
             'status' => $status,
             'pendingCount' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
+            'totalParentsCount' => User::where('role', User::ROLE_PARENT)->count(),
+            'totalStudentsCount' => Student::count(),
             'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
             'approvedTeachersCount' => $this->teacherAssignment->approvedTeacherCount(),
             'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
@@ -166,6 +172,101 @@ class AdminController extends Controller
                 ->with(['student:id,name,student_code', 'fromTeacher:id,name', 'toTeacher:id,name,email'])
                 ->latest()
                 ->get(),
+        ]);
+    }
+
+    /** Dedicated Page: Kuota Guru, Agihan & Pertukaran (Figma Admin 06 · 259:2). */
+    public function quota(): View
+    {
+        return view('admin.quota', [
+            'approvedTeachersCount' => $this->teacherAssignment->approvedTeacherCount(),
+            'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
+            'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
+            'totalParentsCount' => User::where('role', User::ROLE_PARENT)->count(),
+            'totalStudentsCount' => Student::count(),
+            'teacherDistribution' => $this->teacherAssignment->teacherDistribution(),
+            'unassignedStudentsCount' => $this->teacherAssignment->unassignedStudentsCount(),
+            'pendingTransferRequests' => StudentTransferRequest::pending()
+                ->with(['student:id,name,student_code,avatar', 'fromTeacher:id,name', 'toTeacher:id,name,email'])
+                ->latest()
+                ->get(),
+        ]);
+    }
+
+    /** Dedicated Page: Laporan & Analitik Kuiz (Figma Admin 04 · 222:245). */
+    public function reports(): View
+    {
+        $totalStudents = max(1, Student::count());
+        $attempts = QuizAttempt::with('category')->get(['id', 'student_id', 'category_id', 'score', 'total', 'stars', 'created_at']);
+        $totalSessions = $attempts->count();
+        $totalQuizXp = (int) $attempts->sum('stars') * 10;
+
+        $avgQuizScore = $totalSessions > 0
+            ? round($attempts->avg(fn ($a) => $a->total > 0 ? ($a->score / $a->total) * 100 : 0), 1)
+            : 0.0;
+
+        $passedCount = $attempts->filter(fn ($a) => $a->total > 0 && ($a->score / $a->total) >= 0.7)->count();
+        $completionRate = $totalSessions > 0 ? round(($passedCount / $totalSessions) * 100, 1) : 0.0;
+
+        $masteredBySign = SignProgress::where('mastered', true)
+            ->selectRaw('sign_id, COUNT(DISTINCT student_id) as students_done')
+            ->groupBy('sign_id')
+            ->pluck('students_done', 'sign_id');
+
+        $unitAnalytics = Category::with('signs:id,category_id')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function (Category $cat) use ($masteredBySign, $totalStudents) {
+                $signIds = $cat->signs->pluck('id');
+                $totalPossible = max(1, $signIds->count() * $totalStudents);
+                $doneSum = $signIds->sum(fn ($id) => (int) ($masteredBySign[$id] ?? 0));
+                $pct = (int) round(($doneSum / $totalPossible) * 100);
+                $masteredStudents = $signIds->isNotEmpty()
+                    ? (int) round($doneSum / max(1, $signIds->count()))
+                    : 0;
+
+                return [
+                    'name' => $cat->name,
+                    'mastered_students' => $masteredStudents,
+                    'percent' => min(100, $pct),
+                    'status' => $pct >= 85 ? 'Cemerlang' : ($pct >= 65 ? 'Baik' : ($pct >= 45 ? 'Sederhana' : 'Perlu Fokus')),
+                    'tone' => $pct >= 85 ? 'green' : ($pct >= 65 ? 'sky' : ($pct >= 45 ? 'amber' : 'red')),
+                ];
+            });
+
+        $avgUnitMastery = $unitAnalytics->isNotEmpty()
+            ? round($unitAnalytics->avg('percent'), 1)
+            : 0.0;
+
+        $topClasses = User::where('role', User::ROLE_TEACHER)
+            ->where('status', User::STATUS_APPROVED)
+            ->with(['students:id,stars'])
+            ->get()
+            ->map(function (User $teacher) {
+                $studentCount = $teacher->students->count();
+                $totalXp = (int) $teacher->students->sum('stars');
+
+                return [
+                    'teacher_name' => $teacher->name,
+                    'school_name' => $teacher->school_name ?: 'Kelas BIM',
+                    'student_count' => $studentCount,
+                    'total_xp' => $totalXp,
+                ];
+            })
+            ->sortByDesc('total_xp')
+            ->take(4)
+            ->values();
+
+        return view('admin.reports', [
+            'completionRate' => $completionRate,
+            'avgQuizScore' => $avgQuizScore,
+            'totalSessions' => $totalSessions,
+            'totalQuizXp' => $totalQuizXp,
+            'unitAnalytics' => $unitAnalytics,
+            'avgUnitMastery' => $avgUnitMastery,
+            'topClasses' => $topClasses,
+            'totalExercises' => \App\Models\ExerciseAttempt::count(),
+            'totalGames' => \App\Models\GameAttempt::count(),
         ]);
     }
 
@@ -336,8 +437,9 @@ class AdminController extends Controller
     public function students(Request $request): View
     {
         $query = Student::with(['guardians', 'progress'])->withCount('quizAttempts');
+        $search = (string) $request->input('search', '');
 
-        if ($search = $request->input('search')) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('student_code', 'like', "%{$search}%");
@@ -349,6 +451,13 @@ class AdminController extends Controller
         return view('admin.students', [
             'students' => $students,
             'search' => $search,
+            'totalSignsCount' => Sign::count(),
+            'studentStats' => [
+                'total_students' => Student::count(),
+                'total_stars' => (int) Student::sum('stars'),
+                'total_quizzes' => QuizAttempt::count(),
+                'total_mastered' => SignProgress::where('mastered', true)->count(),
+            ],
         ]);
     }
 
@@ -383,14 +492,16 @@ class AdminController extends Controller
 
     public function signs(Request $request): View
     {
-        $categories = Category::orderBy('sort_order')->get();
+        $categories = Category::withCount('signs')->orderBy('sort_order')->get();
         $query = Sign::with('category');
+        $catId = (string) $request->input('category', '');
+        $search = (string) $request->input('search', '');
 
-        if ($catId = $request->input('category')) {
+        if ($catId !== '') {
             $query->where('category_id', $catId);
         }
 
-        if ($search = $request->input('search')) {
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('word', 'like', "%{$search}%")
                   ->orWhere('label', 'like', "%{$search}%");
@@ -398,12 +509,24 @@ class AdminController extends Controller
         }
 
         $signs = $query->orderBy('category_id')->orderBy('sort_order')->paginate(20)->withQueryString();
+        $sampleCountsByLabel = GestureSample::selectRaw('UPPER(label) as lbl, COUNT(*) as total')
+            ->groupBy('lbl')
+            ->pluck('total', 'lbl')
+            ->map(fn ($n) => (int) $n)
+            ->all();
 
         return view('admin.signs', [
             'signs' => $signs,
             'categories' => $categories,
             'selectedCategory' => $catId,
             'search' => $search,
+            'sampleCountsByLabel' => $sampleCountsByLabel,
+            'signStats' => [
+                'total' => Sign::count(),
+                'static' => Sign::where('is_static', true)->count(),
+                'dynamic' => Sign::where('is_static', false)->count(),
+                'with_video' => Sign::whereNotNull('video')->where('video', '!=', '')->count(),
+            ],
         ]);
     }
 

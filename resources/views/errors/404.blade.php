@@ -1,45 +1,43 @@
 @extends('layouts.app', ['title' => '404 Halaman Tidak Dijumpai - Sign Cilik'])
 
 @section('content')
-<section class="error-page-wrap" aria-labelledby="error-404-title">
-    <div class="error-card">
-        <div class="error-kiko-stage" aria-hidden="true">
+<section class="duo-center-wrap duo-center-wrap--narrow" aria-labelledby="error-404-title">
+    <div class="duo-card duo-status-card">
+        <div class="duo-404-halo" aria-hidden="true">
             <img
                 src="{{ asset('media/brand/mascot/kiko-pixel-poke.svg') }}"
                 alt=""
-                width="84"
-                height="77"
-                class="error-kiko-img"
+                width="88"
+                height="80"
             >
         </div>
 
-        <div class="error-code-pill">
-            <x-sc-icon name="soalan" :size="18" />
-            <span>Ralat 404</span>
-        </div>
+        <span class="duo-pill-sky">RALAT 404</span>
 
-        <h1 id="error-404-title" class="error-title">Halaman tidak dijumpai</h1>
+        <div class="duo-404-code" aria-hidden="true">404</div>
 
-        <p class="error-desc">
-            Maaf, halaman yang anda cari tiada atau telah dipindahkan. Mari kembali ke dunia pembelajaran Sign Cilik.
+        <h1 id="error-404-title" class="duo-status-title">Alamak! Halaman tidak dijumpai</h1>
+
+        <p class="duo-status-desc">
+            Maaf, halaman yang anda cari tiada atau telah dipindahkan. Mari kembali ke laluan pembelajaran Sign Cilik bersama Kiko.
         </p>
 
-        <div class="error-actions">
+        <div class="duo-status-actions">
             @if(Auth::guard('student')->check())
-                <a href="{{ route('learn.hub') }}" class="btn btn-accent">
+                <a href="{{ route('learn.hub') }}" class="duo-btn-green">
                     <x-sc-icon name="abjad-nombor" :size="20" />
-                    <span>Pusat Belajar &rarr;</span>
+                    <span>PUSAT BELAJAR</span>
                 </a>
-                <a href="{{ route('home') }}" class="btn btn-outline">
-                    <span>Laman Utama</span>
+                <a href="{{ route('home') }}" class="duo-btn-white">
+                    <span>LAMAN UTAMA</span>
                 </a>
             @else
-                <a href="{{ route('home') }}" class="btn btn-primary">
-                    <span>Kembali ke Laman Utama &rarr;</span>
+                <a href="{{ route('home') }}" class="duo-btn-green">
+                    <span>KEMBALI KE LAMAN UTAMA</span>
                 </a>
-                <a href="{{ route('student.login') }}" class="btn btn-soft">
+                <a href="{{ route('student.login') }}" class="duo-btn-white">
                     <x-sc-icon name="kod-pin" :size="18" />
-                    <span>Masuk Pelajar</span>
+                    <span>MASUK PELAJAR</span>
                 </a>
             @endif
         </div>

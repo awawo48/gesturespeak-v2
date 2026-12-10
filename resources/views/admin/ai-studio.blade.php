@@ -460,15 +460,30 @@
 @endpush
 
 @section('content')
+@php
+    $allCatalogSigns = $categories->flatMap(fn ($cat) => $cat->signs->map(fn ($s) => [
+        'label' => strtoupper($s->label),
+        'word' => $s->word,
+        'category' => $cat->name,
+        'is_static' => (bool) $s->is_static,
+    ]))->values();
+    $totalCatalogSigns = $allCatalogSigns->count();
+    $readySignsCount = $allCatalogSigns->filter(function ($s) use ($sampleCounts, $sequenceCounts, $stepCounts) {
+        $lbl = $s['label'];
+        return (($sampleCounts[$lbl] ?? 0) + ($sequenceCounts[$lbl] ?? 0) + ($stepCounts[$lbl] ?? 0)) > 0;
+    })->count();
+    $healthySignsCount = $allCatalogSigns->filter(function ($s) use ($sampleCounts, $sequenceCounts, $stepCounts) {
+        $lbl = $s['label'];
+        return ($stepCounts[$lbl] ?? 0) >= 1 || ($sequenceCounts[$lbl] ?? 0) >= 5 || ($sampleCounts[$lbl] ?? 0) >= 50;
+    })->count();
+    $readySignsPct = $totalCatalogSigns > 0 ? (int) round(($readySignsCount / $totalCatalogSigns) * 100) : 0;
+@endphp
+
 <div class="studio-header">
     <div>
+        <div class="adm-eyebrow">Enjin pengecaman BIM</div>
         <h1>Studio latihan AI</h1>
-        <div class="studio-topbar-meta" style="margin-top: 2px;">
-            <span id="stat-total-samples">{{ $totalSamples }}</span> sampel &middot;
-            <span id="stat-total-static">{{ $totalStatic }}</span> statik &middot;
-            <span id="stat-total-seq">{{ $totalSequence }}</span> DTW &middot;
-            <span id="stat-total-steps">{{ $totalSteps ?? 0 }}</span> langkah
-        </div>
+        <p class="adm-page-sub">Urus kualiti dataset, rakam sampel kamera dan uji model MediaPipe secara langsung</p>
     </div>
 
     <div class="studio-header-actions" role="toolbar" aria-label="Tindakan studio">
@@ -478,6 +493,51 @@
         <a href="{{ route('admin.ai.export') }}" class="btn btn-primary btn-sm" id="btn-export">
             Eksport CSV
         </a>
+    </div>
+</div>
+
+{{-- 3 Duolingo KPI Cards (Figma Admin AI 01–04) --}}
+<div class="adm-kpi-grid adm-kpi-grid--3">
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Jumlah sampel AI</span>
+            <span class="dash-metric-icon" aria-hidden="true"><x-sc-icon name="kamera-ai" size="22" /></span>
+        </div>
+        <div class="adm-kpi-val"><span id="stat-total-samples">{{ $totalSamples }}</span></div>
+        <div class="dash-metric-sub dash-metric-sub--accent">
+            <span id="stat-total-static">{{ $totalStatic }}</span> statik &middot;
+            <span id="stat-total-seq">{{ $totalSequence }}</span> DTW &middot;
+            <span id="stat-total-steps">{{ $totalSteps ?? 0 }}</span> langkah
+        </div>
+    </div>
+
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Liputan isyarat sedia</span>
+            <span class="dash-metric-icon dash-metric-icon--emerald" aria-hidden="true"><x-sc-icon name="buku" size="22" /></span>
+        </div>
+        <div class="adm-kpi-val">
+            <span id="stat-ready-signs">{{ $readySignsCount }}</span><span class="adm-kpi-unit">/ {{ $totalCatalogSigns }}</span>
+        </div>
+        <div class="adm-progress-track adm-progress-track--sm" style="margin: 6px 0 7px;">
+            <div class="adm-progress-fill adm-progress-fill--ok" id="stat-ready-bar" style="width: {{ $readySignsPct }}%;"></div>
+        </div>
+        <div class="dash-metric-sub dash-metric-sub--pos">
+            <span id="stat-ready-pct">{{ $readySignsPct }}%</span> katalog BIM mempunyai sampel
+        </div>
+    </div>
+
+    <div class="adm-kpi-card">
+        <div class="dash-metric-top">
+            <span class="adm-kpi-label">Kesihatan dataset AI</span>
+            <span class="dash-metric-icon dash-metric-icon--amber" aria-hidden="true"><x-sc-icon name="trofi" size="22" /></span>
+        </div>
+        <div class="adm-kpi-val">
+            <span id="stat-healthy-signs">{{ $healthySignsCount }}</span><span class="adm-kpi-unit">optimum</span>
+        </div>
+        <div class="dash-metric-sub">
+            MediaPipe Hand + Pose + Wajah aktif
+        </div>
     </div>
 </div>
 
@@ -587,21 +647,27 @@
     <div class="studio-main-col">
         <div class="card console-card">
 
-            {{-- Single-Row Underline Mode Tabs + Rakam / Uji Toggle --}}
-            <div class="console-tabs-bar">
-                <div class="mode-tablist" id="cam-mode-switcher" role="tablist" aria-label="Mod pengecaman kamera">
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-steps" data-cam-mode="steps" role="tab" aria-selected="false">
-                        Urutan langkah
-                    </button>
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-dynamic" data-cam-mode="dynamic" role="tab" aria-selected="false">
-                        Dinamik (DTW)
+            {{-- 5-Mode Duolingo Tab Bar (Figma Admin AI 01–04) --}}
+            <div class="console-tabs-bar studio-mode-bar">
+                <div class="mode-tablist" id="cam-mode-switcher" role="tablist" aria-label="Mod Studio AI">
+                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-overview" data-cam-mode="overview" role="tab" aria-selected="false">
+                        Ringkasan Kualiti
                     </button>
                     <button type="button" class="mode-tab-btn" id="btn-cam-mode-static" data-cam-mode="static" role="tab" aria-selected="true">
-                        Statik (KNN)
+                        Statik KNN
+                    </button>
+                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-dynamic" data-cam-mode="dynamic" role="tab" aria-selected="false">
+                        Dinamik DTW
+                    </button>
+                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-steps" data-cam-mode="steps" role="tab" aria-selected="false">
+                        Urutan
+                    </button>
+                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-live-test" data-cam-mode="live-test" role="tab" aria-selected="false">
+                        Uji Langsung
                     </button>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
                     <div id="live-tester-mode-wrap" style="display: none; gap: 0.2rem; background: #f1f5f9; padding: 0.2rem; border-radius: 8px;">
                         <button type="button" class="seg-btn active" id="btn-test-mode-open" title="Uji semua templat gerakan serentak">Open-Set</button>
                         <button type="button" class="seg-btn" id="btn-test-mode-target" title="Simulasi penilaian ketat pelajar untuk isyarat sasaran">Simulasi Pelajar</button>
@@ -613,6 +679,26 @@
             </div>
 
             <div class="console-body">
+                {{-- Tab 1 Panel: Ringkasan Kualiti Dataset (Figma Admin AI 01) --}}
+                <div id="studio-overview-panel" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <div>
+                            <h2 class="console-target-title" style="margin: 0;">Ringkasan Kualiti Dataset BIM</h2>
+                            <p style="font-size: 0.8rem; color: var(--adm-text-muted); margin: 3px 0 0;">
+                                Klik mana-mana isyarat untuk terus membuka konsol rakaman kamera bagi mod yang sepadan.
+                            </p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="adm-pill adm-pill--ok"><span class="adm-dot adm-dot--ok"></span>Optimum</span>
+                            <span class="adm-pill adm-pill--warn"><span class="adm-dot adm-dot--warn"></span>Sederhana</span>
+                            <span class="adm-pill adm-pill--danger"><span class="adm-dot adm-dot--danger"></span>Perlu sampel</span>
+                        </div>
+                    </div>
+                    <div id="studio-overview-health-grid" class="ai-overview-grid"></div>
+                </div>
+
+                {{-- Camera Console Workspace (Statik KNN / Dinamik DTW / Urutan / Uji Langsung) --}}
+                <div id="studio-camera-workspace">
                 {{-- Active Target Row --}}
                 <div class="console-target-row">
                     <div style="display: flex; align-items: baseline; gap: 0.65rem; flex-wrap: wrap;">
@@ -640,7 +726,7 @@
 
                 <div id="sign-motion-hint" style="display: none; margin-bottom: 0.7rem; padding: 0.45rem 0.75rem; background: #f8fafc; border: 1px solid rgba(22, 50, 79, 0.1); border-radius: 8px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;"></div>
 
-                {{-- Camera Viewport Stage (Hero Moment) --}}
+                {{-- Dark Navy #0f2942 Enjin Kamera AI Preview Console with Sky-Blue Pixel Corner Brackets --}}
                 <div class="studio-stage" id="studio-stage" style="margin-bottom: 0.85rem;">
                     <video id="studio-video" autoplay muted playsinline style="display: none;"></video>
                     <canvas id="studio-canvas"></canvas>
@@ -650,6 +736,11 @@
                         <span class="pixel-corner pixel-corner--tr"></span>
                         <span class="pixel-corner pixel-corner--bl"></span>
                         <span class="pixel-corner pixel-corner--br"></span>
+                    </div>
+
+                    <div style="position: absolute; top: 18px; left: 22px; z-index: 3; pointer-events: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 8px; background: rgba(9, 27, 46, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-family: var(--adm-mono); font-size: 0.78rem; letter-spacing: 0.06em;">
+                        <span class="adm-dot adm-dot--ok" aria-hidden="true"></span>
+                        <span>ENJIN KAMERA AI</span>
                     </div>
 
                     <div class="studio-hud" id="studio-hud" style="display: none;">
@@ -770,15 +861,16 @@
                     </div>
                 </div>
                 <div class="studio-msg" id="record-status" style="text-align: left;">Sedia untuk merakam data</div>
+                </div>{{-- /#studio-camera-workspace --}}
             </div>
         </div>
     </div>
 
-    {{-- ================= RIGHT: FOCUSED SIGN PICKER + COLLAPSED DISCLOSURES ================= --}}
+    {{-- ================= RIGHT: SIGN DATASET HEALTH LIST + COLLAPSED DISCLOSURES ================= --}}
     <div class="studio-side-col">
         <div class="card" style="padding: 1.15rem; margin-bottom: 1rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem;">
-                <h2 style="font-family: var(--font-pixel); font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--primary);">Senarai isyarat</h2>
+                <h2 style="font-family: var(--adm-display); font-weight: 600; font-size: 1.15rem; margin: 0; color: var(--adm-ink);">Kesihatan dataset isyarat</h2>
                 <button type="button" class="cam-tool-btn" id="btn-toggle-new-sign">
                     <i class="fa-solid fa-plus"></i> Baru
                 </button>
@@ -1021,6 +1113,7 @@
     let counts = @json((object) $sampleCounts);
     let sequenceCounts = @json((object) $sequenceCounts);
     let stepCounts = @json((object) ($stepCounts ?? []));
+    const catalogSignsMeta = @json($allCatalogSigns);
     let draftSteps = [];
 
     // Map of label -> boolean isStatic from curriculum chips
@@ -1066,6 +1159,41 @@
         }
     }
 
+    function showStudioOverviewTab() {
+        if (busy) {
+            setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod.", "err");
+            return;
+        }
+        $("btn-cam-mode-overview")?.setAttribute("aria-selected", "true");
+        $("btn-cam-mode-static")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-dynamic")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-steps")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-live-test")?.setAttribute("aria-selected", "false");
+        if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "block";
+        if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "none";
+        renderOverviewHealthGrid();
+    }
+
+    function showStudioLiveTestTab() {
+        if (busy) {
+            setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod.", "err");
+            return;
+        }
+        if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "none";
+        if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "block";
+        $("btn-cam-mode-overview")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-static")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-dynamic")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-steps")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-live-test")?.setAttribute("aria-selected", "true");
+        if ($("live-tester-strip")) $("live-tester-strip").style.display = "flex";
+        if (running) {
+            if (!testing) startTest();
+        } else {
+            setMsg("Hidupkan kamera untuk mula Uji Langsung model BIM.", "");
+        }
+    }
+
     function setStudioCameraMode(mode) {
         if (busy) {
             setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod kamera.", "err");
@@ -1077,6 +1205,10 @@
         const isSteps = studioCameraMode === "steps";
         const isMultiHand = isDyn || isSteps;
 
+        if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "none";
+        if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "block";
+        $("btn-cam-mode-overview")?.setAttribute("aria-selected", "false");
+        $("btn-cam-mode-live-test")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-static")?.setAttribute("aria-selected", String(isStatic));
         $("btn-cam-mode-dynamic")?.setAttribute("aria-selected", String(isDyn));
         $("btn-cam-mode-steps")?.setAttribute("aria-selected", String(isSteps));
@@ -1241,6 +1373,65 @@
         });
     }
 
+    function computeSignHealth(label) {
+        const staticN = Number(counts[label] || 0);
+        const seqN = Number(sequenceCounts[label] || 0);
+        const stepN = Number(stepCounts[label] || 0);
+        if (stepN >= 1 || seqN >= 5 || staticN >= MIN_RECOMMENDED) {
+            return { level: "ok", pct: 100, labelText: "Optimum", color: "#15803d", staticN, seqN, stepN };
+        }
+        if (seqN >= 2 || staticN >= 15) {
+            const pct = Math.min(92, Math.max(35, Math.round(Math.max((staticN / MIN_RECOMMENDED) * 100, (seqN / 5) * 100))));
+            return { level: "warn", pct, labelText: "Sederhana", color: "#d97706", staticN, seqN, stepN };
+        }
+        const total = staticN + seqN + stepN;
+        const pct = total > 0 ? Math.max(12, Math.round(Math.max((staticN / MIN_RECOMMENDED) * 100, (seqN / 5) * 100))) : 4;
+        return { level: "danger", pct, labelText: total > 0 ? "Rendah" : "Kosong", color: "#dc2626", staticN, seqN, stepN };
+    }
+
+    function renderOverviewHealthGrid() {
+        const grid = $("studio-overview-health-grid");
+        if (!grid) return;
+        const rows = catalogSignsMeta.length
+            ? catalogSignsMeta
+            : [...new Set([...Object.keys(counts), ...Object.keys(sequenceCounts), ...Object.keys(stepCounts)])].sort().map(lbl => ({
+                label: lbl, word: lbl, category: "Umum", is_static: !!signStaticMap[lbl]
+            }));
+
+        if (!rows.length) {
+            grid.innerHTML = '<p style="color: var(--adm-text-muted); font-size: 0.85rem; margin: 0;">Tiada isyarat katalog dijumpai.</p>';
+            return;
+        }
+
+        grid.innerHTML = rows.map(item => {
+            const h = computeSignHealth(item.label);
+            const pillClass = h.level === "ok" ? "adm-pill--ok" : (h.level === "warn" ? "adm-pill--warn" : "adm-pill--danger");
+            const summary = [
+                h.stepN > 0 ? `${h.stepN} urutan` : "",
+                h.seqN > 0 ? `${h.seqN} DTW` : "",
+                h.staticN > 0 ? `${h.staticN} statik` : "",
+            ].filter(Boolean).join(" · ") || "0 sampel";
+            const targetMode = h.stepN > 0 ? "steps" : (item.is_static ? "static" : "dynamic");
+            return `
+            <div class="ai-overview-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                    <div style="min-width: 0;">
+                        <div style="font-weight: 800; color: var(--adm-ink); font-size: 0.9rem;">${escapeHtml(item.word)}</div>
+                        <div style="font-size: 0.74rem; color: var(--adm-text-muted);">${escapeHtml(item.category)} &middot; <span class="adm-mono">${escapeHtml(item.label)}</span></div>
+                    </div>
+                    <span class="adm-pill ${pillClass}" style="padding: 1px 8px; font-size: 0.7rem;">${h.labelText}</span>
+                </div>
+                <div class="ai-health-track">
+                    <div class="ai-health-fill ai-health-fill--${h.level}" style="width: ${h.pct}%;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--adm-text-muted);">
+                    <span class="adm-mono">${summary}</span>
+                    <button type="button" class="adm-row-action adm-row-action--sky" style="min-block-size: 28px; padding: 2px 9px; font-size: 0.74rem;" data-overview-train="${escapeHtml(item.label)}" data-overview-mode="${targetMode}">Rakam &rarr;</button>
+                </div>
+            </div>`;
+        }).join("");
+    }
+
     function renderCounts(newCounts, total, newSeqCounts = null, newStepCounts = null) {
         if (newCounts) counts = newCounts;
         if (newSeqCounts) sequenceCounts = newSeqCounts;
@@ -1253,6 +1444,16 @@
         $("stat-total-static").textContent = sumStatic;
         $("stat-total-seq").textContent = sumSeq;
         if ($("stat-total-steps")) $("stat-total-steps").textContent = sumSteps;
+
+        if (catalogSignsMeta.length > 0) {
+            const readyCount = catalogSignsMeta.filter(s => ((counts[s.label] || 0) + (sequenceCounts[s.label] || 0) + (stepCounts[s.label] || 0)) > 0).length;
+            const healthyCount = catalogSignsMeta.filter(s => computeSignHealth(s.label).level === "ok").length;
+            const readyPct = Math.round((readyCount / catalogSignsMeta.length) * 100);
+            if ($("stat-ready-signs")) $("stat-ready-signs").textContent = readyCount;
+            if ($("stat-ready-pct")) $("stat-ready-pct").textContent = `${readyPct}%`;
+            if ($("stat-ready-bar")) $("stat-ready-bar").style.width = `${readyPct}%`;
+            if ($("stat-healthy-signs")) $("stat-healthy-signs").textContent = healthyCount;
+        }
 
         const allLabels = [...new Set([...Object.keys(counts), ...Object.keys(sequenceCounts), ...Object.keys(stepCounts)])].sort();
         $("btn-clear-all").style.display = allLabels.length ? "" : "none";
@@ -1278,34 +1479,36 @@
             list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.2rem 0;">Tiada label sepadan dengan tapisan semasa.</p>';
         } else {
             list.innerHTML = filtered.map(label => {
-                const staticN = counts[label] || 0;
-                const seqN = sequenceCounts[label] || 0;
-                const stepN = stepCounts[label] || 0;
-                const totalN = staticN + seqN + stepN;
-                const isLow = totalN < MIN_RECOMMENDED && seqN < 5 && stepN < 1;
+                const health = computeSignHealth(label);
                 const isActive = label === active;
                 return `
                 <div class="sample-row ${isActive ? "active-target" : ""}" data-select-label="${escapeHtml(label)}" title="Pilih ${escapeHtml(label)}">
-                    <span style="display:flex; align-items:center; gap:8px; min-width:0;">
-                        <span style="width:7px; height:7px; border-radius:1px; flex-shrink:0; background:${isLow ? '#94a3b8' : '#059669'};"></span>
-                        <span style="font-family: var(--adm-mono); font-size: 0.9rem; color: var(--adm-ink); overflow: hidden; text-overflow: ellipsis;">${escapeHtml(label)}</span>
-                    </span>
-                    <span style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-                        <span style="font-family: var(--adm-mono); font-size: 0.74rem; color: var(--adm-text-muted);">
-                            ${[
-                                stepN > 0 ? `${stepN} langkah` : '',
-                                seqN > 0 ? `${seqN} DTW` : '',
-                                staticN > 0 ? `${staticN} statik` : ''
-                            ].filter(Boolean).join(' · ')}
+                    <div class="sample-row-top">
+                        <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <span style="width:8px; height:8px; border-radius:999px; flex-shrink:0; background:${health.color};"></span>
+                            <span style="font-family: var(--adm-mono); font-size: 0.92rem; font-weight: 700; color: var(--adm-ink); overflow: hidden; text-overflow: ellipsis;">${escapeHtml(label)}</span>
                         </span>
-                        <button type="button" class="icon-btn" data-delete-label="${escapeHtml(label)}" aria-label="Padam ${escapeHtml(label)}" title="Padam sampel ${escapeHtml(label)}">
-                            &times;
-                        </button>
-                    </span>
+                        <span style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                            <span style="font-family: var(--adm-mono); font-size: 0.74rem; color: var(--adm-text-muted);">
+                                ${[
+                                    health.stepN > 0 ? `${health.stepN} langkah` : '',
+                                    health.seqN > 0 ? `${health.seqN} DTW` : '',
+                                    health.staticN > 0 ? `${health.staticN} statik` : ''
+                                ].filter(Boolean).join(' · ')}
+                            </span>
+                            <button type="button" class="icon-btn" data-delete-label="${escapeHtml(label)}" aria-label="Padam ${escapeHtml(label)}" title="Padam sampel ${escapeHtml(label)}">
+                                &times;
+                            </button>
+                        </span>
+                    </div>
+                    <div class="ai-health-track" aria-label="Kualiti dataset ${health.labelText} (${health.pct}%)">
+                        <div class="ai-health-fill ai-health-fill--${health.level}" style="width: ${health.pct}%;"></div>
+                    </div>
                 </div>`;
             }).join("");
         }
 
+        renderOverviewHealthGrid();
         syncChipCountsAndActive();
         updateActiveSignInfo(false);
     }
@@ -2633,10 +2836,20 @@
     $("btn-prev-sign").addEventListener("click", () => stepSign(-1));
     $("btn-next-sign").addEventListener("click", () => stepSign(1));
 
-    // Dedicated Static vs Dynamic vs Urutan Langkah Camera Mode Switcher
+    // 5-Mode Studio AI Tab Switcher (Ringkasan Kualiti · Statik KNN · Dinamik DTW · Urutan · Uji Langsung)
+    $("btn-cam-mode-overview")?.addEventListener("click", showStudioOverviewTab);
     $("btn-cam-mode-static")?.addEventListener("click", () => setStudioCameraMode("static"));
     $("btn-cam-mode-dynamic")?.addEventListener("click", () => setStudioCameraMode("dynamic"));
     $("btn-cam-mode-steps")?.addEventListener("click", () => setStudioCameraMode("steps"));
+    $("btn-cam-mode-live-test")?.addEventListener("click", showStudioLiveTestTab);
+    $("studio-overview-health-grid")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-overview-train]");
+        if (!btn) return;
+        const lbl = btn.dataset.overviewTrain;
+        const targetMode = btn.dataset.overviewMode || "static";
+        setStudioCameraMode(targetMode);
+        if (lbl) setActiveLabel(lbl);
+    });
 
     // Step-by-Step Recorder Logic (2..6 steps)
     function renderDraftSteps() {

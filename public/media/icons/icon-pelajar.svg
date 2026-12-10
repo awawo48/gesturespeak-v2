@@ -1,89 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" shape-rendering="crispEdges">
-  <title>Sign Cilik — pelajar (Pixel)</title>
-  <rect x="64" y="8" width="64" height="8" fill="#16324f"/>
-  <rect x="48" y="16" width="16" height="8" fill="#16324f"/>
-  <rect x="64" y="16" width="64" height="8" fill="#264e78"/>
-  <rect x="128" y="16" width="16" height="8" fill="#16324f"/>
-  <rect x="40" y="24" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="24" width="96" height="8" fill="#264e78"/>
-  <rect x="144" y="24" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="32" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="32" width="96" height="8" fill="#264e78"/>
-  <rect x="144" y="32" width="24" height="8" fill="#16324f"/>
-  <rect x="40" y="40" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="40" width="120" height="8" fill="#0e2238"/>
-  <rect x="168" y="40" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="48" width="128" height="8" fill="#16324f"/>
-  <rect x="48" y="56" width="8" height="8" fill="#16324f"/>
-  <rect x="56" y="56" width="80" height="8" fill="#9be8ff"/>
-  <rect x="136" y="56" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="64" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="64" width="8" height="8" fill="#9be8ff"/>
-  <rect x="56" y="64" width="88" height="8" fill="#58caf3"/>
-  <rect x="144" y="64" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="72" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="72" width="8" height="8" fill="#9be8ff"/>
-  <rect x="56" y="72" width="16" height="8" fill="#58caf3"/>
-  <rect x="72" y="72" width="16" height="8" fill="#16324f"/>
-  <rect x="88" y="72" width="16" height="8" fill="#58caf3"/>
-  <rect x="104" y="72" width="16" height="8" fill="#16324f"/>
-  <rect x="120" y="72" width="24" height="8" fill="#58caf3"/>
-  <rect x="144" y="72" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="80" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="80" width="8" height="8" fill="#9be8ff"/>
-  <rect x="56" y="80" width="16" height="8" fill="#58caf3"/>
-  <rect x="72" y="80" width="8" height="8" fill="#ffffff"/>
-  <rect x="80" y="80" width="8" height="8" fill="#16324f"/>
-  <rect x="88" y="80" width="16" height="8" fill="#58caf3"/>
-  <rect x="104" y="80" width="8" height="8" fill="#ffffff"/>
-  <rect x="112" y="80" width="8" height="8" fill="#16324f"/>
-  <rect x="120" y="80" width="24" height="8" fill="#58caf3"/>
-  <rect x="144" y="80" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="88" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="88" width="8" height="8" fill="#9be8ff"/>
-  <rect x="56" y="88" width="8" height="8" fill="#58caf3"/>
-  <rect x="64" y="88" width="8" height="8" fill="#ff8fa3"/>
-  <rect x="72" y="88" width="56" height="8" fill="#58caf3"/>
-  <rect x="128" y="88" width="8" height="8" fill="#ff8fa3"/>
-  <rect x="136" y="88" width="8" height="8" fill="#58caf3"/>
-  <rect x="144" y="88" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="96" width="8" height="8" fill="#16324f"/>
-  <rect x="56" y="96" width="8" height="8" fill="#9be8ff"/>
-  <rect x="64" y="96" width="16" height="8" fill="#58caf3"/>
-  <rect x="80" y="96" width="32" height="8" fill="#16324f"/>
-  <rect x="112" y="96" width="16" height="8" fill="#58caf3"/>
-  <rect x="128" y="96" width="8" height="8" fill="#2297cc"/>
-  <rect x="136" y="96" width="8" height="8" fill="#16324f"/>
-  <rect x="56" y="104" width="16" height="8" fill="#16324f"/>
-  <rect x="72" y="104" width="48" height="8" fill="#2297cc"/>
-  <rect x="120" y="104" width="16" height="8" fill="#16324f"/>
-  <rect x="48" y="112" width="24" height="8" fill="#16324f"/>
-  <rect x="72" y="112" width="48" height="8" fill="#fff6a8"/>
-  <rect x="120" y="112" width="24" height="8" fill="#16324f"/>
-  <rect x="40" y="120" width="8" height="8" fill="#16324f"/>
-  <rect x="48" y="120" width="16" height="8" fill="#fff6a8"/>
-  <rect x="64" y="120" width="64" height="8" fill="#ffe942"/>
-  <rect x="128" y="120" width="16" height="8" fill="#fff6a8"/>
-  <rect x="144" y="120" width="8" height="8" fill="#16324f"/>
-  <rect x="32" y="128" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="128" width="8" height="8" fill="#fff6a8"/>
-  <rect x="48" y="128" width="104" height="8" fill="#ffe942"/>
-  <rect x="152" y="128" width="8" height="8" fill="#16324f"/>
-  <rect x="32" y="136" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="136" width="8" height="8" fill="#fff6a8"/>
-  <rect x="48" y="136" width="104" height="8" fill="#ffe942"/>
-  <rect x="152" y="136" width="8" height="8" fill="#16324f"/>
-  <rect x="32" y="144" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="144" width="8" height="8" fill="#fff6a8"/>
-  <rect x="48" y="144" width="104" height="8" fill="#ffe942"/>
-  <rect x="152" y="144" width="8" height="8" fill="#16324f"/>
-  <rect x="32" y="152" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="152" width="8" height="8" fill="#fff6a8"/>
-  <rect x="48" y="152" width="104" height="8" fill="#ffe942"/>
-  <rect x="152" y="152" width="8" height="8" fill="#16324f"/>
-  <rect x="32" y="160" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="160" width="8" height="8" fill="#fff6a8"/>
-  <rect x="48" y="160" width="104" height="8" fill="#f0b917"/>
-  <rect x="152" y="160" width="8" height="8" fill="#16324f"/>
-  <rect x="40" y="168" width="112" height="8" fill="#16324f"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>pelajar</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <!-- Shoulders / uniform -->
+    <path d="M10 40 C10 33.4 16 29.5 24 29.5 C32 29.5 38 33.4 38 40 L38 41 C38 42.7 36.7 44 35 44 L13 44 C11.3 44 10 42.7 10 41 Z" fill="#0369a1"/>
+    <path d="M12 40 C12 34.5 17 31.5 24 31.5 C31 31.5 36 34.5 36 40 L36 41 C36 42.1 35.1 43 34 43 L14 43 C12.9 43 12 42.1 12 41 Z" fill="#38bdf8"/>
+    <!-- Collar accent -->
+    <polygon points="20,31.5 24,36.5 28,31.5" fill="#fffdf7"/>
+    <!-- Face -->
+    <circle cx="24" cy="22" r="8.5" fill="#fde68a"/>
+    <circle cx="21" cy="22.5" r="1.4" fill="#0f2942"/>
+    <circle cx="27" cy="22.5" r="1.4" fill="#0f2942"/>
+    <path d="M21.5 25.8 C22.5 27.1 25.5 27.1 26.5 25.8 L25.4 25.1 C24.8 25.8 23.2 25.8 22.6 25.1 Z" fill="#0f2942"/>
+    <!-- Graduation cap base -->
+    <path d="M15 15 L33 15 L32 19.5 C29.5 20.5 18.5 20.5 16 19.5 Z" fill="#0f2942"/>
+    <!-- Mortarboard top diamond -->
+    <polygon points="24,6 41,13 24,19.5 7,13" fill="#0f2942"/>
+    <polygon points="24,7.5 38,13 24,18 10,13" fill="#1e3a5f"/>
+    <!-- Gold tassel -->
+    <rect x="37" y="13" width="2.4" height="8" rx="1.2" fill="#facc15"/>
+    <circle cx="38.2" cy="21.5" r="2.2" fill="#f59e0b"/>
+  </g>
 </svg>

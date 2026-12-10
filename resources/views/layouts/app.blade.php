@@ -41,242 +41,512 @@
     @if(file_exists(public_path('css/admin-figma-sync.css')))
         <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
     @endif
+    @if(file_exists(public_path('css/duolingo-shell.css')))
+        <link rel="stylesheet" href="{{ asset('css/duolingo-shell.css') }}?v={{ filemtime(public_path('css/duolingo-shell.css')) }}">
+    @endif
 </head>
-<body>
+@php
+    $hasStudent = Auth::guard('student')->check();
+    $hasAdult = Auth::guard('web')->check();
+    $currentStudent = $hasStudent ? Auth::guard('student')->user() : null;
+    $currentUser = $hasAdult ? Auth::guard('web')->user() : null;
+
+    $isFocusedMode = request()->routeIs('learn.sign', 'learn.complete', 'quiz.play', 'quiz.exercise', 'game.play');
+    $isStudentPortal = !$isFocusedMode && $hasStudent && request()->routeIs('learn.*', 'quiz.*', 'game.*');
+    $isGuardianPortal = !$isFocusedMode && !$isStudentPortal && $hasAdult && request()->routeIs('guardian.*') && !request()->routeIs('guardian.pending');
+    $isParentPortal = $isGuardianPortal && $currentUser->isParent();
+    $isTeacherPortal = $isGuardianPortal && $currentUser->isTeacher();
+
+    $shellMode = $isFocusedMode
+        ? 'focused'
+        : ($isStudentPortal
+            ? 'student'
+            : ($isParentPortal
+                ? 'parent'
+                : ($isTeacherPortal ? 'teacher' : 'public')));
+
+    $bodyClass = match ($shellMode) {
+        'focused' => 'duo-focused',
+        'student' => 'duo-shell duo-shell--student',
+        'parent' => 'duo-shell duo-shell--parent',
+        'teacher' => 'duo-shell duo-shell--teacher',
+        default => 'duo-public',
+    };
+
+    $logoExists = file_exists(public_path('media/brand/signcilik-logo.svg'));
+    $logoUrl = $logoExists
+        ? asset('media/brand/signcilik-logo.svg') . '?v=' . filemtime(public_path('media/brand/signcilik-logo.svg'))
+        : null;
+
+    $userInitials = 'SC';
+    if ($currentUser) {
+        $nameParts = preg_split('/\s+/', trim((string) $currentUser->name)) ?: [];
+        $built = '';
+        foreach (array_slice($nameParts, 0, 2) as $part) {
+            $built .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+        if ($built !== '') {
+            $userInitials = $built;
+        }
+    }
+
+    $sidebarChildCount = $isParentPortal ? $currentUser->students()->count() : 0;
+@endphp
+<body class="{{ $bodyClass }}">
     <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
 
-    @php
-        $isAdultRoute = request()->routeIs('admin.*', 'guardian.*');
-        $hasStudent = Auth::guard('student')->check();
-        $hasAdult = Auth::guard('web')->check();
-        $isKidNav = $hasStudent && !($isAdultRoute && $hasAdult);
-    @endphp
+    @if($shellMode === 'student')
+        {{-- ============================================================
+             PORTAL MURID: Fixed 256px Duolingo Left Sidebar + Mobile Bars
+             ============================================================ --}}
+        <aside class="duo-sidebar" aria-label="Navigasi Portal Murid">
+            <div class="duo-sidebar__brand">
+                <a href="{{ route('learn.hub') }}" class="duo-sidebar__logo-link">
+                    @if($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-sidebar__logo">
+                    @else
+                        <span class="pixel-brand-fallback">Sign Cilik</span>
+                    @endif
+                </a>
+            </div>
 
-    <header class="site-header {{ $isKidNav ? 'site-header--kid' : '' }}">
-        <div class="header-container">
-            <a href="{{ route('home') }}" class="brand-link">
-                @if(file_exists(public_path('media/brand/signcilik-logo.svg')))
-                    <img src="{{ asset('media/brand/signcilik-logo.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo.svg')) }}" alt="Sign Cilik" class="brand-logo">
+            <nav class="duo-sidebar__nav" aria-label="Menu utama murid">
+                <a href="{{ route('learn.hub') }}" class="duo-nav-pill {{ request()->routeIs('learn.hub', 'learn.category', 'learn.sign') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="ucapan" :size="22" /></span>
+                    <span>Belajar</span>
+                </a>
+                <a href="{{ route('quiz.index') }}" class="duo-nav-pill {{ request()->routeIs('quiz.*') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="trofi" :size="22" /></span>
+                    <span>Kuiz</span>
+                </a>
+                <a href="{{ route('game.index') }}" class="duo-nav-pill {{ request()->routeIs('game.*') ? 'is-active' : '' }}" title="Penembak Buih Bintang">
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="permainan" :size="22" /></span>
+                    <span>Permainan</span>
+                </a>
+                <a href="{{ route('learn.missions') }}" class="duo-nav-pill {{ request()->routeIs('learn.missions') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="xp-kilat" :size="22" /></span>
+                    <span>Misi</span>
+                </a>
+                <a href="{{ route('learn.profile') }}" class="duo-nav-pill {{ request()->routeIs('learn.profile') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><x-sc-avatar :student="$currentStudent" :size="24" class="duo-nav-pill__avatar" /></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <div class="duo-sidebar__footer duo-sidebar__footer--student">
+                <span id="nav-star-count" class="visually-hidden">{{ $currentStudent->stars }}</span>
+                <form action="{{ route('student.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="duo-sidebar__logout-subtle">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                        <span>{{ $hasAdult ? 'Tamat Mod' : 'Keluar' }}</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        @php
+            $mobileStreak = isset($streakDays) ? (int) $streakDays : 0;
+        @endphp
+        <header class="duo-mobile-bar" aria-label="Bar atas murid">
+            <a href="{{ route('learn.hub') }}" class="duo-sidebar__logo-link">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-mobile-bar__logo">
                 @else
                     <span class="pixel-brand-fallback">Sign Cilik</span>
                 @endif
             </a>
+            <div class="duo-mobile-bar__right">
+                <span class="duo-mobile-stat duo-mobile-stat--streak" title="Hari berturut">
+                    <svg class="duo-pixel-flame" width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+                        <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
+                        <rect x="6" y="3" width="4" height="2" fill="#f97316"/>
+                        <rect x="4" y="5" width="8" height="3" fill="#ea580c"/>
+                        <rect x="3" y="8" width="10" height="5" fill="#ea580c"/>
+                        <rect x="5" y="7" width="6" height="6" fill="#f97316"/>
+                        <rect x="6" y="10" width="4" height="4" fill="#fde047"/>
+                        <rect x="4" y="13" width="8" height="2" fill="#c2410c"/>
+                        <rect x="6" y="15" width="4" height="2" fill="#9a3412"/>
+                    </svg>
+                    <span>{{ $mobileStreak }}</span>
+                </span>
+                <span class="duo-mobile-stat duo-mobile-stat--xp" title="Jumlah XP">
+                    <x-sc-icon name="xp-kilat" :size="16" />
+                    <span>{{ $currentStudent->stars }}</span>
+                </span>
+                <form action="{{ route('student.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="duo-mobile-bar__logout" aria-label="{{ $hasAdult ? 'Tamat Mod' : 'Keluar' }}">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
 
-            @if($isKidNav)
-                {{-- Child Learner Navbar (Figma 1:1927 Pixel v2) --}}
-                @php
-                    $currentStudent = Auth::guard('student')->user();
-                    $studentLevel = max(1, (int) floor(((int) ($currentStudent->stars ?? 0)) / 30) + 1);
-                    $isHubNav = request()->routeIs('learn.*');
-                    $isQuizNav = request()->routeIs('quiz.*');
-                    $isGameNav = request()->routeIs('game.*');
-                @endphp
-                <nav class="nav-links nav-center" aria-label="Utama">
-                    <a href="{{ route('learn.hub') }}" class="nav-item nav-item--kid {{ $isHubNav ? 'active' : '' }}">
-                        @if($isHubNav)
-                            <span class="nav-item__dot" aria-hidden="true"></span>
-                        @else
-                            <x-sc-icon name="abjad-nombor" :size="20" />
-                        @endif
-                        <span>Pusat Belajar</span>
-                    </a>
-                    <a href="{{ route('quiz.index') }}" class="nav-item nav-item--kid {{ $isQuizNav ? 'active' : '' }}">
-                        @if($isQuizNav)
-                            <span class="nav-item__dot" aria-hidden="true"></span>
-                        @else
-                            <x-sc-icon name="bintang-kuiz" :size="20" />
-                        @endif
-                        <span>Kuiz Bintang</span>
-                    </a>
-                    <a href="{{ route('game.index') }}" class="nav-item nav-item--kid {{ $isGameNav ? 'active' : '' }}">
-                        @if($isGameNav)
-                            <span class="nav-item__dot" aria-hidden="true"></span>
-                        @else
-                            <x-sc-icon name="permainan" :size="20" />
-                        @endif
-                        <span>Permainan</span>
-                    </a>
-                </nav>
+        <nav class="duo-bottom-tabs" aria-label="Navigasi bawah murid">
+            <a href="{{ route('learn.hub') }}" class="duo-bottom-tab {{ request()->routeIs('learn.hub', 'learn.category', 'learn.sign') ? 'is-active' : '' }}">
+                <x-sc-icon name="ucapan" :size="20" />
+                <span>Belajar</span>
+            </a>
+            <a href="{{ route('quiz.index') }}" class="duo-bottom-tab {{ request()->routeIs('quiz.*') ? 'is-active' : '' }}">
+                <x-sc-icon name="trofi" :size="20" />
+                <span>Kuiz</span>
+            </a>
+            <a href="{{ route('game.index') }}" class="duo-bottom-tab {{ request()->routeIs('game.*') ? 'is-active' : '' }}">
+                <x-sc-icon name="permainan" :size="20" />
+                <span>Main</span>
+            </a>
+            <a href="{{ route('learn.missions') }}" class="duo-bottom-tab {{ request()->routeIs('learn.missions') ? 'is-active' : '' }}">
+                <x-sc-icon name="xp-kilat" :size="20" />
+                <span>Misi</span>
+            </a>
+            <a href="{{ route('learn.profile') }}" class="duo-bottom-tab {{ request()->routeIs('learn.profile') ? 'is-active' : '' }}">
+                <x-sc-avatar :student="$currentStudent" :size="20" />
+                <span>Profil</span>
+            </a>
+        </nav>
 
-                <div class="nav-actions nav-actions--kid">
-                    <div class="student-code-pill" title="{{ $currentStudent->name }} ({{ $currentStudent->student_code }})">
-                        <x-sc-avatar :student="$currentStudent" :size="24" class="student-code-pill__avatar" />
-                        <span class="visually-hidden">{{ $currentStudent->name }}</span>
-                        <span class="student-code-pill__code">{{ $currentStudent->student_code }}</span>
+    @elseif($shellMode === 'parent')
+        {{-- ============================================================
+             PORTAL IBU BAPA: Fixed 256px Duolingo Left Sidebar
+             ============================================================ --}}
+        <aside class="duo-sidebar" aria-label="Navigasi Portal Ibu Bapa">
+            <div class="duo-sidebar__brand">
+                <a href="{{ route('guardian.dashboard') }}" class="duo-sidebar__logo-link">
+                    @if($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-sidebar__logo">
+                    @else
+                        <span class="pixel-brand-fallback">Sign Cilik</span>
+                    @endif
+                </a>
+                <div class="duo-sidebar__role-row">
+                    <span class="duo-pill-sky">IBU BAPA</span>
+                </div>
+            </div>
+
+            <nav class="duo-sidebar__nav" aria-label="Menu utama ibu bapa">
+                <a href="{{ route('guardian.dashboard') }}" class="duo-nav-pill {{ request()->routeIs('guardian.dashboard') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
+                    <span>RINGKASAN</span>
+                </a>
+                <a href="{{ route('guardian.reports') }}" class="duo-nav-pill {{ request()->routeIs('guardian.reports', 'guardian.child.show') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+                    <span>LAPORAN</span>
+                </a>
+                <a href="{{ route('guardian.children.index') }}" class="duo-nav-pill {{ request()->routeIs('guardian.children.*') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-children" aria-hidden="true"></i></span>
+                    <span>ANAK-ANAK</span>
+                </a>
+                <a href="{{ route('guardian.profile') }}" class="duo-nav-pill {{ request()->routeIs('guardian.profile') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+                    <span>PROFIL</span>
+                </a>
+            </nav>
+
+            <div class="duo-sidebar__alert-slot">@stack('sidebar-alert')</div>
+
+            <div class="duo-sidebar__footer">
+                <div class="duo-mini-card">
+                    <div class="duo-mini-card__head">
+                        <span class="duo-mini-card__initials" aria-hidden="true">{{ $userInitials }}</span>
+                        <div class="duo-mini-card__meta">
+                            <div class="duo-mini-card__name">{{ $currentUser->name }}</div>
+                            <div class="duo-mini-card__sub">
+                                @hasSection('sidebar-sub')
+                                    @yield('sidebar-sub')
+                                @else
+                                    {{ $sidebarChildCount }} / 5 Anak
+                                @endif
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="star-pill" title="Jumlah Bintang & XP Dikumpul">
-                        <x-sc-icon name="xp-kilat" :size="20" />
-                        <span id="nav-star-count">{{ $currentStudent->stars }}</span>
-                        <span class="star-pill__unit">XP</span>
-                    </div>
-
-                    <div class="level-pill" title="Tahap Penguasaan Semasa">
-                        <x-sc-icon name="trofi" :size="20" />
-                        <span>Tahap {{ $studentLevel }}</span>
-                    </div>
-
-                    <form action="{{ route('student.logout') }}" method="POST" style="display: inline;">
+                    <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-outline btn-sm nav-kid-logout" title="{{ $hasAdult ? 'Kembali ke Dashboard Ibu Bapa / Guru' : 'Keluar / Selesai Belajar' }}">
+                        <button type="submit" class="duo-mini-card__logout">
                             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
-                            <span class="nav-kid-logout__label">{{ $hasAdult ? 'Tamat Mod' : 'Keluar' }}</span>
+                            <span>Log Keluar</span>
                         </button>
                     </form>
                 </div>
+            </div>
+        </aside>
 
-            @elseif($hasAdult)
-                {{-- Adult (Parent / Teacher / Admin) Navbar --}}
-                @php $currentUser = Auth::guard('web')->user(); @endphp
-                <nav class="nav-links nav-center" aria-label="Utama">
-                    @if($currentUser->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                            <x-sc-icon name="buku" :size="20" /> Dashboard
+        <header class="duo-mobile-bar" aria-label="Bar atas ibu bapa">
+            <a href="{{ route('guardian.dashboard') }}" class="duo-sidebar__logo-link">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-mobile-bar__logo">
+                @else
+                    <span class="pixel-brand-fallback">Sign Cilik</span>
+                @endif
+            </a>
+            <div class="duo-mobile-bar__right">
+                <span class="duo-pill-sky">IBU BAPA</span>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="duo-mobile-bar__logout" aria-label="Log Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <nav class="duo-bottom-tabs duo-bottom-tabs--4" aria-label="Navigasi bawah ibu bapa">
+            <a href="{{ route('guardian.dashboard') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.dashboard') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>Ringkasan</span>
+            </a>
+            <a href="{{ route('guardian.reports') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.reports', 'guardian.child.show') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                <span>Laporan</span>
+            </a>
+            <a href="{{ route('guardian.children.index') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.children.*') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-children" aria-hidden="true"></i>
+                <span>Anak</span>
+            </a>
+            <a href="{{ route('guardian.profile') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.profile') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                <span>Profil</span>
+            </a>
+        </nav>
+
+    @elseif($shellMode === 'teacher')
+        {{-- ============================================================
+             PORTAL GURU: Fixed 256px Duolingo Left Sidebar
+             ============================================================ --}}
+        <aside class="duo-sidebar" aria-label="Navigasi Portal Guru">
+            <div class="duo-sidebar__brand">
+                <a href="{{ route('guardian.dashboard') }}" class="duo-sidebar__logo-link">
+                    @if($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-sidebar__logo">
+                    @else
+                        <span class="pixel-brand-fallback">Sign Cilik</span>
+                    @endif
+                </a>
+                <div class="duo-sidebar__role-row">
+                    <span class="duo-pill-green">GURU</span>
+                    <span class="duo-sidebar__school" title="{{ $currentUser->school_name ?: 'Kelas BIM' }}">
+                        {{ $currentUser->school_name ?: 'Kelas BIM' }}
+                    </span>
+                </div>
+            </div>
+
+            @php
+                $teacherPendingTransfers = \App\Models\StudentTransferRequest::pending()
+                    ->where('to_teacher_id', $currentUser->id)
+                    ->count();
+                $teacherInactiveCount = isset($inactiveStudents)
+                    ? $inactiveStudents->count()
+                    : $currentUser->students()->get()->filter(function ($st) {
+                        $latest = collect([
+                            $st->progress()->max('updated_at'),
+                            $st->quizAttempts()->max('created_at'),
+                            $st->exerciseAttempts()->max('created_at'),
+                            $st->gameAttempts()->max('created_at'),
+                        ])->filter()->map(fn ($ts) => \Illuminate\Support\Carbon::parse($ts))->max() ?? $st->created_at;
+                        return $latest ? $latest->lt(now()->subDays(\App\Http\Controllers\GuardianController::INACTIVITY_DAYS_THRESHOLD)) : true;
+                    })->count();
+            @endphp
+            <nav class="duo-sidebar__nav" aria-label="Menu utama guru">
+                <a href="{{ route('guardian.dashboard') }}" class="duo-nav-pill {{ request()->routeIs('guardian.dashboard') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                    <span>Kelas Saya</span>
+                </a>
+                <a href="{{ route('guardian.exercises.index') }}" class="duo-nav-pill {{ request()->routeIs('guardian.exercises.*') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+                    <span>Tugasan</span>
+                </a>
+                <a href="{{ route('guardian.teacher.results') }}" class="duo-nav-pill {{ request()->routeIs('guardian.teacher.results', 'guardian.child.show') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                    <span>Keputusan</span>
+                </a>
+                <a href="{{ route('guardian.teacher.notifications') }}" class="duo-nav-pill {{ request()->routeIs('guardian.teacher.notifications') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+                    <span style="flex: 1;">Notifikasi</span>
+                    @if($teacherInactiveCount > 0)
+                        <span class="duo-nav-badge duo-nav-badge--red">{{ $teacherInactiveCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('guardian.teacher.link') }}" class="duo-nav-pill {{ request()->routeIs('guardian.teacher.link') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+                    <span style="flex: 1;">Pautkan Murid</span>
+                    @if($teacherPendingTransfers > 0)
+                        <span class="duo-nav-badge duo-nav-badge--amber">{{ $teacherPendingTransfers }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('guardian.teacher.slips') }}" class="duo-nav-pill {{ request()->routeIs('guardian.teacher.slips') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
+                    <span>Slip Kod</span>
+                </a>
+                <a href="{{ route('guardian.teacher.profile') }}" class="duo-nav-pill {{ request()->routeIs('guardian.teacher.profile') ? 'is-active' : '' }}">
+                    <span class="duo-nav-pill__icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <div class="duo-sidebar__alert-slot">@stack('sidebar-alert')</div>
+
+            <div class="duo-sidebar__footer">
+                <div class="duo-mini-card">
+                    <div class="duo-mini-card__head">
+                        <span class="duo-mini-card__initials" aria-hidden="true">{{ $userInitials }}</span>
+                        <div class="duo-mini-card__meta">
+                            <div class="duo-mini-card__name">{{ $currentUser->name }}</div>
+                            <div class="duo-mini-card__sub">{{ $currentUser->school_name ?: 'Kelas BIM' }}</div>
+                        </div>
+                    </div>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="duo-mini-card__logout">
+                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                            <span>Log Keluar</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <header class="duo-mobile-bar" aria-label="Bar atas guru">
+            <a href="{{ route('guardian.dashboard') }}" class="duo-sidebar__logo-link">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-mobile-bar__logo">
+                @else
+                    <span class="pixel-brand-fallback">Sign Cilik</span>
+                @endif
+            </a>
+            <div class="duo-mobile-bar__right">
+                <span class="duo-pill-green">GURU</span>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="duo-mobile-bar__logout" aria-label="Log Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <nav class="duo-bottom-tabs" aria-label="Navigasi bawah guru">
+            <a href="{{ route('guardian.dashboard') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.dashboard') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+                <span>Kelas</span>
+            </a>
+            <a href="{{ route('guardian.exercises.index') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.exercises.*') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+                <span>Tugasan</span>
+            </a>
+            <a href="{{ route('guardian.teacher.results') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.results', 'guardian.child.show') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                <span>Keputusan</span>
+            </a>
+            <a href="{{ route('guardian.teacher.notifications') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.notifications') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                <span>Notifikasi</span>
+            </a>
+            <a href="{{ route('guardian.teacher.link') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.link') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
+                <span>Pautkan</span>
+            </a>
+        </nav>
+
+    @elseif($shellMode === 'public')
+        {{-- ============================================================
+             PUBLIC / AUTH: Clean 80px White Top Bar
+             ============================================================ --}}
+        <header class="duo-topbar">
+            <div class="duo-topbar__inner">
+                <a href="{{ route('home') }}" class="duo-topbar__brand">
+                    @if($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="Sign Cilik" class="duo-topbar__logo">
+                    @else
+                        <span class="pixel-brand-fallback">Sign Cilik</span>
+                    @endif
+                </a>
+
+                <div class="duo-topbar__right">
+                    <span class="duo-lang-pill">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                        <span>BAHASA MELAYU</span>
+                    </span>
+
+                    @if($hasAdult && $currentUser->isPending())
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="duo-btn-white duo-topbar__login">LOG KELUAR</button>
+                        </form>
+                    @elseif($hasAdult)
+                        <a href="{{ route($currentUser->homeRoute()) }}" class="duo-btn-white duo-topbar__login">
+                            PORTAL SAYA
                         </a>
-                        <a href="{{ route('admin.users') }}" class="nav-item {{ request()->routeIs('admin.users') ? 'active' : '' }}">
-                            <x-sc-icon name="ibu-bapa" :size="20" /> Pengguna
-                        </a>
-                        <a href="{{ route('admin.students') }}" class="nav-item {{ request()->routeIs('admin.students*') ? 'active' : '' }}">
-                            <x-sc-icon name="pelajar" :size="20" /> Murid
-                        </a>
-                        <a href="{{ route('admin.signs') }}" class="nav-item {{ request()->routeIs('admin.signs') ? 'active' : '' }}">
-                            <x-sc-icon name="ucapan" :size="20" /> Isyarat
-                        </a>
-                        <a href="{{ route('admin.ai.studio') }}" class="nav-item {{ request()->routeIs('admin.ai.*') ? 'active' : 'nav-item--ai' }}">
-                            <x-sc-icon name="robot-ai" :size="20" /> AI Studio
+                    @elseif($hasStudent)
+                        <a href="{{ route('learn.hub') }}" class="duo-btn-green duo-topbar__login">
+                            PUSAT BELAJAR
                         </a>
                     @else
-                        @if($currentUser->isApproved())
-                            <a href="{{ route('guardian.dashboard') }}" class="nav-item {{ request()->routeIs('guardian.*') ? 'active' : '' }}">
-                                <x-sc-icon :name="$currentUser->isTeacher() ? 'guru' : 'ibu-bapa'" :size="20" />
-                                {{ $currentUser->isTeacher() ? 'Portal Kelas' : 'Portal Ibu Bapa' }}
-                            </a>
-                        @else
-                            <a href="{{ route('guardian.pending') }}" class="nav-item active">
-                                <x-sc-icon name="buku" :size="20" /> Status Kelulusan
-                            </a>
-                        @endif
+                        <a href="{{ route('login') }}" class="duo-btn-white duo-topbar__login">
+                            LOG MASUK
+                        </a>
                     @endif
-                </nav>
-
-                <div class="nav-actions">
-                    <div class="nav-user-pill">
-                        <span class="role-badge {{ $currentUser->role }}">{{ $currentUser->role }}</span>
-                        <span>{{ $currentUser->name }}</span>
-                    </div>
-
-                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">
-                            <i class="fa-solid fa-power-off" aria-hidden="true"></i> Log Keluar
-                        </button>
-                    </form>
                 </div>
+            </div>
+        </header>
+    @endif
 
-            @else
-                {{-- Guest Navbar (Figma 1:4507) --}}
-                <nav class="nav-links nav-center" aria-label="Utama">
-                    <a href="{{ route('home') }}#modul" class="nav-item">
-                        <span>Dunia Belajar</span>
-                    </a>
-                    <a href="{{ route('home') }}#ciri" class="nav-item">
-                        <span>Kuiz &amp; Bintang</span>
-                    </a>
-                    <a href="{{ route('home') }}#peranan" class="nav-item">
-                        <span>Ibu Bapa &amp; Guru</span>
-                    </a>
-                </nav>
+    @if(in_array($shellMode, ['student', 'parent', 'teacher'], true))
+        <div class="duo-shell-content">
+    @endif
 
-                <div class="nav-actions">
-                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm nav-btn-login">
-                        <span>Log Masuk</span>
-                    </a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm nav-btn-register">
-                        <span>Daftar</span>
-                    </a>
-                </div>
-            @endif
-        </div>
-    </header>
-
-    <main class="page-container" id="main-content" tabindex="-1">
+    <main class="page-container {{ $shellMode === 'focused' ? 'duo-main-focused' : 'duo-main' }}" id="main-content" tabindex="-1">
         {{-- Flash Messages --}}
-        @if(session('success'))
-            <div class="alert alert-success" role="alert">
-                <i class="fa-solid fa-circle-check" style="font-size: 1.25rem;" aria-hidden="true"></i>
-                <span>{{ session('success') }}</span>
-                <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
-            </div>
-        @endif
+        @if(session('success') || session('error') || $errors->any())
+            <div class="duo-flash-stack">
+                @if(session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <span>{{ session('success') }}</span>
+                        <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
+                    </div>
+                @endif
 
-        @if(session('error'))
-            <div class="alert alert-error" role="alert">
-                <i class="fa-solid fa-circle-exclamation" style="font-size: 1.25rem;" aria-hidden="true"></i>
-                <span>{{ session('error') }}</span>
-                <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
-            </div>
-        @endif
+                @if(session('error'))
+                    <div class="alert alert-error" role="alert">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        <span>{{ session('error') }}</span>
+                        <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
+                    </div>
+                @endif
 
-        @if($errors->any())
-            <div class="alert alert-error" role="alert">
-                <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.25rem;" aria-hidden="true"></i>
-                <div>
-                    @foreach($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
-                </div>
-                <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
+                @if($errors->any())
+                    <div class="alert alert-error" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <div>
+                            @foreach($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                        <button type="button" class="alert-dismiss" aria-label="Tutup makluman" onclick="this.closest('.alert').remove()">&times;</button>
+                    </div>
+                @endif
             </div>
         @endif
 
         @yield('content')
     </main>
 
-    @unless(request()->routeIs('game.play'))
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-grid">
-                <div>
-                    <img
-                        src="{{ asset('media/brand/signcilik-logo-dark.svg') }}?v={{ filemtime(public_path('media/brand/signcilik-logo-dark.svg')) }}"
-                        alt="Sign Cilik"
-                        width="184"
-                        height="62"
-                        loading="lazy"
-                        decoding="async"
-                        style="height: 52px; width: auto; image-rendering: pixelated;"
-                    >
-                    <p class="footer-brand-desc">
-                        Dunia permainan &amp; pembelajaran Bahasa Isyarat Malaysia (BIM) yang ceria untuk kanak-kanak, ibu bapa, dan guru.
-                    </p>
-                </div>
-
-                <nav aria-label="Dunia permainan">
-                    <h3 class="footer-heading">Dunia permainan</h3>
-                    <ul class="footer-links">
-                        <li><a href="{{ route('home') }}#modul">Abjad, Nombor &amp; Ucapan Harian</a></li>
-                        <li><a href="{{ route('home') }}#ciri">Kuiz Bintang &amp; Latihan Cikgu</a></li>
-                        <li><a href="{{ route('home') }}#ciri">Kamera AI &amp; Audio Sebutan BM</a></li>
-                    </ul>
-                </nav>
-
-                <nav aria-label="Pintu masuk">
-                    <h3 class="footer-heading">Pintu masuk</h3>
-                    <ul class="footer-links">
-                        <li><a href="{{ route('student.login') }}">Masuk Pelajar (Kod + PIN)</a></li>
-                        <li><a href="{{ route('login') }}">Portal Ibu Bapa &amp; Guru</a></li>
-                        <li><a href="{{ route('register') }}">Daftar Akaun Ibu Bapa &amp; Cikgu</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="footer-bottom">
-                <span>&copy; {{ date('Y') }} <strong style="color: #fff;">SignCilik</strong> &mdash; Platform pembelajaran Bahasa Isyarat Malaysia (BIM) untuk kanak-kanak, ibu bapa dan guru</span>
-                <span>Dikuasakan oleh MediaPipe AI &amp; Laravel</span>
-            </div>
+    @if(in_array($shellMode, ['student', 'parent', 'teacher'], true))
         </div>
-    </footer>
-    @endunless
+    @endif
+
+    @if($shellMode === 'public' && !request()->routeIs('home'))
+        <footer class="duo-public-footer">
+            <div class="duo-public-footer__inner">
+                <span>&copy; {{ date('Y') }} <strong>Sign Cilik</strong> &mdash; Bahasa Isyarat Malaysia (BIM) untuk kanak-kanak, ibu bapa &amp; guru</span>
+                <nav class="duo-public-footer__links" aria-label="Pautan pantas">
+                    <a href="{{ route('student.login') }}">Masuk Murid</a>
+                    <a href="{{ route('login') }}">Log Masuk Dewasa</a>
+                    <a href="{{ route('register') }}">Daftar Akaun</a>
+                </nav>
+            </div>
+        </footer>
+    @endif
 
     @if(request()->routeIs('learn.*', 'quiz.*'))
         @include('partials.kiko-mascot')

@@ -1,0 +1,5876 @@
+{
+  "format": "vectorcraft",
+  "version": 4,
+  "generator": "VectorCraft 0.24.1",
+  "pdfCompatible": true,
+  "pdf": {
+    "mime": "application/pdf",
+    "data": "JVBERi0xLjcKJYCAgIAKCjEgMCBvYmoKPDwvVHlwZS9QYWdlcy9Db3VudCA4L0tpZHNbMTAgMCBSIDExIDAgUiAxMiAwIFIgMTMgMCBSIDE0IDAgUiAxNSAwIFIgMTYgMCBSIDE3IDAgUl0+PgplbmRvYmoKMiAwIG9iago8PC9Qcm9jU2V0Wy9QREYvVGV4dC9JbWFnZUMvSW1hZ2VCXT4+CmVuZG9iagozIDAgb2JqCjw8L1Byb2NTZXRbL1BERi9UZXh0L0ltYWdlQy9JbWFnZUJdPj4KZW5kb2JqCjQgMCBvYmoKPDwvUHJvY1NldFsvUERGL1RleHQvSW1hZ2VDL0ltYWdlQl0+PgplbmRvYmoKNSAwIG9iago8PC9Qcm9jU2V0Wy9QREYvVGV4dC9JbWFnZUMvSW1hZ2VCXT4+CmVuZG9iago2IDAgb2JqCjw8L1Byb2NTZXRbL1BERi9UZXh0L0ltYWdlQy9JbWFnZUJdPj4KZW5kb2JqCjcgMCBvYmoKPDwvUHJvY1NldFsvUERGL1RleHQvSW1hZ2VDL0ltYWdlQl0+PgplbmRvYmoKOCAwIG9iago8PC9Qcm9jU2V0Wy9QREYvVGV4dC9JbWFnZUMvSW1hZ2VCXT4+CmVuZG9iago5IDAgb2JqCjw8L1Byb2NTZXRbL1BERi9UZXh0L0ltYWdlQy9JbWFnZUJdPj4KZW5kb2JqCjEwIDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgMiAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMTggMCBSPj4KZW5kb2JqCjExIDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgMyAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMTkgMCBSPj4KZW5kb2JqCjEyIDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgNCAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjAgMCBSPj4KZW5kb2JqCjEzIDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgNSAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjEgMCBSPj4KZW5kb2JqCjE0IDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgNiAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjIgMCBSPj4KZW5kb2JqCjE1IDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgNyAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjMgMCBSPj4KZW5kb2JqCjE2IDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgOCAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjQgMCBSPj4KZW5kb2JqCjE3IDAgb2JqCjw8L1R5cGUvUGFnZS9SZXNvdXJjZXMgOSAwIFIvTWVkaWFCb3hbMCAwIDQ4IDQ4XS9CbGVlZEJveFswIDAgNDggNDhdL1RyaW1Cb3hbMCAwIDQ4IDQ4XS9QYXJlbnQgMSAwIFIvQ29udGVudHMgMjUgMCBSPj4KZW5kb2JqCjE4IDAgb2JqCjw8L0xlbmd0aCAxNTYvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnicfZC7DcMwDER7TXELhCApkpLGyAwBkhRy4exfBLID20E+FV9x4D1yhoDBOI1hFZcJTK1ybioBpgomrppdm+FxgxZyGCYIk0ODHB2qO0sdAUNHHlGVNeEHXlf0dE/XdE7zVwMpYYWHQWFpwYtHllzUffHYFk5vRXv9UUrtwLvKX4MWXKrlgSZSwsHkL/r1CImtJSDycewTaKFJUAplbmRzdHJlYW0KZW5kb2JqCjE5IDAgb2JqCjw8L0xlbmd0aCA1MzQvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnicrVQ5ctxADMz3Ff0BTQGYE8/wG1hlK+AG0v8DVwOz3I2kKssJu8nB1RiAH1AIBG+Kt9HQFo47pLjO0aYMSJmiPmRBilSt03rH5x/MBVXcMY14YnjpZGNBrazAXjoOMhNaLFgtHVNKhw3MlnhgOvEMNGKcBGMoM2YxLYHqZdHHMj5toK1M2nYyw6wPdkSdZOeu+Ly9337fft0+/lG3b90qLYWrjFSusqUHSe2kIT5IlCU8sQEVfej3mfqJrHQfJa3FSJkvWhCJswdBswlB2QU6bPEqV0eOqDv74P+lD6vDFu5wJZ7EOnHy+wP5/ess0037cEjpTXWOziTaxxo2M4uiNmbpxBM+ikrrk2/OZ1neWw2+OxnZiWubPn084jiOiOsxcTtAdU7f5UM+czLrnswr19On7fqOr1VKX8tqr5CiQ+Zq1SDF8mvby1SjmYEn3Mvog63kNLHWUlvVxutVNI27DxLDgmZpX5+erTFaa7kCjc2bI6LE2ewvTnxhzMST+Mx4edW16/xGri+pbsrRiaGhSvPUOUCZc2CUxciOwaBxdYSQruB2SNgQc9QFyhsjsVEM3spAVazFJ6+0NLI58nwOOhyZ88fTzuLuP69x0f+bWjxnhPRaisd65Eqo4L7xxLI9sypYFSo5nRov3PxV8xdE1G17OZkxkIVd4MtO8L/rTx9yyZ3QtHtJdjmxiqhsT8lfVlJAJQplbmRzdHJlYW0KZW5kb2JqCjIwIDAgb2JqCjw8L0xlbmd0aCAyMzAvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnicdZC7bcMAEEN7TXELmLj/Z4zMECBJYRfO/kUgWU4kA+kIHnAk352EmJguQhfRJm96vxFjmm1UkhhNDG610HH6/iQJpaAbSRSibYKkYOJmQ1eSErCKGEmjZTJXMwVswUZaGItM2VxDRRS5QJrNVy+UzBGrdIa62+nsikmfOj8yxVR3nTI94ZL8Um8rf12+lo/lbbn/t36Sq91W6SKVQYzY1Y5AAg8KjvRtmsBiXO08WMH5G57QmgrShA1H1eY+OZoiOx7tQ0ln5/Accrx7oZT15dUfnmOsDyw291jxuWGH8QMNbmj9CmVuZHN0cmVhbQplbmRvYmoKMjEgMCBvYmoKPDwvTGVuZ3RoIDUzNC9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeJytVEmOGzEMvPsV/MAQXERKekbe0ECSg32Y/P8QkGzZ6gEGziH2QUWJRVa1lk9gICD4YPjgKdAGHA8gJOburZMDYSsMhK6sXRz+/AJhhgEPEInxDiKCbj4cBog0mKhNuVkGzHAUkExtwJrZZhuRI+AYjizPFsl0VsplGjszIonkAJzJY2v8ZI5T7XH7fft5+3H7/M60jSFqCoTs1EdTAUKp2ZauKT2E7ex9B1HG4R6BqAEbsjYitwpnyFMD1cw1UMfhNqc+mY2yWqN00gKEE4pCEfDsGysjhSMBT7gX2NqezBBUat/ZFp7pFgh77rUB4exibZZnB/HwHICw9c4mIFzQgR2khthkRhMZLWflQoiochz0TBsbQ6uOZs6zeszShVB63m7m2xNME205SyjYmLhNEC7owLmwQOiaaGOGv6LIlVhxuUxY6cYbU3MhrMlZc3WrlRLzIi6d/+H48invsWBD8k6kIJwwvJQ4WeI6TtU1P7+QlrQFI1nm7C/e+oAJjlefmpcvJPkXq5z/8xESwW5pKL4x9qGWygrGXJbt0S37K3b23OQUYxdWxpldUuMaV37fqUWrqoGPvWEt8oXJq+qbPWTNX97FvIEU26k+XHqrYysduJ+eAzsadbU4fAMpYDwHYWOinDgeIcI2xddi3KedW3HWjeSMBs4p3sLJIks8VllX8r16tsyFvnOeOk/PfwEdOz9eCmVuZHN0cmVhbQplbmRvYmoKMjIgMCBvYmoKPDwvTGVuZ3RoIDYwNi9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeJytVEFyHDEIvO8r+IApCRCCZ+QNU5XkYB+c/x9SgGZG68tWxfFhTWvUTTcjzSd0aNDgrcMbDQUxOD6gYRtmxIOhYdc2TZigIdWqwJ9fQNqAFD6y6I5OYmpAyjisT4Y+gNTi3wE0CaUbzVyduhOmhk7sUWDCNkfnjcAzZXjGlks8V9u2v9wcj9+Pn48fj89/j2WyYpnsLm1usZxWLNc7Frd9DoEyVhS3zYsQAZxWrEs8Vk22/eXmP8QK55KxZhTvQN7QVAOQC/SJnaW1sCVAPdMJ0MitAmRoOtz5IjKlGFO+O47iHUg9dPKh6s4KlDOLoudW3bsuYtgpr69CU/fMCg2n9D51QEOfNMQrcYNuOCLz7DgKvOfJYjLhWshmjn32Mas1tRWILLdHgUYmpBuZPMkhnGVQWpVrCqG4tml2ulUWzmlk2ZIU5eblEllGV57vzkUV5wDq8RuzkRtG3IEjDtBaoalIA4hQaE2oFjh+jwvKSS9YIjmwS6+erHYJ8jDcMEYw0KPPuVvHF7m1kCLHBfmmP5u99SrNnv3VHN0aO3WFhhZ3LO5S3IT8SBhQQ8/7ZPHOxpTR47w7timD1jvzhrLeGpB3nDTWQSQnfGImTtHjBIREQ4xvKjHWBZQqj61jPbMn3unzVdbO+ZdnJk9Ki28JqylN0YrM4XpgfUQSSHbO2JI5wgSQDfQo6sNG5Tu8hL+NkzgEjxNopCzjJ3HGIEoxymPvVc/Sysbk0+d3L4rTlrjA7d55S+xyJXa9E/t8Tlx4JS5w+76ImaoUV+K7Vz1LKxvz8rkS/wWy74jmCmVuZHN0cmVhbQplbmRvYmoKMjMgMCBvYmoKPDwvTGVuZ3RoIDMyMi9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeJyNUUluwzAMvPsV84EI4qblGX2DgbaH5JD+/1CQkmK7QIvCl6HE2awnCBkZN8JNOEMb9gdyyo3FuCtysky95IacWDqTlY6vD4gQhPGAcIUS7hDpEA0QV/ftc3vf3rbnrxaFqxohpxLC1S26u9FwMHQ3MEF3WWvJmFtBhxQBSdJayWRMHXsALr5bBEKxru3ElBJyUnxZzMEdwj2UNK7Zzkw2F9wDUKRwcDi/qH3m3f9sTfFFOQVzMu/nkBJR51ZdxaGAM0RKMgcetqbWch3H/ULoQ8mXOlhij+REsaU0lpaBH+uFMDP9t4OSi84WYzhiKaeyeqjOFmpJVgstPwgxzyZjOKK9iDbUxtKy8MOwPxFe2f7dZv5H73L5wZaPF7GQjS7Gx4vY5Ql9mj0cHqFeFFtKY2kZeI/LE65Ms8M3c+C3ogplbmRzdHJlYW0KZW5kb2JqCjI0IDAgb2JqCjw8L0xlbmd0aCAyMTUvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnicpZC7bQQxDAXzreI1cAR/EqUyXMMCtoPd4Nx/YJDSOXN02YAaiQM9IWAwHoKHDYcPnDeYWCS6B3cw+WIwdRML7fj5gk2GTNyw2RMuODeIbLDAVUeaRykvGINGoo0BHaQLAueCvJ4gk8aWZb52ncf38Xl8HM9/mlVm5xgOpqjmBqYZ2nxmsQtDghpuuGhmMLUX5jwFy9lZ0w7LowsuPZWsXVh1S5FGWv5++3q3sVOD6KpUyWW1t1DX3lSs7c5Zf5iV2vLPOJVCiQpOQbjcv7d35S9sWGRUCmVuZHN0cmVhbQplbmRvYmoKMjUgMCBvYmoKPDwvTGVuZ3RoIDQ4NS9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeJyFk02O2zAMhfc5BS8wAv9FHaNnCNB2MVlM778oHmUnHqBoVqbs90h+Iv1FQkxMH0If7kVedH8QD57lJjaDeJiGL1biITN9ctKfX+QpVPQgL6OiT/LKAYMSkiwSHlmpS/fJ6d6BZWsX2Wq5XIwOreFx7/Su0MbsRNWfIy5GHBLaCBSANq51n846ur3fft9+3n7cvv4JLcRjLZXISoTwTo8NqyR80Ao3QgzlJY6j1ySRMRcX2sZp806yaPEkm4f+5bTV+Ww1ryIAw9qJ+nPUxYhDNG+dvHWt+3Sipd3x/4l58GYEehrYJ/HQxbJSNjgfU8b9gcTGTPEeMgoNtYqZ+2QNnWS2F4IsWq3xMhqcggegGcEeshoMtcf68uHUeTFbew35rHs66+j1PbFa6HLiEcDkAnGz52rkwMI8cJ0bOXlk7wRKKK1hbuKxr1i+zS6VfKvDLsbe3HUsdvQmgyN3pnOxL85e8xNaDuhX4aezjm7fQa+V/UMjPH5hHh3EZs5FEoCeHWB6PIR7wTA8IYlRK9yw30Iye9RC0twlpFs/L06Vzqf7jjrAHc1OpP0558WYE+mgnSjQ2mvdpxMt7Y7fghdjtMDFnJ/DB/NMMu/dVgTAUPIO5iLvZrFh+02LP3e5v4V3B3AKZW5kc3RyZWFtCmVuZG9iagoyNiAwIG9iago8PC9UaXRsZShzaWduY2lsaWstaWNvbnMtZmxhdCkvQ3JlYXRvcihWZWN0b3JDcmFmdCkvUHJvZHVjZXIoVmVjdG9yQ3JhZnQpL01vZERhdGUoRDoyMDI2MTIwOTE3MDQyMlopL0NyZWF0aW9uRGF0ZShEOjIwMjYxMjA5MTcwNDIyWik+PgplbmRvYmoKMjcgMCBvYmoKPDwvTGVuZ3RoIDEwNzAvVHlwZS9NZXRhZGF0YS9TdWJ0eXBlL1hNTD4+CnN0cmVhbQo8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/Pjx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9InhtcC13cml0ZXIiPjxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiAgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiAgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iICB4bWxuczp4bXBUUGc9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC90L3BnLyIgIHhtbG5zOnBkZj0iaHR0cDovL25zLmFkb2JlLmNvbS9wZGYvMS4zLyIgPjxkYzp0aXRsZT48cmRmOkFsdD48cmRmOmxpIHhtbDpsYW5nPSJ4LWRlZmF1bHQiPnNpZ25jaWxpay1pY29ucy1mbGF0PC9yZGY6bGk+PC9yZGY6QWx0PjwvZGM6dGl0bGU+PHhtcDpDcmVhdG9yVG9vbD5WZWN0b3JDcmFmdDwveG1wOkNyZWF0b3JUb29sPjxwZGY6UHJvZHVjZXI+VmVjdG9yQ3JhZnQ8L3BkZjpQcm9kdWNlcj48eG1wOk1vZGlmeURhdGU+MjAyNi0xMi0wOVQxNzowNDoyMiswMDowMDwveG1wOk1vZGlmeURhdGU+PHhtcDpDcmVhdGVEYXRlPjIwMjYtMTItMDlUMTc6MDQ6MjIrMDA6MDA8L3htcDpDcmVhdGVEYXRlPjx4bXBUUGc6TlBhZ2VzPjg8L3htcFRQZzpOUGFnZXM+PGRjOmZvcm1hdD5hcHBsaWNhdGlvbi9wZGY8L2RjOmZvcm1hdD48eG1wTU06SW5zdGFuY2VJRD55cXdSSFZZUzljampBWUV2OWlOT1dnPT08L3htcE1NOkluc3RhbmNlSUQ+PHhtcE1NOkRvY3VtZW50SUQ+eXF3UkhWWVM5Y2pqQVlFdjlpTk9XZz09PC94bXBNTTpEb2N1bWVudElEPjx4bXBNTTpSZW5kaXRpb25DbGFzcz5kZWZhdWx0PC94bXBNTTpSZW5kaXRpb25DbGFzcz48cGRmOlBERlZlcnNpb24+MS43PC9wZGY6UERGVmVyc2lvbj48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC94OnhtcG1ldGE+PD94cGFja2V0IGVuZD0iciI/PgplbmRzdHJlYW0KZW5kb2JqCjI4IDAgb2JqCjw8L1ZpZXdlclByZWZlcmVuY2VzPDwvRGlzcGxheURvY1RpdGxlIHRydWU+Pi9UeXBlL0NhdGFsb2cvUGFnZXMgMSAwIFIvTWV0YWRhdGEgMjcgMCBSPj4KZW5kb2JqCnhyZWYKMCAyOQowMDAwMDAwMDAwIDY1NTM1IGYNCjAwMDAwMDAwMTYgMDAwMDAgbg0KMDAwMDAwMDExNyAwMDAwMCBuDQowMDAwMDAwMTcwIDAwMDAwIG4NCjAwMDAwMDAyMjMgMDAwMDAgbg0KMDAwMDAwMDI3NiAwMDAwMCBuDQowMDAwMDAwMzI5IDAwMDAwIG4NCjAwMDAwMDAzODIgMDAwMDAgbg0KMDAwMDAwMDQzNSAwMDAwMCBuDQowMDAwMDAwNDg4IDAwMDAwIG4NCjAwMDAwMDA1NDEgMDAwMDAgbg0KMDAwMDAwMDY3NiAwMDAwMCBuDQowMDAwMDAwODExIDAwMDAwIG4NCjAwMDAwMDA5NDYgMDAwMDAgbg0KMDAwMDAwMTA4MSAwMDAwMCBuDQowMDAwMDAxMjE2IDAwMDAwIG4NCjAwMDAwMDEzNTEgMDAwMDAgbg0KMDAwMDAwMTQ4NiAwMDAwMCBuDQowMDAwMDAxNjIxIDAwMDAwIG4NCjAwMDAwMDE4NDYgMDAwMDAgbg0KMDAwMDAwMjQ0OSAwMDAwMCBuDQowMDAwMDAyNzQ4IDAwMDAwIG4NCjAwMDAwMDMzNTEgMDAwMDAgbg0KMDAwMDAwNDAyNiAwMDAwMCBuDQowMDAwMDA0NDE3IDAwMDAwIG4NCjAwMDAwMDQ3MDEgMDAwMDAgbg0KMDAwMDAwNTI1NSAwMDAwMCBuDQowMDAwMDA1NDA2IDAwMDAwIG4NCjAwMDAwMDY1NTMgMDAwMDAgbg0KdHJhaWxlcgo8PC9TaXplIDI5L1Jvb3QgMjggMCBSL0luZm8gMjYgMCBSL0lEWyh5cXdSSFZZUzljampBWUV2OWlOT1dnPT0pKHlxd1JIVllTOWNqakFZRXY5aU5PV2c9PSldPj4Kc3RhcnR4cmVmCjY2NTgKJSVFT0Y="
+  },
+  "document": {
+    "version": 3,
+    "title": "signcilik-icons-flat",
+    "units": "Pixels",
+    "rulers": "artboard",
+    "color_mode": "Rgb",
+    "artboards": [
+      {
+        "id": 1,
+        "name": "xp-kilat",
+        "rect": {
+          "x0": 0.0,
+          "y0": 0.0,
+          "x1": 48.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 2,
+        "name": "trofi",
+        "rect": {
+          "x0": 64.0,
+          "y0": 0.0,
+          "x1": 112.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 3,
+        "name": "bintang-kuiz",
+        "rect": {
+          "x0": 128.0,
+          "y0": 0.0,
+          "x1": 176.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 4,
+        "name": "kamera-ai",
+        "rect": {
+          "x0": 192.0,
+          "y0": 0.0,
+          "x1": 240.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 5,
+        "name": "permainan",
+        "rect": {
+          "x0": 256.0,
+          "y0": 0.0,
+          "x1": 304.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 6,
+        "name": "ucapan",
+        "rect": {
+          "x0": 320.0,
+          "y0": 0.0,
+          "x1": 368.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 7,
+        "name": "suara-bm",
+        "rect": {
+          "x0": 384.0,
+          "y0": 0.0,
+          "x1": 432.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      },
+      {
+        "id": 8,
+        "name": "buku",
+        "rect": {
+          "x0": 448.0,
+          "y0": 0.0,
+          "x1": 496.0,
+          "y1": 48.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false
+      }
+    ],
+    "layers": [
+      {
+        "id": 1,
+        "name": "Layer 1",
+        "kind": {
+          "type": "layer",
+          "color": {
+            "Preset": 0
+          },
+          "template": false,
+          "printable": true,
+          "children": [
+            {
+              "id": 2,
+              "name": "XP Bolt Base",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.98039216,
+                        "g": 0.8,
+                        "b": 0.08235294
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            27.5,
+                            4.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            10.5,
+                            26.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            22.5,
+                            26.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            18.5,
+                            44.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            37.5,
+                            21.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            25.5,
+                            21.5
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 3,
+              "name": "XP Bolt Shadow",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.91764706,
+                        "g": 0.7019608,
+                        "b": 0.03137255
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            25.5,
+                            21.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            37.5,
+                            21.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            18.5,
+                            44.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            22.5,
+                            26.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            24.5,
+                            26.5
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 4,
+              "name": "XP Bolt Highlight",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.99607843,
+                        "g": 0.9411765,
+                        "b": 0.5411765
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            27.5,
+                            4.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            10.5,
+                            26.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            16.0,
+                            26.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            26.0,
+                            11.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 5,
+              "name": "Trofi Handle L",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.91764706,
+                        "g": 0.7019608,
+                        "b": 0.03137255
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            78.0,
+                            11.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            72.0,
+                            11.0
+                          ],
+                          "out": [
+                            69.5,
+                            11.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            68.0,
+                            15.5
+                          ],
+                          "in": [
+                            68.0,
+                            12.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            68.0,
+                            20.0
+                          ],
+                          "out": [
+                            68.0,
+                            23.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            74.5,
+                            26.0
+                          ],
+                          "in": [
+                            70.5,
+                            26.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            26.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            74.5,
+                            22.0
+                          ],
+                          "out": [
+                            72.8,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            72.0,
+                            19.8
+                          ],
+                          "in": [
+                            72.0,
+                            21.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            72.0,
+                            15.5
+                          ],
+                          "out": [
+                            72.0,
+                            14.7
+                          ]
+                        },
+                        {
+                          "p": [
+                            73.5,
+                            14.2
+                          ],
+                          "in": [
+                            72.5,
+                            14.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            78.0,
+                            14.2
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 6,
+              "name": "Trofi Handle R",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.91764706,
+                        "g": 0.7019608,
+                        "b": 0.03137255
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            98.0,
+                            11.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            104.0,
+                            11.0
+                          ],
+                          "out": [
+                            106.5,
+                            11.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            108.0,
+                            15.5
+                          ],
+                          "in": [
+                            108.0,
+                            12.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            108.0,
+                            20.0
+                          ],
+                          "out": [
+                            108.0,
+                            23.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            101.5,
+                            26.0
+                          ],
+                          "in": [
+                            105.5,
+                            26.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            97.0,
+                            26.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            97.0,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            101.5,
+                            22.0
+                          ],
+                          "out": [
+                            103.2,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            104.0,
+                            19.8
+                          ],
+                          "in": [
+                            104.0,
+                            21.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            104.0,
+                            15.5
+                          ],
+                          "out": [
+                            104.0,
+                            14.7
+                          ]
+                        },
+                        {
+                          "p": [
+                            102.5,
+                            14.2
+                          ],
+                          "in": [
+                            103.5,
+                            14.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            98.0,
+                            14.2
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 7,
+              "name": "Trofi Stem",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.91764706,
+                        "g": 0.7019608,
+                        "b": 0.03137255
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            85.0,
+                            28.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            91.0,
+                            28.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            91.0,
+                            37.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            85.0,
+                            37.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 6.0,
+                  "h": 9.0,
+                  "radii": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    85.0,
+                    28.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 8,
+              "name": "Trofi Base Top",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.7921569,
+                        "g": 0.5411765,
+                        "b": 0.015686275
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            81.0,
+                            34.0
+                          ],
+                          "in": [
+                            79.8954305003384,
+                            34.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            95.0,
+                            34.0
+                          ],
+                          "out": [
+                            96.10456949966158,
+                            34.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            97.0,
+                            36.0
+                          ],
+                          "in": [
+                            97.0,
+                            34.89543050033841
+                          ]
+                        },
+                        {
+                          "p": [
+                            97.0,
+                            37.0
+                          ],
+                          "out": [
+                            97.0,
+                            38.10456949966159
+                          ]
+                        },
+                        {
+                          "p": [
+                            95.0,
+                            39.0
+                          ],
+                          "in": [
+                            96.10456949966158,
+                            39.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            81.0,
+                            39.0
+                          ],
+                          "out": [
+                            79.8954305003384,
+                            39.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            37.0
+                          ],
+                          "in": [
+                            79.0,
+                            38.10456949966159
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            36.0
+                          ],
+                          "out": [
+                            79.0,
+                            34.89543050033841
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 18.0,
+                  "h": 5.0,
+                  "radii": [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    79.0,
+                    34.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 9,
+              "name": "Trofi Base Bottom",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            78.0,
+                            38.0
+                          ],
+                          "in": [
+                            76.34314575050762,
+                            38.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            98.0,
+                            38.0
+                          ],
+                          "out": [
+                            99.65685424949238,
+                            38.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            101.0,
+                            41.0
+                          ],
+                          "in": [
+                            101.0,
+                            39.34314575050762
+                          ]
+                        },
+                        {
+                          "p": [
+                            101.0,
+                            41.0
+                          ],
+                          "out": [
+                            101.0,
+                            42.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            98.0,
+                            44.0
+                          ],
+                          "in": [
+                            99.65685424949238,
+                            44.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            78.0,
+                            44.0
+                          ],
+                          "out": [
+                            76.34314575050762,
+                            44.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            75.0,
+                            41.0
+                          ],
+                          "in": [
+                            75.0,
+                            42.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            75.0,
+                            41.0
+                          ],
+                          "out": [
+                            75.0,
+                            39.34314575050762
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 26.0,
+                  "h": 6.0,
+                  "radii": [
+                    3.0,
+                    3.0,
+                    3.0,
+                    3.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    75.0,
+                    38.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 10,
+              "name": "Trofi Cup",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.98039216,
+                        "g": 0.8,
+                        "b": 0.08235294
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            76.0,
+                            8.0
+                          ],
+                          "out": [
+                            76.0,
+                            6.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            78.0,
+                            6.0
+                          ],
+                          "in": [
+                            76.9,
+                            6.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            98.0,
+                            6.0
+                          ],
+                          "out": [
+                            99.1,
+                            6.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            100.0,
+                            8.0
+                          ],
+                          "in": [
+                            100.0,
+                            6.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            100.0,
+                            19.0
+                          ],
+                          "out": [
+                            100.0,
+                            26.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            88.0,
+                            31.0
+                          ],
+                          "in": [
+                            94.6,
+                            31.0
+                          ],
+                          "out": [
+                            81.4,
+                            31.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            76.0,
+                            19.0
+                          ],
+                          "in": [
+                            76.0,
+                            26.2
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 11,
+              "name": "Trofi Cup Shadow",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.91764706,
+                        "g": 0.7019608,
+                        "b": 0.03137255
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            88.0,
+                            6.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            98.0,
+                            6.0
+                          ],
+                          "out": [
+                            99.1,
+                            6.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            100.0,
+                            8.0
+                          ],
+                          "in": [
+                            100.0,
+                            6.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            100.0,
+                            19.0
+                          ],
+                          "out": [
+                            100.0,
+                            26.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            88.0,
+                            31.0
+                          ],
+                          "in": [
+                            94.6,
+                            31.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 12,
+              "name": "Trofi Glint",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.99607843,
+                        "g": 0.9411765,
+                        "b": 0.5411765
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            81.0,
+                            10.0
+                          ],
+                          "in": [
+                            79.8954305003384,
+                            10.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            81.0,
+                            10.0
+                          ],
+                          "out": [
+                            82.1045694996616,
+                            10.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            83.0,
+                            12.0
+                          ],
+                          "in": [
+                            83.0,
+                            10.895430500338414
+                          ]
+                        },
+                        {
+                          "p": [
+                            83.0,
+                            20.0
+                          ],
+                          "out": [
+                            83.0,
+                            21.104569499661586
+                          ]
+                        },
+                        {
+                          "p": [
+                            81.0,
+                            22.0
+                          ],
+                          "in": [
+                            82.1045694996616,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            81.0,
+                            22.0
+                          ],
+                          "out": [
+                            79.8954305003384,
+                            22.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            20.0
+                          ],
+                          "in": [
+                            79.0,
+                            21.104569499661586
+                          ]
+                        },
+                        {
+                          "p": [
+                            79.0,
+                            12.0
+                          ],
+                          "out": [
+                            79.0,
+                            10.895430500338414
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 4.0,
+                  "h": 12.0,
+                  "radii": [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    79.0,
+                    10.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 13,
+              "name": "Star Outer",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.98039216,
+                        "g": 0.8,
+                        "b": 0.08235294
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            152.0,
+                            5.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            157.58395989677848,
+                            17.314338553438
+                          ]
+                        },
+                        {
+                          "p": [
+                            171.02113032590307,
+                            18.81966011250105
+                          ]
+                        },
+                        {
+                          "p": [
+                            161.03503690480395,
+                            27.935661446562
+                          ]
+                        },
+                        {
+                          "p": [
+                            163.75570504584945,
+                            41.180339887498945
+                          ]
+                        },
+                        {
+                          "p": [
+                            152.0,
+                            34.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            140.24429495415055,
+                            41.180339887498945
+                          ]
+                        },
+                        {
+                          "p": [
+                            142.96496309519605,
+                            27.935661446562
+                          ]
+                        },
+                        {
+                          "p": [
+                            132.97886967409693,
+                            18.819660112501055
+                          ]
+                        },
+                        {
+                          "p": [
+                            146.4160401032215,
+                            17.314338553438
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 14,
+              "name": "Star Inner",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.99607843,
+                        "g": 0.9411765,
+                        "b": 0.5411765
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            152.0,
+                            15.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            154.64503363531614,
+                            21.359423525312735
+                          ]
+                        },
+                        {
+                          "p": [
+                            161.03503690480395,
+                            22.064338553438
+                          ]
+                        },
+                        {
+                          "p": [
+                            156.27975432332818,
+                            26.390576474687265
+                          ]
+                        },
+                        {
+                          "p": [
+                            157.58395989677848,
+                            32.685661446562
+                          ]
+                        },
+                        {
+                          "p": [
+                            152.0,
+                            29.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            146.41604010322152,
+                            32.685661446562
+                          ]
+                        },
+                        {
+                          "p": [
+                            147.72024567667182,
+                            26.390576474687265
+                          ]
+                        },
+                        {
+                          "p": [
+                            142.96496309519603,
+                            22.064338553438002
+                          ]
+                        },
+                        {
+                          "p": [
+                            149.35496636468386,
+                            21.359423525312735
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 15,
+              "name": "Cam Viewfinder",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.011764706,
+                        "g": 0.4117647,
+                        "b": 0.6313726
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            211.0,
+                            8.0
+                          ],
+                          "in": [
+                            209.34314575050763,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            221.0,
+                            8.0
+                          ],
+                          "out": [
+                            222.65685424949237,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            224.0,
+                            11.0
+                          ],
+                          "in": [
+                            224.0,
+                            9.34314575050762
+                          ]
+                        },
+                        {
+                          "p": [
+                            224.0,
+                            12.0
+                          ],
+                          "out": [
+                            224.0,
+                            13.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            221.0,
+                            15.0
+                          ],
+                          "in": [
+                            222.65685424949237,
+                            15.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            211.0,
+                            15.0
+                          ],
+                          "out": [
+                            209.34314575050763,
+                            15.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            208.0,
+                            12.0
+                          ],
+                          "in": [
+                            208.0,
+                            13.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            208.0,
+                            11.0
+                          ],
+                          "out": [
+                            208.0,
+                            9.34314575050762
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 16.0,
+                  "h": 7.0,
+                  "radii": [
+                    3.0,
+                    3.0,
+                    3.0,
+                    3.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    208.0,
+                    8.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 16,
+              "name": "Cam Body",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            204.0,
+                            12.0
+                          ],
+                          "in": [
+                            200.13400675118444,
+                            12.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            228.0,
+                            12.0
+                          ],
+                          "out": [
+                            231.86599324881556,
+                            12.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            235.0,
+                            19.0
+                          ],
+                          "in": [
+                            235.0,
+                            15.134006751184446
+                          ]
+                        },
+                        {
+                          "p": [
+                            235.0,
+                            33.0
+                          ],
+                          "out": [
+                            235.0,
+                            36.865993248815556
+                          ]
+                        },
+                        {
+                          "p": [
+                            228.0,
+                            40.0
+                          ],
+                          "in": [
+                            231.86599324881556,
+                            40.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            204.0,
+                            40.0
+                          ],
+                          "out": [
+                            200.13400675118444,
+                            40.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            197.0,
+                            33.0
+                          ],
+                          "in": [
+                            197.0,
+                            36.865993248815556
+                          ]
+                        },
+                        {
+                          "p": [
+                            197.0,
+                            19.0
+                          ],
+                          "out": [
+                            197.0,
+                            15.134006751184446
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 38.0,
+                  "h": 28.0,
+                  "radii": [
+                    7.0,
+                    7.0,
+                    7.0,
+                    7.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    197.0,
+                    12.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 17,
+              "name": "Cam Lens Ring",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            206.0,
+                            26.0
+                          ],
+                          "in": [
+                            206.0,
+                            31.522847498307936
+                          ],
+                          "out": [
+                            206.0,
+                            20.477152501692064
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            16.0
+                          ],
+                          "in": [
+                            210.47715250169207,
+                            16.0
+                          ],
+                          "out": [
+                            221.52284749830793,
+                            16.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            226.0,
+                            26.0
+                          ],
+                          "in": [
+                            226.0,
+                            20.477152501692064
+                          ],
+                          "out": [
+                            226.0,
+                            31.522847498307936
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            36.0
+                          ],
+                          "in": [
+                            221.52284749830793,
+                            36.0
+                          ],
+                          "out": [
+                            210.47715250169207,
+                            36.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 20.0,
+                  "h": 20.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    206.0,
+                    16.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 18,
+              "name": "Cam Lens Inner",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.011764706,
+                        "g": 0.4117647,
+                        "b": 0.6313726
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            209.5,
+                            26.0
+                          ],
+                          "in": [
+                            209.5,
+                            29.589850873900158
+                          ],
+                          "out": [
+                            209.5,
+                            22.410149126099842
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            19.5
+                          ],
+                          "in": [
+                            212.41014912609984,
+                            19.5
+                          ],
+                          "out": [
+                            219.58985087390016,
+                            19.5
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            222.5,
+                            26.0
+                          ],
+                          "in": [
+                            222.5,
+                            22.410149126099842
+                          ],
+                          "out": [
+                            222.5,
+                            29.589850873900158
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            32.5
+                          ],
+                          "in": [
+                            219.58985087390016,
+                            32.5
+                          ],
+                          "out": [
+                            212.41014912609984,
+                            32.5
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 13.0,
+                  "h": 13.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    209.5,
+                    19.5
+                  ]
+                }
+              }
+            },
+            {
+              "id": 19,
+              "name": "Cam Lens Core",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            212.5,
+                            26.0
+                          ],
+                          "in": [
+                            212.5,
+                            27.932996624407778
+                          ],
+                          "out": [
+                            212.5,
+                            24.067003375592222
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            22.5
+                          ],
+                          "in": [
+                            214.06700337559224,
+                            22.5
+                          ],
+                          "out": [
+                            217.93299662440776,
+                            22.5
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            219.5,
+                            26.0
+                          ],
+                          "in": [
+                            219.5,
+                            24.067003375592222
+                          ],
+                          "out": [
+                            219.5,
+                            27.932996624407778
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            216.0,
+                            29.5
+                          ],
+                          "in": [
+                            217.93299662440776,
+                            29.5
+                          ],
+                          "out": [
+                            214.06700337559224,
+                            29.5
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 7.0,
+                  "h": 7.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    212.5,
+                    22.5
+                  ]
+                }
+              }
+            },
+            {
+              "id": 20,
+              "name": "Cam Lens Glint",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            211.0,
+                            22.75
+                          ],
+                          "in": [
+                            211.0,
+                            23.71649831220389
+                          ],
+                          "out": [
+                            211.0,
+                            21.78350168779611
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            212.75,
+                            21.0
+                          ],
+                          "in": [
+                            211.7835016877961,
+                            21.0
+                          ],
+                          "out": [
+                            213.7164983122039,
+                            21.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            214.5,
+                            22.75
+                          ],
+                          "in": [
+                            214.5,
+                            21.78350168779611
+                          ],
+                          "out": [
+                            214.5,
+                            23.71649831220389
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            212.75,
+                            24.5
+                          ],
+                          "in": [
+                            213.7164983122039,
+                            24.5
+                          ],
+                          "out": [
+                            211.7835016877961,
+                            24.5
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 3.5,
+                  "h": 3.5,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    211.0,
+                    21.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 21,
+              "name": "Cam Live Dot",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.13333334,
+                        "g": 0.77254903,
+                        "b": 0.36862746
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            227.0,
+                            17.75
+                          ],
+                          "in": [
+                            227.0,
+                            18.992640687119284
+                          ],
+                          "out": [
+                            227.0,
+                            16.507359312880716
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            229.25,
+                            15.5
+                          ],
+                          "in": [
+                            228.0073593128807,
+                            15.5
+                          ],
+                          "out": [
+                            230.4926406871193,
+                            15.5
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            231.5,
+                            17.75
+                          ],
+                          "in": [
+                            231.5,
+                            16.507359312880716
+                          ],
+                          "out": [
+                            231.5,
+                            18.992640687119284
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            229.25,
+                            20.0
+                          ],
+                          "in": [
+                            230.4926406871193,
+                            20.0
+                          ],
+                          "out": [
+                            228.0073593128807,
+                            20.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 4.5,
+                  "h": 4.5,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    227.0,
+                    15.5
+                  ]
+                }
+              }
+            },
+            {
+              "id": 22,
+              "name": "Game Grip L",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            260.0,
+                            26.0
+                          ],
+                          "in": [
+                            260.0,
+                            32.07513224813873
+                          ],
+                          "out": [
+                            260.0,
+                            19.92486775186127
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            268.0,
+                            15.0
+                          ],
+                          "in": [
+                            263.5817220013536,
+                            15.0
+                          ],
+                          "out": [
+                            272.4182779986464,
+                            15.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            276.0,
+                            26.0
+                          ],
+                          "in": [
+                            276.0,
+                            19.92486775186127
+                          ],
+                          "out": [
+                            276.0,
+                            32.07513224813873
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            268.0,
+                            37.0
+                          ],
+                          "in": [
+                            272.4182779986464,
+                            37.0
+                          ],
+                          "out": [
+                            263.5817220013536,
+                            37.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 16.0,
+                  "h": 22.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    260.0,
+                    15.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 23,
+              "name": "Game Grip R",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            284.0,
+                            26.0
+                          ],
+                          "in": [
+                            284.0,
+                            32.07513224813873
+                          ],
+                          "out": [
+                            284.0,
+                            19.92486775186127
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            292.0,
+                            15.0
+                          ],
+                          "in": [
+                            287.5817220013536,
+                            15.0
+                          ],
+                          "out": [
+                            296.4182779986464,
+                            15.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            300.0,
+                            26.0
+                          ],
+                          "in": [
+                            300.0,
+                            19.92486775186127
+                          ],
+                          "out": [
+                            300.0,
+                            32.07513224813873
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            292.0,
+                            37.0
+                          ],
+                          "in": [
+                            296.4182779986464,
+                            37.0
+                          ],
+                          "out": [
+                            287.5817220013536,
+                            37.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 16.0,
+                  "h": 22.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    284.0,
+                    15.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 24,
+              "name": "Game Center",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.05882353,
+                        "g": 0.16078432,
+                        "b": 0.25882354
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            273.0,
+                            14.0
+                          ],
+                          "in": [
+                            269.1340067511845,
+                            14.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            287.0,
+                            14.0
+                          ],
+                          "out": [
+                            290.8659932488156,
+                            14.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            294.0,
+                            21.0
+                          ],
+                          "in": [
+                            294.0,
+                            17.134006751184444
+                          ]
+                        },
+                        {
+                          "p": [
+                            294.0,
+                            25.0
+                          ],
+                          "out": [
+                            294.0,
+                            28.865993248815556
+                          ]
+                        },
+                        {
+                          "p": [
+                            287.0,
+                            32.0
+                          ],
+                          "in": [
+                            290.8659932488156,
+                            32.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            273.0,
+                            32.0
+                          ],
+                          "out": [
+                            269.1340067511845,
+                            32.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            266.0,
+                            25.0
+                          ],
+                          "in": [
+                            266.0,
+                            28.865993248815556
+                          ]
+                        },
+                        {
+                          "p": [
+                            266.0,
+                            21.0
+                          ],
+                          "out": [
+                            266.0,
+                            17.134006751184444
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 28.0,
+                  "h": 18.0,
+                  "radii": [
+                    7.0,
+                    7.0,
+                    7.0,
+                    7.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    266.0,
+                    14.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 25,
+              "name": "Game Dpad V",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            270.0,
+                            18.5
+                          ],
+                          "in": [
+                            269.1715728752538,
+                            18.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            271.5,
+                            18.5
+                          ],
+                          "out": [
+                            272.3284271247462,
+                            18.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            273.0,
+                            20.0
+                          ],
+                          "in": [
+                            273.0,
+                            19.17157287525381
+                          ]
+                        },
+                        {
+                          "p": [
+                            273.0,
+                            28.0
+                          ],
+                          "out": [
+                            273.0,
+                            28.82842712474619
+                          ]
+                        },
+                        {
+                          "p": [
+                            271.5,
+                            29.5
+                          ],
+                          "in": [
+                            272.3284271247462,
+                            29.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            270.0,
+                            29.5
+                          ],
+                          "out": [
+                            269.1715728752538,
+                            29.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            268.5,
+                            28.0
+                          ],
+                          "in": [
+                            268.5,
+                            28.82842712474619
+                          ]
+                        },
+                        {
+                          "p": [
+                            268.5,
+                            20.0
+                          ],
+                          "out": [
+                            268.5,
+                            19.17157287525381
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 4.5,
+                  "h": 11.0,
+                  "radii": [
+                    1.5,
+                    1.5,
+                    1.5,
+                    1.5
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    268.5,
+                    18.5
+                  ]
+                }
+              }
+            },
+            {
+              "id": 26,
+              "name": "Game Dpad H",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            266.75,
+                            21.75
+                          ],
+                          "in": [
+                            265.9215728752538,
+                            21.75
+                          ]
+                        },
+                        {
+                          "p": [
+                            274.75,
+                            21.75
+                          ],
+                          "out": [
+                            275.5784271247462,
+                            21.75
+                          ]
+                        },
+                        {
+                          "p": [
+                            276.25,
+                            23.25
+                          ],
+                          "in": [
+                            276.25,
+                            22.42157287525381
+                          ]
+                        },
+                        {
+                          "p": [
+                            276.25,
+                            24.75
+                          ],
+                          "out": [
+                            276.25,
+                            25.57842712474619
+                          ]
+                        },
+                        {
+                          "p": [
+                            274.75,
+                            26.25
+                          ],
+                          "in": [
+                            275.5784271247462,
+                            26.25
+                          ]
+                        },
+                        {
+                          "p": [
+                            266.75,
+                            26.25
+                          ],
+                          "out": [
+                            265.9215728752538,
+                            26.25
+                          ]
+                        },
+                        {
+                          "p": [
+                            265.25,
+                            24.75
+                          ],
+                          "in": [
+                            265.25,
+                            25.57842712474619
+                          ]
+                        },
+                        {
+                          "p": [
+                            265.25,
+                            23.25
+                          ],
+                          "out": [
+                            265.25,
+                            22.42157287525381
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 11.0,
+                  "h": 4.5,
+                  "radii": [
+                    1.5,
+                    1.5,
+                    1.5,
+                    1.5
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    265.25,
+                    21.75
+                  ]
+                }
+              }
+            },
+            {
+              "id": 27,
+              "name": "Game Btn Y",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.98039216,
+                        "g": 0.8,
+                        "b": 0.08235294
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            288.0,
+                            20.9
+                          ],
+                          "in": [
+                            288.0,
+                            22.225483399593905
+                          ],
+                          "out": [
+                            288.0,
+                            19.574516600406096
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            290.4,
+                            18.5
+                          ],
+                          "in": [
+                            289.07451660040607,
+                            18.5
+                          ],
+                          "out": [
+                            291.72548339959394,
+                            18.5
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            292.8,
+                            20.9
+                          ],
+                          "in": [
+                            292.8,
+                            19.574516600406096
+                          ],
+                          "out": [
+                            292.8,
+                            22.225483399593905
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            290.4,
+                            23.3
+                          ],
+                          "in": [
+                            291.72548339959394,
+                            23.3
+                          ],
+                          "out": [
+                            289.07451660040607,
+                            23.3
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 4.800000000000011,
+                  "h": 4.800000000000001,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    288.0,
+                    18.5
+                  ]
+                }
+              }
+            },
+            {
+              "id": 28,
+              "name": "Game Btn G",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.13333334,
+                        "g": 0.77254903,
+                        "b": 0.36862746
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            283.5,
+                            25.4
+                          ],
+                          "in": [
+                            283.5,
+                            26.725483399593905
+                          ],
+                          "out": [
+                            283.5,
+                            24.074516600406096
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            285.9,
+                            23.0
+                          ],
+                          "in": [
+                            284.57451660040607,
+                            23.0
+                          ],
+                          "out": [
+                            287.22548339959394,
+                            23.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            288.3,
+                            25.4
+                          ],
+                          "in": [
+                            288.3,
+                            24.074516600406096
+                          ],
+                          "out": [
+                            288.3,
+                            26.725483399593905
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            285.9,
+                            27.8
+                          ],
+                          "in": [
+                            287.22548339959394,
+                            27.8
+                          ],
+                          "out": [
+                            284.57451660040607,
+                            27.8
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 4.800000000000011,
+                  "h": 4.800000000000001,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    283.5,
+                    23.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 29,
+              "name": "Game Btn B",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            292.5,
+                            25.4
+                          ],
+                          "in": [
+                            292.5,
+                            26.725483399593905
+                          ],
+                          "out": [
+                            292.5,
+                            24.074516600406096
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            294.9,
+                            23.0
+                          ],
+                          "in": [
+                            293.57451660040607,
+                            23.0
+                          ],
+                          "out": [
+                            296.22548339959394,
+                            23.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            297.3,
+                            25.4
+                          ],
+                          "in": [
+                            297.3,
+                            24.074516600406096
+                          ],
+                          "out": [
+                            297.3,
+                            26.725483399593905
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            294.9,
+                            27.8
+                          ],
+                          "in": [
+                            296.22548339959394,
+                            27.8
+                          ],
+                          "out": [
+                            293.57451660040607,
+                            27.8
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 4.800000000000011,
+                  "h": 4.800000000000001,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    292.5,
+                    23.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 30,
+              "name": "Ucapan Tail",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.08235294,
+                        "g": 0.5019608,
+                        "b": 0.23921569
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            331.0,
+                            32.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            327.0,
+                            41.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            339.0,
+                            34.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 31,
+              "name": "Ucapan Bubble",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.08627451,
+                        "g": 0.6392157,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            335.0,
+                            9.0
+                          ],
+                          "in": [
+                            329.47715250169205,
+                            9.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            353.0,
+                            9.0
+                          ],
+                          "out": [
+                            358.52284749830795,
+                            9.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            363.0,
+                            19.0
+                          ],
+                          "in": [
+                            363.0,
+                            13.477152501692064
+                          ]
+                        },
+                        {
+                          "p": [
+                            363.0,
+                            26.0
+                          ],
+                          "out": [
+                            363.0,
+                            31.522847498307936
+                          ]
+                        },
+                        {
+                          "p": [
+                            353.0,
+                            36.0
+                          ],
+                          "in": [
+                            358.52284749830795,
+                            36.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            335.0,
+                            36.0
+                          ],
+                          "out": [
+                            329.47715250169205,
+                            36.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            325.0,
+                            26.0
+                          ],
+                          "in": [
+                            325.0,
+                            31.522847498307936
+                          ]
+                        },
+                        {
+                          "p": [
+                            325.0,
+                            19.0
+                          ],
+                          "out": [
+                            325.0,
+                            13.477152501692064
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 38.0,
+                  "h": 27.0,
+                  "radii": [
+                    10.0,
+                    10.0,
+                    10.0,
+                    10.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    325.0,
+                    9.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 32,
+              "name": "Ucapan Dot 1",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            334.0,
+                            22.5
+                          ],
+                          "in": [
+                            334.0,
+                            23.880711874576985
+                          ],
+                          "out": [
+                            334.0,
+                            21.119288125423015
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            336.5,
+                            20.0
+                          ],
+                          "in": [
+                            335.119288125423,
+                            20.0
+                          ],
+                          "out": [
+                            337.880711874577,
+                            20.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            339.0,
+                            22.5
+                          ],
+                          "in": [
+                            339.0,
+                            21.119288125423015
+                          ],
+                          "out": [
+                            339.0,
+                            23.880711874576985
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            336.5,
+                            25.0
+                          ],
+                          "in": [
+                            337.880711874577,
+                            25.0
+                          ],
+                          "out": [
+                            335.119288125423,
+                            25.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 5.0,
+                  "h": 5.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    334.0,
+                    20.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 33,
+              "name": "Ucapan Dot 2",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            341.5,
+                            22.5
+                          ],
+                          "in": [
+                            341.5,
+                            23.880711874576985
+                          ],
+                          "out": [
+                            341.5,
+                            21.119288125423015
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            344.0,
+                            20.0
+                          ],
+                          "in": [
+                            342.619288125423,
+                            20.0
+                          ],
+                          "out": [
+                            345.380711874577,
+                            20.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            346.5,
+                            22.5
+                          ],
+                          "in": [
+                            346.5,
+                            21.119288125423015
+                          ],
+                          "out": [
+                            346.5,
+                            23.880711874576985
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            344.0,
+                            25.0
+                          ],
+                          "in": [
+                            345.380711874577,
+                            25.0
+                          ],
+                          "out": [
+                            342.619288125423,
+                            25.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 5.0,
+                  "h": 5.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    341.5,
+                    20.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 34,
+              "name": "Ucapan Dot 3",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            349.0,
+                            22.5
+                          ],
+                          "in": [
+                            349.0,
+                            23.880711874576985
+                          ],
+                          "out": [
+                            349.0,
+                            21.119288125423015
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            351.5,
+                            20.0
+                          ],
+                          "in": [
+                            350.119288125423,
+                            20.0
+                          ],
+                          "out": [
+                            352.880711874577,
+                            20.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            354.0,
+                            22.5
+                          ],
+                          "in": [
+                            354.0,
+                            21.119288125423015
+                          ],
+                          "out": [
+                            354.0,
+                            23.880711874576985
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            351.5,
+                            25.0
+                          ],
+                          "in": [
+                            352.880711874577,
+                            25.0
+                          ],
+                          "out": [
+                            350.119288125423,
+                            25.0
+                          ],
+                          "kind": "Smooth"
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "ellipse",
+                  "w": 5.0,
+                  "h": 5.0,
+                  "pie": [
+                    0.0,
+                    360.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    349.0,
+                    20.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 35,
+              "name": "Suara Speaker",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.011764706,
+                        "g": 0.4117647,
+                        "b": 0.6313726
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            390.0,
+                            19.0
+                          ],
+                          "in": [
+                            388.8,
+                            19.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            396.0,
+                            19.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            405.0,
+                            11.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            405.0,
+                            37.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            396.0,
+                            29.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            390.0,
+                            29.0
+                          ],
+                          "out": [
+                            388.8,
+                            29.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            388.0,
+                            27.0
+                          ],
+                          "in": [
+                            388.0,
+                            28.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            388.0,
+                            21.0
+                          ],
+                          "out": [
+                            388.0,
+                            19.8
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 36,
+              "name": "Suara Wave 1",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            410.0,
+                            17.5
+                          ],
+                          "out": [
+                            412.8,
+                            20.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            410.0,
+                            30.5
+                          ],
+                          "in": [
+                            412.8,
+                            27.5
+                          ]
+                        },
+                        {
+                          "p": [
+                            412.6,
+                            32.8
+                          ],
+                          "out": [
+                            416.8,
+                            28.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            412.6,
+                            15.2
+                          ],
+                          "in": [
+                            416.8,
+                            19.8
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 37,
+              "name": "Suara Wave 2",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.21960784,
+                        "g": 0.7411765,
+                        "b": 0.972549
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            416.5,
+                            12.5
+                          ],
+                          "out": [
+                            421.8,
+                            18.2
+                          ]
+                        },
+                        {
+                          "p": [
+                            416.5,
+                            35.5
+                          ],
+                          "in": [
+                            421.8,
+                            29.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            419.2,
+                            38.0
+                          ],
+                          "out": [
+                            425.8,
+                            30.8
+                          ]
+                        },
+                        {
+                          "p": [
+                            419.2,
+                            10.0
+                          ],
+                          "in": [
+                            425.8,
+                            17.2
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 38,
+              "name": "Buku Back Cover",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.078431375,
+                        "g": 0.3254902,
+                        "b": 0.1764706
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            461.0,
+                            8.0
+                          ],
+                          "in": [
+                            457.68629150101526,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            483.0,
+                            8.0
+                          ],
+                          "out": [
+                            486.31370849898474,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            489.0,
+                            14.0
+                          ],
+                          "in": [
+                            489.0,
+                            10.686291501015239
+                          ]
+                        },
+                        {
+                          "p": [
+                            489.0,
+                            36.0
+                          ],
+                          "out": [
+                            489.0,
+                            39.31370849898476
+                          ]
+                        },
+                        {
+                          "p": [
+                            483.0,
+                            42.0
+                          ],
+                          "in": [
+                            486.31370849898474,
+                            42.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            461.0,
+                            42.0
+                          ],
+                          "out": [
+                            457.68629150101526,
+                            42.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            36.0
+                          ],
+                          "in": [
+                            455.0,
+                            39.31370849898476
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            14.0
+                          ],
+                          "out": [
+                            455.0,
+                            10.686291501015239
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 34.0,
+                  "h": 34.0,
+                  "radii": [
+                    6.0,
+                    6.0,
+                    6.0,
+                    6.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    455.0,
+                    8.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 39,
+              "name": "Buku Pages",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 0.99215686,
+                        "b": 0.96862745
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            462.0,
+                            10.0
+                          ],
+                          "in": [
+                            459.79086100067684,
+                            10.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            483.0,
+                            10.0
+                          ],
+                          "out": [
+                            485.20913899932316,
+                            10.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            487.0,
+                            14.0
+                          ],
+                          "in": [
+                            487.0,
+                            11.790861000676825
+                          ]
+                        },
+                        {
+                          "p": [
+                            487.0,
+                            35.0
+                          ],
+                          "out": [
+                            487.0,
+                            37.20913899932317
+                          ]
+                        },
+                        {
+                          "p": [
+                            483.0,
+                            39.0
+                          ],
+                          "in": [
+                            485.20913899932316,
+                            39.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            462.0,
+                            39.0
+                          ],
+                          "out": [
+                            459.79086100067684,
+                            39.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            458.0,
+                            35.0
+                          ],
+                          "in": [
+                            458.0,
+                            37.20913899932317
+                          ]
+                        },
+                        {
+                          "p": [
+                            458.0,
+                            14.0
+                          ],
+                          "out": [
+                            458.0,
+                            11.790861000676825
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 29.0,
+                  "h": 29.0,
+                  "radii": [
+                    4.0,
+                    4.0,
+                    4.0,
+                    4.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    458.0,
+                    10.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 40,
+              "name": "Buku Front Cover",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.08627451,
+                        "g": 0.6392157,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            460.0,
+                            8.0
+                          ],
+                          "in": [
+                            457.23857625084605,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            481.0,
+                            8.0
+                          ],
+                          "out": [
+                            483.76142374915395,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            486.0,
+                            13.0
+                          ],
+                          "in": [
+                            486.0,
+                            10.238576250846032
+                          ]
+                        },
+                        {
+                          "p": [
+                            486.0,
+                            33.0
+                          ],
+                          "out": [
+                            486.0,
+                            35.76142374915397
+                          ]
+                        },
+                        {
+                          "p": [
+                            481.0,
+                            38.0
+                          ],
+                          "in": [
+                            483.76142374915395,
+                            38.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            460.0,
+                            38.0
+                          ],
+                          "out": [
+                            457.23857625084605,
+                            38.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            33.0
+                          ],
+                          "in": [
+                            455.0,
+                            35.76142374915397
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            13.0
+                          ],
+                          "out": [
+                            455.0,
+                            10.238576250846032
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 31.0,
+                  "h": 30.0,
+                  "radii": [
+                    5.0,
+                    5.0,
+                    5.0,
+                    5.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    455.0,
+                    8.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 41,
+              "name": "Buku Spine",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.08235294,
+                        "g": 0.5019608,
+                        "b": 0.23921569
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            458.0,
+                            8.0
+                          ],
+                          "in": [
+                            456.34314575050763,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            459.0,
+                            8.0
+                          ],
+                          "out": [
+                            460.65685424949237,
+                            8.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            462.0,
+                            11.0
+                          ],
+                          "in": [
+                            462.0,
+                            9.34314575050762
+                          ]
+                        },
+                        {
+                          "p": [
+                            462.0,
+                            39.0
+                          ],
+                          "out": [
+                            462.0,
+                            40.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            459.0,
+                            42.0
+                          ],
+                          "in": [
+                            460.65685424949237,
+                            42.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            458.0,
+                            42.0
+                          ],
+                          "out": [
+                            456.34314575050763,
+                            42.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            39.0
+                          ],
+                          "in": [
+                            455.0,
+                            40.65685424949238
+                          ]
+                        },
+                        {
+                          "p": [
+                            455.0,
+                            11.0
+                          ],
+                          "out": [
+                            455.0,
+                            9.34314575050762
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 7.0,
+                  "h": 34.0,
+                  "radii": [
+                    3.0,
+                    3.0,
+                    3.0,
+                    3.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    455.0,
+                    8.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 42,
+              "name": "Buku Label",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.99607843,
+                        "g": 0.9764706,
+                        "b": 0.7647059
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            469.0,
+                            15.0
+                          ],
+                          "in": [
+                            467.8954305003384,
+                            15.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            479.0,
+                            15.0
+                          ],
+                          "out": [
+                            480.1045694996616,
+                            15.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            481.0,
+                            17.0
+                          ],
+                          "in": [
+                            481.0,
+                            15.895430500338414
+                          ]
+                        },
+                        {
+                          "p": [
+                            481.0,
+                            19.0
+                          ],
+                          "out": [
+                            481.0,
+                            20.104569499661586
+                          ]
+                        },
+                        {
+                          "p": [
+                            479.0,
+                            21.0
+                          ],
+                          "in": [
+                            480.1045694996616,
+                            21.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            469.0,
+                            21.0
+                          ],
+                          "out": [
+                            467.8954305003384,
+                            21.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            467.0,
+                            19.0
+                          ],
+                          "in": [
+                            467.0,
+                            20.104569499661586
+                          ]
+                        },
+                        {
+                          "p": [
+                            467.0,
+                            17.0
+                          ],
+                          "out": [
+                            467.0,
+                            15.895430500338414
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 14.0,
+                  "h": 6.0,
+                  "radii": [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    467.0,
+                    15.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 43,
+              "name": "Buku Ribbon",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.98039216,
+                        "g": 0.8,
+                        "b": 0.08235294
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            476.0,
+                            34.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            482.0,
+                            34.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            482.0,
+                            44.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            479.0,
+                            41.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            476.0,
+                            44.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "swatches": [
+      {
+        "name": "[None]",
+        "paint": {
+          "type": "none"
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "White",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Black",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Red",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.92941177,
+            "g": 0.10980392,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Orange Red",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.94509804,
+            "g": 0.3529412,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Orange",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.96862745,
+            "g": 0.5764706,
+            "b": 0.11764706
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Amber",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9843137,
+            "g": 0.6901961,
+            "b": 0.23137255
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Yellow",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9882353,
+            "g": 0.93333334,
+            "b": 0.12941177
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Yellow Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.8509804,
+            "g": 0.8784314,
+            "b": 0.12941177
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Lime",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.54901963,
+            "g": 0.7764706,
+            "b": 0.24705882
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.22352941,
+            "g": 0.70980394,
+            "b": 0.2901961
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Emerald",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.57254905,
+            "b": 0.27058825
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Teal",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.40784314,
+            "b": 0.21568628
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Aqua",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.13333334,
+            "g": 0.70980394,
+            "b": 0.4509804
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Cyan Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.6627451,
+            "b": 0.6156863
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Cyan",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.16078432,
+            "g": 0.67058825,
+            "b": 0.8862745
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Azure",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.44313726,
+            "b": 0.7372549
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Blue",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.18039216,
+            "g": 0.19215687,
+            "b": 0.57254905
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Indigo",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.105882354,
+            "g": 0.078431375,
+            "b": 0.39215687
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Violet",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.4,
+            "g": 0.1764706,
+            "b": 0.5686275
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Purple",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.5764706,
+            "g": 0.15294118,
+            "b": 0.56078434
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Magenta",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.61960787,
+            "g": 0.0,
+            "b": 0.3647059
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Rose",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.83137256,
+            "g": 0.078431375,
+            "b": 0.3529412
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Pink",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.92941177,
+            "g": 0.11764706,
+            "b": 0.4745098
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Brown",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.78039217,
+            "g": 0.69803923,
+            "b": 0.6
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Tan",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.6,
+            "g": 0.5254902,
+            "b": 0.45882353
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Coffee",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.4509804,
+            "g": 0.3882353,
+            "b": 0.34117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Chocolate",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.3254902,
+            "g": 0.2784314,
+            "b": 0.25490198
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Sand",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.7764706,
+            "g": 0.6117647,
+            "b": 0.42745098
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Copper",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.6509804,
+            "g": 0.4862745,
+            "b": 0.32156864
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Rust",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.54901963,
+            "g": 0.38431373,
+            "b": 0.22352941
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Walnut",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.45882353,
+            "g": 0.29803923,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Espresso",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.3764706,
+            "g": 0.21960784,
+            "b": 0.07450981
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "White, Black",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Radial White, Black",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Sunset",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.9843137,
+                  "g": 0.6901961,
+                  "b": 0.23137255
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.83137256,
+                  "g": 0.078431375,
+                  "b": 0.3529412
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Ocean",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.16078432,
+                  "g": 0.67058825,
+                  "b": 0.8862745
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.18039216,
+                  "g": 0.19215687,
+                  "b": 0.57254905
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      }
+    ],
+    "swatch_groups": [
+      {
+        "name": "Grays",
+        "swatches": [
+          {
+            "name": "K=90",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.9
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=80",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.8
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=70",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.7
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=60",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.6
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=50",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.5
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=40",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.4
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=30",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.3
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=20",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.2
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=10",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.1
+              }
+            },
+            "global": false,
+            "spot": false
+          }
+        ]
+      },
+      {
+        "name": "Brights",
+        "swatches": [
+          {
+            "name": "Bright Red",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 1.0,
+                "g": 0.11372549,
+                "b": 0.14509805
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Yellow",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 1.0,
+                "g": 0.9019608,
+                "b": 0.0
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Green",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.0,
+                "g": 0.9019608,
+                "b": 0.4627451
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Blue",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.16078432,
+                "g": 0.4745098,
+                "b": 1.0
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Violet",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.8352941,
+                "g": 0.0,
+                "b": 0.9764706
+              }
+            },
+            "global": false,
+            "spot": false
+          }
+        ]
+      }
+    ],
+    "graphic_styles": [
+      {
+        "name": "Default Graphic Style",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 1,
+        "unit_box": true
+      },
+      {
+        "name": "Black Outline",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "none"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 2,
+        "unit_box": true
+      },
+      {
+        "name": "Heavy Ink",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.105882354,
+                  "g": 0.078431375,
+                  "b": 0.39215687
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 4.0
+            }
+          ]
+        },
+        "id": 3,
+        "unit_box": true
+      },
+      {
+        "name": "Sunshine",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.9843137,
+                  "g": 0.6901961,
+                  "b": 0.23137255
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.94509804,
+                  "g": 0.3529412,
+                  "b": 0.14117648
+                }
+              },
+              "width": 2.0
+            }
+          ]
+        },
+        "id": 4,
+        "unit_box": true
+      }
+    ],
+    "symbols": [],
+    "guides": [],
+    "grid": {
+      "spacing": 72.0,
+      "subdivisions": 8
+    },
+    "raster_effects_ppi": 72.0,
+    "images": {},
+    "next_id": 44,
+    "metadata": {
+      "author": "",
+      "authorTitle": "",
+      "description": "",
+      "keywords": [],
+      "rating": 0,
+      "copyrightStatus": "unknown",
+      "copyrightNotice": "",
+      "copyrightUrl": "",
+      "created": 1796835862,
+      "modified": null
+    }
+  },
+  "images": {}
+}

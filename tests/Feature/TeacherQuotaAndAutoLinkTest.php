@@ -48,8 +48,8 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
         $this->actingAs($parent)
             ->get(route('guardian.dashboard'))
             ->assertOk()
-            ->assertSee('modal-new-child', false)
-            ->assertSee('Tambah Anak', false);
+            ->assertSee(route('guardian.children.create'), false)
+            ->assertSee('TAMBAH ANAK BAHARU', false);
 
         $this->actingAs($parent)
             ->post(route('guardian.child.store'), [
@@ -253,11 +253,11 @@ class TeacherQuotaAndAutoLinkTest extends TestCase
             ->assertRedirect();
         $this->assertTrue($transferRequest->fresh()->isPending());
 
-        // Admin sees the request and approves it -> Sara moves from T1 to T2.
+        // Admin sees the request on the dedicated Kuota & Pertukaran page and approves it -> Sara moves from T1 to T2.
         $this->actingAs($admin)
-            ->get(route('admin.users'))
+            ->get(route('admin.quota'))
             ->assertOk()
-            ->assertSee('Permohonan pertukaran guru', false)
+            ->assertSee('Permohonan Pertukaran Guru', false)
             ->assertSee($sara->student_code, false);
 
         $this->actingAs($admin)

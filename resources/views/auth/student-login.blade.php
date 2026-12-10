@@ -1,26 +1,23 @@
 @extends('layouts.app', ['title' => 'Log Masuk Murid - Sign Cilik'])
 
 @section('content')
-<div class="auth-split">
-    {{-- LEFT COLUMN: STUDENT LOGIN CARD --}}
-    <div class="auth-card duo-card">
-        <div class="auth-kicker">
-            <x-sc-icon name="pelajar" :size="18" />
-            <span>Akses pelajar</span>
+<div class="duo-auth-wrap">
+    <div class="duo-card duo-auth-card">
+        <div class="duo-auth-mascot-head">
+            <span class="duo-kiko-badge" aria-hidden="true">
+                <img src="{{ asset('media/brand/mascot/kiko-pixel-celebrate.svg') }}" alt="" width="56" height="52">
+            </span>
+            <h1 class="duo-auth-title">Log Masuk Murid</h1>
+            <p class="duo-auth-sub">Masukkan Kod Pelajar dan PIN 4 digit untuk mula belajar</p>
         </div>
 
-        <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Log masuk pelajar</h1>
-        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.96rem;">
-            Masukkan Kod Pelajar dan PIN 4 digit untuk mula belajar
-        </p>
-
-        {{-- ROLE MODE SWITCHER --}}
-        <nav class="role-switcher" aria-label="Pilih portal log masuk">
-            <span class="role-tab is-active" aria-current="page">
+        {{-- ROLE SWITCH TABS --}}
+        <nav class="duo-auth-tabs" aria-label="Pilih portal log masuk">
+            <span class="duo-auth-tab is-active" aria-current="page">
                 <x-sc-icon name="kod-pin" :size="18" />
-                <span>Kod + PIN Pelajar</span>
+                <span>Murid</span>
             </span>
-            <a href="{{ route('login') }}" class="role-tab">
+            <a href="{{ route('login') }}" class="duo-auth-tab">
                 <x-sc-icon name="keluarga-guru" :size="18" />
                 <span>Ibu Bapa &amp; Guru</span>
             </a>
@@ -29,17 +26,17 @@
         <form action="{{ route('student.login') }}" method="POST">
             @csrf
 
-            <div class="form-group">
-                <label for="student_code" class="form-label">Kod Pelajar</label>
+            <div class="duo-field">
+                <label for="student_code" class="duo-field__label">Kod Pelajar</label>
                 <div class="input-icon-wrap">
                     <span class="input-leading-icon">
-                        <x-sc-icon name="kod-pin" :size="22" />
+                        <x-sc-icon name="kod-pin" :size="20" />
                     </span>
                     <input
                         type="text"
                         id="student_code"
                         name="student_code"
-                        class="form-input form-input--with-icon"
+                        class="duo-input duo-input--with-icon"
                         value="{{ old('student_code') }}"
                         placeholder="Contoh: ADAM-1234"
                         autocomplete="username"
@@ -56,18 +53,17 @@
                 @enderror
             </div>
 
-            <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                    <label for="pin" class="form-label" style="margin-bottom: 0;">Nombor PIN</label>
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span id="pin-help" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">4 digit angka</span>
+            <div class="duo-field">
+                <div class="duo-field__label-row">
+                    <label for="pin" class="duo-field__label">Nombor PIN</label>
+                    <div class="duo-topbar__right">
+                        <span id="pin-help" class="duo-field__hint">4 digit angka</span>
                         <button type="button" id="toggle-pin" class="pin-toggle-btn" aria-pressed="false" aria-controls="pin">
                             Tunjuk
                         </button>
                     </div>
                 </div>
 
-                {{-- Single accessible input backed visually by 4 FigCraft PIN boxes --}}
                 <div class="pin-field-wrap" id="pin-field-wrap">
                     <input
                         type="password"
@@ -95,83 +91,30 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary btn-kid btn-block" style="margin-top: 0.5rem;">
-                <x-sc-icon name="mascot" :size="24" />
-                <span>Masuk sekarang</span>
+            <button type="submit" class="duo-btn-green duo-btn-block">
+                <x-sc-icon name="mascot" :size="22" />
+                <span>MASUK SEKARANG</span>
             </button>
         </form>
 
-        <div class="demo-box" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; text-align: left;">
+        <div class="duo-demo-strip duo-demo-strip--row">
             <div>
-                <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">Akaun demo pelajar</div>
-                <div style="margin-top: 0.15rem;">
+                <div class="duo-field__hint">Akaun demo murid</div>
+                <div>
                     <code class="pixel-code">DEMO-1234</code> &bull; PIN <code class="pixel-code">1234</code>
                 </div>
             </div>
-            <button type="button" id="btn-fill-demo" class="btn btn-soft btn-sm">
-                Isi automatik
+            <button type="button" id="btn-fill-demo" class="duo-btn-white" style="min-height: 40px; padding: 6px 14px; font-size: 0.82rem;">
+                Isi Automatik
             </button>
         </div>
 
-        <div style="margin-top: 1.25rem; text-align: center;">
-            <a href="{{ route('home') }}" style="font-weight: 700; font-size: 0.92rem; color: var(--text-muted);">
+        <div style="text-align: center;">
+            <a href="{{ route('home') }}" class="duo-back-link">
                 &larr; Kembali ke laman utama
             </a>
         </div>
     </div>
-
-    {{-- RIGHT COLUMN: STUDENT WORLD PREVIEW PANEL --}}
-    <aside class="auth-showcase duo-card" aria-label="Pratonton dunia belajar pelajar">
-        <div class="student-pass">
-            <div style="display: flex; align-items: center; gap: 0.95rem;">
-                <x-sc-icon name="mascot" :size="56" />
-                <div>
-                    <div style="font-size: 0.78rem; color: #cbd5e1; font-weight: 600;">Contoh kad pelajar Sign Cilik</div>
-                    <div style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 700;">Adik Adam</div>
-                    <div class="pixel-hud" style="color: #cbd5e1; margin-top: 0.25rem; font-size: 0.95rem;">Kod pelajar: ADAM-1234</div>
-                </div>
-            </div>
-            <div class="star-pill" style="background: #fff; border-color: #cbd5e1;">
-                <x-sc-icon name="bintang-kuiz" :size="20" />
-                <span>120 bintang</span>
-            </div>
-        </div>
-
-        <div class="step-mini-card">
-            <x-sc-icon name="buku" :size="38" />
-            <div>
-                <h2 style="font-size: 1.05rem; margin: 0 0 0.2rem;">Pilih dunia modul bergambar</h2>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
-                    Abjad A–Z, nombor ceria dan ucapan harian bersama guru
-                </p>
-            </div>
-        </div>
-
-        <div class="step-mini-card">
-            <x-sc-icon name="kamera-ai" :size="38" />
-            <div>
-                <h2 style="font-size: 1.05rem; margin: 0 0 0.2rem;">Tunjuk isyarat di hadapan kamera AI</h2>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
-                    Semakan ketepatan gerakan tangan secara masa nyata terus pada skrin
-                </p>
-            </div>
-        </div>
-
-        <div class="step-mini-card">
-            <x-sc-icon name="suara-bm" :size="38" />
-            <div>
-                <h2 style="font-size: 1.05rem; margin: 0 0 0.2rem;">Dengar sebutan Bahasa Melayu yang jelas</h2>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
-                    Audio sebutan membantu ingatan perkataan serta kuiz bintang mingguan
-                </p>
-            </div>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.88rem; color: var(--text-muted); font-weight: 700; padding-top: 0.25rem;">
-            <x-sc-icon name="guru" :size="26" />
-            <span>Kod Pelajar dan PIN dijana oleh ibu bapa atau cikgu di portal pengurusan</span>
-        </div>
-    </aside>
 </div>
 
 @push('scripts')

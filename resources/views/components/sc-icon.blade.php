@@ -12,11 +12,13 @@
         'nombor', 'pelajar', 'pelajar-cemerlang', 'perasaan', 'permainan', 'robot-ai',
         'soalan', 'suara-bm', 'trofi', 'ucapan', 'xp-kilat',
     ];
-    $src = $name === 'mascot'
-        ? asset('media/brand/signcilik-icon.svg')
+    $relPath = $name === 'mascot'
+        ? 'media/brand/signcilik-icon.svg'
         : (in_array($name, $allowed, true)
-            ? asset("media/icons/icon-{$name}.svg")
-            : asset('media/icons/icon-buku.svg'));
+            ? "media/icons/icon-{$name}.svg"
+            : 'media/icons/icon-buku.svg');
+    $absPath = public_path($relPath);
+    $src = asset($relPath) . (file_exists($absPath) ? '?v=' . filemtime($absPath) : '');
 @endphp
 
 <img

@@ -1,89 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" shape-rendering="crispEdges">
-  <g id="icon-permainan-pixel">
-    <!-- Row 2 (y=16): Shoulder bumper top outlines -->
-    <rect x="16" y="16" width="24" height="8" fill="#132F4C"/>
-    <rect x="88" y="16" width="24" height="8" fill="#132F4C"/>
-
-    <!-- Row 3 (y=24): Gold shoulder bumpers + top bridge outline -->
-    <rect x="8" y="24" width="8" height="8" fill="#132F4C"/>
-    <rect x="16" y="24" width="24" height="8" fill="#FFE14D"/>
-    <rect x="40" y="24" width="48" height="8" fill="#132F4C"/>
-    <rect x="88" y="24" width="24" height="8" fill="#FFE14D"/>
-    <rect x="112" y="24" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 4 (y=32): Top controller rim + crisp highlight -->
-    <rect x="0" y="32" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="32" width="104" height="8" fill="#7DD3FC"/>
-    <rect x="112" y="32" width="8" height="8" fill="#0284C7"/>
-    <rect x="120" y="32" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 5 (y=40): D-pad top + Gold top button -->
-    <rect x="0" y="40" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="40" width="8" height="8" fill="#7DD3FC"/>
-    <rect x="16" y="40" width="8" height="8" fill="#38BDF8"/>
-    <rect x="24" y="40" width="8" height="8" fill="#132F4C"/>
-    <rect x="32" y="40" width="64" height="8" fill="#38BDF8"/>
-    <rect x="96" y="40" width="8" height="8" fill="#FFE14D"/>
-    <rect x="104" y="40" width="8" height="8" fill="#38BDF8"/>
-    <rect x="112" y="40" width="8" height="8" fill="#0284C7"/>
-    <rect x="120" y="40" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 6 (y=48): D-pad center bar + Left/Right action buttons -->
-    <rect x="0" y="48" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="48" width="8" height="8" fill="#38BDF8"/>
-    <rect x="16" y="48" width="24" height="8" fill="#132F4C"/>
-    <rect x="40" y="48" width="48" height="8" fill="#38BDF8"/>
-    <rect x="88" y="48" width="8" height="8" fill="#FFFDF7"/>
-    <rect x="96" y="48" width="8" height="8" fill="#38BDF8"/>
-    <rect x="104" y="48" width="8" height="8" fill="#22C55E"/>
-    <rect x="112" y="48" width="8" height="8" fill="#0284C7"/>
-    <rect x="120" y="48" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 7 (y=56): D-pad bottom + Start/Select + Gold bottom button -->
-    <rect x="0" y="56" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="56" width="16" height="8" fill="#38BDF8"/>
-    <rect x="24" y="56" width="8" height="8" fill="#132F4C"/>
-    <rect x="32" y="56" width="24" height="8" fill="#38BDF8"/>
-    <rect x="56" y="56" width="16" height="8" fill="#132F4C"/>
-    <rect x="72" y="56" width="24" height="8" fill="#38BDF8"/>
-    <rect x="96" y="56" width="8" height="8" fill="#FFE14D"/>
-    <rect x="104" y="56" width="8" height="8" fill="#38BDF8"/>
-    <rect x="112" y="56" width="8" height="8" fill="#0284C7"/>
-    <rect x="120" y="56" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 8 (y=64): Lower body -->
-    <rect x="0" y="64" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="64" width="96" height="8" fill="#38BDF8"/>
-    <rect x="104" y="64" width="16" height="8" fill="#0284C7"/>
-    <rect x="120" y="64" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 9 (y=72): Center bridge bottom outline -->
-    <rect x="0" y="72" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="72" width="32" height="8" fill="#38BDF8"/>
-    <rect x="40" y="72" width="48" height="8" fill="#132F4C"/>
-    <rect x="88" y="72" width="16" height="8" fill="#38BDF8"/>
-    <rect x="104" y="72" width="16" height="8" fill="#0284C7"/>
-    <rect x="120" y="72" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 10 (y=80): Left & right pixel grips -->
-    <rect x="0" y="80" width="8" height="8" fill="#132F4C"/>
-    <rect x="8" y="80" width="16" height="8" fill="#38BDF8"/>
-    <rect x="24" y="80" width="8" height="8" fill="#0284C7"/>
-    <rect x="32" y="80" width="8" height="8" fill="#132F4C"/>
-    <rect x="88" y="80" width="8" height="8" fill="#132F4C"/>
-    <rect x="96" y="80" width="24" height="8" fill="#0284C7"/>
-    <rect x="120" y="80" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 11 (y=88): Grip lower taper -->
-    <rect x="8" y="88" width="8" height="8" fill="#132F4C"/>
-    <rect x="16" y="88" width="16" height="8" fill="#0284C7"/>
-    <rect x="32" y="88" width="8" height="8" fill="#132F4C"/>
-    <rect x="88" y="88" width="8" height="8" fill="#132F4C"/>
-    <rect x="96" y="88" width="16" height="8" fill="#0284C7"/>
-    <rect x="112" y="88" width="8" height="8" fill="#132F4C"/>
-
-    <!-- Row 12 (y=96): Grip bottom outlines -->
-    <rect x="16" y="96" width="16" height="8" fill="#132F4C"/>
-    <rect x="96" y="96" width="16" height="8" fill="#132F4C"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48">
+  <title>permainan</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <ellipse id="Game_Grip_L" data-name="Game Grip L" cx="12" cy="26" rx="8" ry="11" fill="#0f2942"/>
+    <ellipse id="Game_Grip_R" data-name="Game Grip R" cx="36" cy="26" rx="8" ry="11" fill="#0f2942"/>
+    <path id="Game_Center" data-name="Game Center" d="M17 14 L31 14 C34.866 14 38 17.134 38 21 L38 25 C38 28.866 34.866 32 31 32 L17 32 C13.134 32 10 28.866 10 25 L10 21 C10 17.134 13.134 14 17 14 Z" fill="#0f2942"/>
+    <path id="Game_Dpad_V" data-name="Game Dpad V" d="M14 18.5 L15.5 18.5 C16.328 18.5 17 19.172 17 20 L17 28 C17 28.828 16.328 29.5 15.5 29.5 L14 29.5 C13.172 29.5 12.5 28.828 12.5 28 L12.5 20 C12.5 19.172 13.172 18.5 14 18.5 Z" fill="#38bdf8"/>
+    <path id="Game_Dpad_H" data-name="Game Dpad H" d="M10.75 21.75 L18.75 21.75 C19.578 21.75 20.25 22.422 20.25 23.25 L20.25 24.75 C20.25 25.578 19.578 26.25 18.75 26.25 L10.75 26.25 C9.922 26.25 9.25 25.578 9.25 24.75 L9.25 23.25 C9.25 22.422 9.922 21.75 10.75 21.75 Z" fill="#38bdf8"/>
+    <circle id="Game_Btn_Y" data-name="Game Btn Y" cx="34.4" cy="20.9" r="2.4" fill="#facc15"/>
+    <circle id="Game_Btn_G" data-name="Game Btn G" cx="29.9" cy="25.4" r="2.4" fill="#22c55e"/>
+    <circle id="Game_Btn_B" data-name="Game Btn B" cx="38.9" cy="25.4" r="2.4" fill="#38bdf8"/>
   </g>
 </svg>

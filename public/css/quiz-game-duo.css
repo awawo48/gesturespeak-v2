@@ -1,0 +1,2501 @@
+/* ==========================================================================
+   Sign Cilik x Konsep Duolingo — Quiz (01-07) & Arcade Game (01-04)
+   Dedicated 1-to-1 stylesheet for Figma page 212:2 (Kuiz & Game).
+   Scoped with .qgd-* so zero conflict with student-figma-sync.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Shared Page Wrapper & Duolingo Top Row
+   -------------------------------------------------------------------------- */
+.qgd-page {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
+}
+
+.qgd-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.qgd-eyebrow {
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 2px solid #7dd3fc;
+  border-radius: 999px;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qgd-eyebrow--arcade {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #92400e;
+}
+
+.qgd-page-heading {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.65rem, 1.35rem + 1vw, 2.2rem);
+  line-height: 1.15;
+  color: #0f2942;
+  margin: 0;
+}
+
+.qgd-stat-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qgd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 3px 0 #e2e8f0;
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #0f2942;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-pill--streak {
+  background: #fff7ed;
+  border-color: #fdba74;
+  box-shadow: 0 3px 0 #fed7aa;
+  color: #9a3412;
+}
+
+.qgd-pill--streak i {
+  color: #ea580c;
+}
+
+.qgd-pill--xp {
+  background: #fef9c3;
+  border-color: #eab308;
+  box-shadow: 0 3px 0 #fde047;
+  color: #92400e;
+}
+
+.qgd-pill--stars {
+  background: #fefce8;
+  border-color: #facc15;
+  box-shadow: 0 3px 0 #fde047;
+  color: #854d0e;
+}
+
+.qgd-pill--lives {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  box-shadow: 0 3px 0 #fecaca;
+  color: #b91c1c;
+}
+
+.qgd-pill-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Shared Duolingo 3D Tactile Buttons (>=44px)
+   -------------------------------------------------------------------------- */
+.qgd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.qgd-btn:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 2px;
+}
+
+.qgd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qgd-btn--block {
+  width: 100%;
+}
+
+.qgd-btn--emerald {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #14532d;
+  box-shadow: 0 4px 0 #14532d;
+}
+
+.qgd-btn--emerald:hover:not(:disabled) {
+  background: #166534;
+  color: #ffffff;
+}
+
+.qgd-btn--emerald:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #14532d;
+}
+
+.qgd-btn--sky {
+  background: #0369a1;
+  color: #ffffff;
+  border-color: #075985;
+  box-shadow: 0 4px 0 #075985;
+}
+
+.qgd-btn--sky:hover:not(:disabled) {
+  background: #075985;
+  color: #ffffff;
+}
+
+.qgd-btn--sky:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #075985;
+}
+
+.qgd-btn--gold {
+  background: #eab308;
+  color: #0f2942;
+  border-color: #a16207;
+  box-shadow: 0 4px 0 #a16207;
+}
+
+.qgd-btn--gold:hover:not(:disabled) {
+  background: #facc15;
+  color: #0f2942;
+}
+
+.qgd-btn--gold:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #a16207;
+}
+
+.qgd-btn--sky-outline {
+  background: #ffffff;
+  color: #0369a1;
+  border-color: #38bdf8;
+  box-shadow: 0 3px 0 #bae6fd;
+}
+
+.qgd-btn--sky-outline:hover:not(:disabled) {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.qgd-btn--sky-outline:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #bae6fd;
+}
+
+.qgd-btn--white {
+  background: #ffffff;
+  color: #0f2942;
+  border-color: #cbd5e1;
+  box-shadow: 0 3px 0 #cbd5e1;
+}
+
+.qgd-btn--white:hover:not(:disabled) {
+  background: #f8fafc;
+  color: #0f2942;
+}
+
+.qgd-btn--white:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #cbd5e1;
+}
+
+.qgd-btn--danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
+  box-shadow: 0 4px 0 #991b1b;
+}
+
+.qgd-btn--danger:hover:not(:disabled) {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.qgd-btn--danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #991b1b;
+}
+
+.qgd-btn--pixel {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Kuiz 01 — Dark Navy Hero Banner (#0f2942, 20px radius, 0 4px 0 #071726)
+   -------------------------------------------------------------------------- */
+.qgd-hero-navy {
+  position: relative;
+  overflow: hidden;
+  background: #0f2942;
+  color: #ffffff;
+  border: 2px solid #071726;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #071726;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.qgd-hero-navy__lead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.qgd-hero-trophy-tile {
+  width: 74px;
+  height: 74px;
+  border-radius: 18px;
+  background: #fef9c3;
+  border: 2px solid #eab308;
+  box-shadow: 0 4px 0 #a16207;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qgd-hero-copy {
+  min-width: 0;
+}
+
+.qgd-hero-title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.3rem);
+  line-height: 1.12;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.qgd-hero-sub {
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 600;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin: 0;
+  max-width: 56ch;
+}
+
+.qgd-hero-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.qgd-hero-gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: #fef9c3;
+  border: 2px solid #eab308;
+  box-shadow: 0 4px 0 #a16207;
+  color: #92400e;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-hero-kiko {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Kuiz 01 — 2-Column Category Quiz Grid & Teacher Exercises
+   -------------------------------------------------------------------------- */
+.qgd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.qgd-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem);
+  color: #0f2942;
+  margin: 0;
+}
+
+.qgd-section-note {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.qgd-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.qgd-quiz-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2e8f0;
+  padding: 22px;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qgd-quiz-card:hover {
+    border-color: #7dd3fc;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #bae6fd;
+  }
+}
+
+.qgd-quiz-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.qgd-cat-tile {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: #e0f2fe;
+  border: 2px solid #7dd3fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qgd-stars-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.qgd-stars-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qgd-star-img {
+  width: 22px;
+  height: 22px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.qgd-best-score {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-card-title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: #0f2942;
+  margin: 0 0 6px;
+}
+
+.qgd-card-desc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #475569;
+  margin: 0 0 14px;
+}
+
+.qgd-cam-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  border: 1.5px solid #38bdf8;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.8rem;
+  margin-bottom: 16px;
+  align-self: flex-start;
+}
+
+.qgd-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qgd-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.qgd-secondary-row--single {
+  grid-template-columns: 1fr;
+}
+
+/* Teacher Assigned Exercises (#f0f9ff, 2px #38bdf8, 0 4px 0 #7dd3fc) */
+.qgd-teacher-card {
+  display: flex;
+  flex-direction: column;
+  background: #f0f9ff;
+  border: 2px solid #38bdf8;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #7dd3fc;
+  padding: 20px 22px;
+}
+
+.qgd-teacher-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #38bdf8;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qgd-teacher-meta {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #334155;
+  margin: 0 0 18px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Kuiz 02-07 — Full-Focus Duolingo Session Layout
+   -------------------------------------------------------------------------- */
+.qgd-session {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 120px;
+}
+
+.qgd-session-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2e8f0;
+}
+
+.qgd-close-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 3px 0 #e2e8f0;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease, transform 100ms ease;
+}
+
+.qgd-close-btn:hover {
+  background: #f8fafc;
+  color: #0f2942;
+}
+
+.qgd-close-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e2e8f0;
+}
+
+.qgd-progress-track {
+  flex: 1 1 200px;
+  height: 18px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.qgd-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #15803d;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28);
+  transition: width 260ms ease;
+}
+
+.qgd-session-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.qgd-q-counter {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1rem;
+  color: #0f2942;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-xp-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #fef9c3;
+  border: 2px solid #eab308;
+  color: #92400e;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main Session Card Shell */
+.qgd-stage-shell {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 22px;
+  box-shadow: 0 4px 0 #e2e8f0;
+  padding: 28px;
+}
+
+.qgd-q-heading {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem);
+  line-height: 1.2;
+  color: #0f2942;
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+.qgd-fallback-banner {
+  display: none;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+/* Pixel-Corner Media Stage (Choice & Spelling) */
+.qgd-media-stage {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto 24px;
+  padding: 16px;
+  background: #0f2942;
+  border: 2px solid #071726;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #071726;
+}
+
+.qgd-pc {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: #38bdf8;
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.qgd-pc--tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; }
+.qgd-pc--tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; }
+.qgd-pc--bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; }
+.qgd-pc--br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; }
+
+.qgd-media-box {
+  min-height: 220px;
+  max-height: 290px;
+  border-radius: 14px;
+  background: #16324f;
+  border: 2px solid rgba(125, 211, 252, 0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.qgd-media-box video,
+.qgd-media-box img {
+  max-height: 260px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.qgd-media-fallback-word {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: clamp(2.5rem, 4vw, 3.8rem);
+  color: #ffe942;
+  text-align: center;
+}
+
+.qgd-stage-actions {
+  display: none;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.qgd-stage-actions.is-visible {
+  display: flex;
+}
+
+.qgd-stage-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: #16324f;
+  color: #ffffff;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 3px 0 #071726;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.qgd-stage-mini-btn:hover {
+  background: #1e4268;
+}
+
+/* Jenis 1: 2x2 Chunky 3D Option Cards with Numbered Badges 1-4 */
+.qgd-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 740px;
+  margin-inline: auto;
+}
+
+.qgd-session .qgd-option-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-block-size: 64px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 4px 0 #e2e8f0;
+  color: #0f2942;
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 1.08rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 110ms ease;
+}
+
+.qgd-session .qgd-option-card:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+  box-shadow: 0 4px 0 #bae6fd;
+}
+
+.qgd-session .qgd-option-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #bae6fd;
+}
+
+.qgd-option-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.qgd-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.qgd-session .qgd-option-card.option-correct {
+  background: #dcfce7;
+  border-color: #15803d;
+  box-shadow: 0 4px 0 #15803d;
+  color: #14532d;
+}
+
+.qgd-session .qgd-option-card.option-correct .qgd-option-num {
+  background: #15803d;
+  border-color: #14532d;
+  color: #ffffff;
+}
+
+.qgd-session .qgd-option-card.option-wrong {
+  background: #fee2e2;
+  border-color: #dc2626;
+  box-shadow: 0 4px 0 #dc2626;
+  color: #991b1b;
+}
+
+.qgd-session .qgd-option-card.option-wrong .qgd-option-num {
+  background: #dc2626;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+/* Jenis 2: Spelling Slots & Chunky 3D Letter Tiles */
+.qgd-spell-area {
+  display: none;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.qgd-spell-slots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.qgd-spell-slot {
+  width: 54px;
+  height: 58px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 2px dashed #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.55rem;
+  color: #0f2942;
+}
+
+.qgd-spell-slot.is-filled {
+  background: #e0f2fe;
+  border: 2px solid #0369a1;
+  box-shadow: 0 3px 0 #7dd3fc;
+  color: #0369a1;
+}
+
+.qgd-spell-slot.ok {
+  background: #dcfce7;
+  border: 2px solid #15803d;
+  box-shadow: 0 3px 0 #15803d;
+  color: #14532d;
+}
+
+.qgd-spell-slot.bad {
+  background: #fee2e2;
+  border: 2px solid #dc2626;
+  box-shadow: 0 3px 0 #dc2626;
+  color: #991b1b;
+}
+
+.qgd-spell-tiles {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.qgd-spell-tile {
+  min-width: 52px;
+  min-height: 54px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 4px 0 #cbd5e1;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.45rem;
+  color: #0f2942;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
+}
+
+.qgd-spell-tile:hover:not(:disabled) {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+  box-shadow: 0 4px 0 #7dd3fc;
+}
+
+.qgd-spell-tile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #7dd3fc;
+}
+
+.qgd-spell-tile:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  box-shadow: none;
+  cursor: default;
+}
+
+.qgd-spell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 2px solid #f1f5f9;
+}
+
+.qgd-spell-bar-left {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Jenis 3: Camera Quiz Split Studio */
+.qgd-camera-area {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.qgd-cam-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 20px;
+  background: #f0f9ff;
+  border: 2px solid #38bdf8;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #bae6fd;
+}
+
+.qgd-cam-banner__lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.qgd-cam-kicker {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #0369a1;
+  margin-bottom: 2px;
+}
+
+.qgd-cam-word {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.2rem);
+  line-height: 1.1;
+  color: #0f2942;
+}
+
+.qgd-cam-meaning {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.qgd-cam-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qgd-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.qgd-step-bar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.qgd-step-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  color: #475569;
+  font-weight: 800;
+  font-size: 0.84rem;
+}
+
+.qgd-step-pill.is-active {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0369a1;
+}
+
+.qgd-step-pill.is-done {
+  background: #dcfce7;
+  border-color: #15803d;
+  color: #14532d;
+}
+
+.qgd-cam-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.qgd-cam-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qgd-cam-studio {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 320px;
+  background: #0f2942;
+  border: 3px solid #071726;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #071726;
+  overflow: hidden;
+}
+
+.qgd-cam-video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qgd-cam-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qgd-cam-hud-label {
+  position: absolute;
+  top: 12px;
+  left: 34px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(15, 41, 66, 0.88);
+  border: 1.5px solid #38bdf8;
+  color: #e0f2fe;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.qgd-cam-hud-pills {
+  position: absolute;
+  top: 12px;
+  right: 34px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qgd-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(15, 41, 66, 0.9);
+  border: 1.5px solid #7dd3fc;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.qgd-hud-pill.is-ok {
+  background: #14532d;
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.qgd-hud-pill.is-warn {
+  background: #7c2d12;
+  border-color: #fdba74;
+  color: #ffedd5;
+}
+
+.qgd-cam-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0f2942;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.qgd-cam-error {
+  display: none;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fee2e2;
+  border: 2px solid #dc2626;
+  color: #991b1b;
+  font-weight: 800;
+  font-size: 0.88rem;
+  max-width: 380px;
+}
+
+.qgd-cam-feedback {
+  display: none;
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(15, 41, 66, 0.92);
+  border: 2px solid #38bdf8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.qgd-cam-feedback.is-success {
+  background: #15803d;
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.qgd-telemetry-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #e2e8f0;
+  padding: 14px 18px;
+}
+
+.qgd-telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #0f2942;
+  margin-bottom: 8px;
+}
+
+.qgd-telemetry-pct {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.05rem;
+  color: #15803d;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-cam-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Warm Yellow Hint Drawer (#fefce8) */
+.qgd-hint-card {
+  background: #fefce8;
+  border: 2px solid #eab308;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #fde047;
+  padding: 18px;
+}
+
+.qgd-hint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.qgd-hint-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.15rem;
+  color: #854d0e;
+}
+
+.qgd-hint-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #eab308;
+  color: #854d0e;
+  font-weight: 800;
+  font-size: 0.74rem;
+}
+
+.qgd-hint-drawer-body {
+  display: none;
+  margin-top: 12px;
+}
+
+.qgd-hint-media {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background: #0f2942;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  padding: 6px;
+}
+
+.qgd-hint-media video,
+.qgd-hint-media img {
+  max-height: 170px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.qgd-hint-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #422006;
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.qgd-controls-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2e8f0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qgd-controls-kicker {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.qgd-face-toggle.is-active {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0369a1;
+  box-shadow: 0 3px 0 #7dd3fc;
+}
+
+/* Jenis 4: Padan Pasangan (Meja Kad Pasangan — 3-Column Board) */
+.qgd-match-area {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.qgd-match-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qgd-match-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.qgd-match-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.qgd-match-col {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qgd-match-col--stage {
+  background: #0f2942;
+  border-color: #071726;
+  box-shadow: 0 4px 0 #071726;
+  color: #ffffff;
+}
+
+.qgd-match-col-title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: #0f2942;
+  margin: 0;
+}
+
+.qgd-match-col--stage .qgd-match-col-title {
+  color: #ffe942;
+}
+
+.qgd-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.qgd-match-card,
+.qgd-match-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-block-size: 56px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 4px 0 #cbd5e1;
+  color: #0f2942;
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 100ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.qgd-match-card:hover:not(:disabled),
+.qgd-match-word:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+}
+
+.qgd-match-card.is-selected {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  box-shadow: 0 4px 0 #0369a1;
+  color: #0369a1;
+}
+
+.qgd-match-card.is-matched,
+.qgd-match-word.is-matched {
+  background: #dcfce7;
+  border-color: #15803d;
+  box-shadow: 0 3px 0 #15803d;
+  color: #14532d;
+  cursor: default;
+}
+
+.qgd-match-word.is-wrong {
+  background: #fee2e2;
+  border-color: #dc2626;
+  box-shadow: 0 4px 0 #dc2626;
+  color: #991b1b;
+}
+
+.qgd-match-card__lead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qgd-match-card__sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.qgd-match-card__status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.qgd-match-card.is-selected .qgd-match-card__status {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+.qgd-match-card.is-matched .qgd-match-card__status {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.qgd-match-stage-media {
+  flex: 1 1 210px;
+  min-height: 210px;
+  border-radius: 14px;
+  background: #16324f;
+  border: 2px solid rgba(125, 211, 252, 0.3);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.qgd-match-video,
+.qgd-match-img {
+  max-height: 220px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.qgd-match-fallback {
+  text-align: center;
+  color: #ffffff;
+}
+
+.qgd-match-fallback__tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0369a1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.qgd-match-fallback__label {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 2rem;
+  color: #ffe942;
+}
+
+.qgd-match-stage-ctrls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.qgd-match-ctrl {
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #16324f;
+  border: 2px solid #38bdf8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.qgd-match-ctrl.is-active {
+  background: #ffe942;
+  border-color: #eab308;
+  color: #0f2942;
+}
+
+.qgd-match-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #dcfce7;
+  border: 2px solid #15803d;
+  box-shadow: 0 3px 0 #86efac;
+  color: #14532d;
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.qgd-match-strip.is-warn {
+  background: #fef9c3;
+  border-color: #eab308;
+  box-shadow: 0 3px 0 #fde047;
+  color: #854d0e;
+}
+
+.qgd-match-strip__lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.qgd-match-strip__kiko {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+/* Duolingo Full-Width Bottom Confirmation Bar (Choice / Spelling) */
+.qgd-confirm-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 960;
+  display: none;
+  border-top: 3px solid #15803d;
+  background: #dcfce7;
+  color: #14532d;
+  padding: 16px 24px;
+  box-shadow: 0 -6px 20px rgba(15, 41, 66, 0.12);
+}
+
+.qgd-confirm-bar.is-open {
+  display: block;
+}
+
+.qgd-confirm-bar.is-wrong {
+  border-top-color: #dc2626;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.qgd-confirm-inner {
+  max-width: 1000px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.qgd-confirm-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qgd-confirm-kiko {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #ffffff;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.qgd-confirm-title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.qgd-confirm-sub {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Kuiz 07 & Game 04 — Duolingo Celebration Results (3 Colored-Header Stat Cards)
+   -------------------------------------------------------------------------- */
+.qgd-results {
+  display: none;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.qgd-results-trophy {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  border-radius: 24px;
+  background: #fef9c3;
+  border: 3px solid #eab308;
+  box-shadow: 0 5px 0 #a16207;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qgd-results-stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.qgd-results-star {
+  width: 46px;
+  height: 46px;
+  image-rendering: pixelated;
+}
+
+.qgd-results-title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+  color: #0f2942;
+  margin: 0 0 8px;
+}
+
+.qgd-results-sub {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #475569;
+  margin: 0 auto 24px;
+  max-width: 48ch;
+}
+
+.qgd-stat-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto 28px;
+}
+
+.qgd-stat-box {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 4px 0 #e2e8f0;
+  background: #ffffff;
+}
+
+.qgd-stat-box--emerald {
+  border-color: #15803d;
+  box-shadow: 0 4px 0 #14532d;
+}
+
+.qgd-stat-box--sky {
+  border-color: #0369a1;
+  box-shadow: 0 4px 0 #075985;
+}
+
+.qgd-stat-box--gold {
+  border-color: #eab308;
+  box-shadow: 0 4px 0 #a16207;
+}
+
+.qgd-stat-box--red {
+  border-color: #dc2626;
+  box-shadow: 0 4px 0 #991b1b;
+}
+
+.qgd-stat-box__head {
+  padding: 8px 12px;
+  font-weight: 900;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.qgd-stat-box--emerald .qgd-stat-box__head { background: #15803d; }
+.qgd-stat-box--sky .qgd-stat-box__head { background: #0369a1; }
+.qgd-stat-box--gold .qgd-stat-box__head { background: #eab308; color: #0f2942; }
+.qgd-stat-box--red .qgd-stat-box__head { background: #dc2626; }
+
+.qgd-stat-box__val {
+  padding: 16px 12px;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: #0f2942;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-results-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   6. Game 01 — Arked Permainan BIM Lobby (Dark Navy Hero + 3 Stage Cards)
+   -------------------------------------------------------------------------- */
+.qgd-arcade-hero {
+  background: #0f2942;
+  color: #ffffff;
+  border: 2px solid #071726;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #071726;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.qgd-arcade-hero__left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.qgd-avatar-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #16324f;
+  border: 2px solid #38bdf8;
+  flex-shrink: 0;
+}
+
+.qgd-avatar-stage {
+  width: 78px;
+  height: 88px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 72%, #bbf7d0 72%, #86efac 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+
+.qgd-avatar-sprite {
+  width: 62px;
+  height: 82px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.qgd-rotate-btn {
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffe942;
+  color: #0f2942;
+  border: 2px solid #a16207;
+  box-shadow: 0 2px 0 #a16207;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.qgd-arcade-bubbles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.qgd-bubble-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #16324f;
+  border: 2px solid rgba(125, 211, 252, 0.35);
+}
+
+.qgd-bubble-chip {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qgd-bubble-chip--gold {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #92400e;
+}
+
+.qgd-bubble-chip--green {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #15803d;
+}
+
+.qgd-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.qgd-stage-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2e8f0;
+  padding: 22px;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qgd-stage-card:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+    box-shadow: 0 6px 0 #bae6fd;
+  }
+}
+
+.qgd-stage-emblem {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: #e0f2fe;
+  border: 2px solid #7dd3fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qgd-stage-emblem--gold {
+  background: #fef9c3;
+  border-color: #eab308;
+}
+
+.qgd-stage-emblem--emerald {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+
+.qgd-stage-emblem img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.qgd-stage-num {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.92rem;
+  color: #0369a1;
+}
+
+.qgd-stage-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: auto;
+  margin-bottom: 16px;
+  border-top: 2px dashed #e2e8f0;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   7. Game 02-04 — Full-Focus Duolingo Arcade Play & Victory Dialog
+   -------------------------------------------------------------------------- */
+.qgd-arcade-shell {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qgd-arcade-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2e8f0;
+}
+
+.qgd-arcade-hud__left,
+.qgd-arcade-hud__right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qgd-arcade-hud__title {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  color: #0f2942;
+  margin: 0;
+}
+
+.qgd-arcade-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+}
+
+.qgd-arcade-count {
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.98rem;
+  color: #0369a1;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-arcade-segs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qgd-arcade-shell .game-seg {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
+}
+
+.qgd-arcade-shell .game-seg.is-done {
+  background: #15803d;
+  border-color: #14532d;
+}
+
+.qgd-arcade-shell .game-seg.is-now {
+  background: #eab308;
+  border-color: #a16207;
+}
+
+.qgd-arcade-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 2px solid #fca5a5;
+}
+
+.qgd-arcade-heart {
+  width: 20px;
+  height: 20px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.qgd-arcade-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+  font-family: var(--font-pixel, 'CutePixel', sans-serif);
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.qgd-arcade-readout--xp {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #92400e;
+}
+
+.qgd-arcade-hud-btn {
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 3px 0 #cbd5e1;
+  color: #0f2942;
+  font-family: var(--font-main, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.qgd-arcade-hud-btn[aria-pressed="true"] {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #92400e;
+}
+
+.qgd-arcade-shell .arcade-stage-box {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: stretch;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid #0f2942;
+  background: #ffffff;
+  box-shadow: 0 5px 0 #0f2942;
+}
+
+.qgd-arcade-shell .arcade-stage-box.is-pip-expanded {
+  grid-template-columns: minmax(0, 1fr) 368px;
+}
+
+.qgd-arcade-shell #bubble-stage-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 150px);
+  min-height: 500px;
+  max-height: 690px;
+  background: #bae6fd;
+  image-rendering: pixelated;
+}
+
+.qgd-arcade-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: rgba(15, 41, 66, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.qgd-arcade-overlay[hidden] {
+  display: none;
+}
+
+.qgd-arcade-start-card {
+  background: #ffffff;
+  color: #0f2942;
+  border: 2px solid #e2e8f0;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #071726;
+  padding: 28px;
+  max-width: 460px;
+  width: 100%;
+}
+
+.qgd-arcade-mascot-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+}
+
+.qgd-arcade-mascot-box img {
+  width: 68px;
+  height: 88px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.qgd-pip-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #0f2942;
+  color: #ffffff;
+  border-left: 2px solid #071726;
+  padding: 14px;
+}
+
+.qgd-pip-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #16324f;
+  border: 2px solid #38bdf8;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.qgd-pip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qgd-pip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #0f2942;
+  border: 1.5px solid #38bdf8;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: #e0f2fe;
+  min-width: 0;
+}
+
+.qgd-pip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.qgd-pip-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #071726;
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.qgd-arcade-shell #pip-webcam {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qgd-arcade-shell #pip-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qgd-pip-hold {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #071726;
+  border: 1.5px solid #38bdf8;
+  overflow: hidden;
+}
+
+.qgd-arcade-shell #pip-hold-fill {
+  width: 100%;
+  height: 100%;
+  background: #22c55e;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 80ms linear;
+}
+
+.qgd-pip-detected {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #0f2942;
+  border: 1.5px solid rgba(125, 211, 252, 0.35);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qgd-pip-hint-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: rgba(15, 41, 66, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.qgd-pip-hint-modal[hidden] {
+  display: none;
+}
+
+.qgd-pip-hint-box {
+  width: min(400px, 100%);
+  background: #ffffff;
+  color: #0f2942;
+  border: 2px solid #eab308;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 #a16207;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qgd-pip-hint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qgd-pip-hint-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 220px;
+  border-radius: 12px;
+  background: #0f2942;
+  object-fit: contain;
+}
+
+.qgd-pip-hint-img {
+  max-height: 190px;
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* Native <dialog id="game-victory-dialog"> */
+#game-victory-dialog::backdrop {
+  background: rgba(15, 41, 66, 0.7);
+}
+
+#game-victory-dialog.qgd-victory-dialog {
+  margin: auto;
+  border: 2px solid #e2e8f0;
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #071726;
+  background: #ffffff;
+  color: #0f2942;
+  padding: 28px;
+  max-width: 580px;
+  width: calc(100% - 2rem);
+}
+
+#game-victory-dialog.qgd-victory-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.qgd-victory-mascot {
+  width: 74px;
+  height: 94px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.qgd-victory-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive Breakpoints (<=900px, <=640px) & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .qgd-quiz-grid,
+  .qgd-stage-grid,
+  .qgd-cam-split,
+  .qgd-match-board {
+    grid-template-columns: 1fr;
+  }
+
+  .qgd-arcade-shell .arcade-stage-box,
+  .qgd-arcade-shell .arcade-stage-box.is-pip-expanded {
+    grid-template-columns: 1fr;
+  }
+
+  .qgd-arcade-shell #bubble-stage-canvas {
+    height: 360px;
+    min-height: 320px;
+  }
+
+  .qgd-pip-rail {
+    border-left: 0;
+    border-top: 2px solid #071726;
+  }
+
+  .qgd-pip-frame {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .qgd-hero-navy,
+  .qgd-arcade-hero,
+  .qgd-stage-shell {
+    padding: 18px;
+  }
+
+  .qgd-options-grid,
+  .qgd-secondary-row,
+  .qgd-stat-trio,
+  .qgd-victory-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .qgd-session-bar {
+    flex-wrap: wrap;
+  }
+
+  .qgd-progress-track {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qgd-btn,
+  .qgd-quiz-card,
+  .qgd-stage-card,
+  .qgd-progress-fill,
+  .qgd-option-card,
+  .qgd-spell-tile,
+  .qgd-match-card,
+  .qgd-match-word,
+  .qgd-arcade-shell #pip-hold-fill {
+    transition: none;
+  }
+}
+
+/* Weekly Arcade Challenge Banner (Figma Game 01 · 234:3) */
+.qgd-weekly-arcade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 4px 0 #e2e8f0;
+}
+
+.qgd-weekly-arcade__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.qgd-weekly-arcade__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fef9c3;
+  border: 2px solid #fde047;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qgd-weekly-arcade__title {
+  margin: 0 0 2px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #0f2942;
+}
+
+.qgd-weekly-arcade__sub {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.qgd-weekly-arcade__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,1660 @@
+/* ============================================================
+   Sign Cilik x Konsep Duolingo — Unified Shell & Public/Auth CSS
+   Figma Page 212:2 (1-to-1 WCAG AA Design System)
+   ============================================================ */
+
+:root {
+  --duo-canvas: #fffdf7;
+  --duo-white: #ffffff;
+  --duo-ink: #16324f;
+  --duo-navy: #0f2942;
+  --duo-navy-lip: #071726;
+  --duo-muted: #475569;
+  --duo-border: #e2e8f0;
+  --duo-border-strong: #cbd5e1;
+
+  --duo-green: #15803d;
+  --duo-green-hover: #166534;
+  --duo-green-lip: #14532d;
+  --duo-green-bg: #dcfce7;
+  --duo-green-border: #86efac;
+
+  --duo-sky: #0369a1;
+  --duo-sky-hover: #075985;
+  --duo-sky-lip: #075985;
+  --duo-sky-bg: #e0f2fe;
+  --duo-sky-border: #38bdf8;
+  --duo-sky-soft: #bae6fd;
+
+  --duo-amber: #92400e;
+  --duo-amber-bg: #fef9c3;
+  --duo-amber-border: #eab308;
+
+  --duo-red: #dc2626;
+  --duo-red-dark: #b91c1c;
+  --duo-red-bg: #fef2f2;
+  --duo-red-border: #fca5a5;
+
+  --duo-sidebar-w: 256px;
+  --duo-topbar-h: 80px;
+  --duo-mobile-top-h: 60px;
+  --duo-mobile-tab-h: 72px;
+}
+
+/* Clean warm-cream Duolingo canvas across all shell modes */
+body.duo-public,
+body.duo-shell,
+body.duo-focused {
+  background-color: var(--duo-canvas);
+  background-image: none;
+  color: var(--duo-ink);
+  font-family: var(--font-main);
+}
+
+/* ============================================================
+   Shared Exposed Duolingo Helper Classes (for all portal views)
+   ============================================================ */
+
+.duo-main {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+.duo-card {
+  background: var(--duo-white);
+  border: 2px solid var(--duo-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--duo-border);
+}
+
+.duo-btn-green,
+.duo-btn-sky,
+.duo-btn-white,
+.duo-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-family: var(--font-main);
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.duo-btn-green {
+  background: var(--duo-green);
+  color: #ffffff;
+  border-color: var(--duo-green);
+  box-shadow: 0 4px 0 var(--duo-green-lip);
+}
+
+.duo-btn-green:hover {
+  background: var(--duo-green-hover);
+  border-color: var(--duo-green-hover);
+  color: #ffffff;
+}
+
+.duo-btn-green:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--duo-green-lip);
+}
+
+.duo-btn-sky {
+  background: var(--duo-sky);
+  color: #ffffff;
+  border-color: var(--duo-sky);
+  box-shadow: 0 4px 0 var(--duo-sky-lip);
+}
+
+.duo-btn-sky:hover {
+  background: var(--duo-sky-hover);
+  border-color: var(--duo-sky-hover);
+  color: #ffffff;
+}
+
+.duo-btn-sky:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--duo-sky-lip);
+}
+
+.duo-btn-white {
+  background: var(--duo-white);
+  color: var(--duo-sky);
+  border-color: var(--duo-border);
+  box-shadow: 0 4px 0 var(--duo-border-strong);
+}
+
+.duo-btn-white:hover {
+  background: #f8fafc;
+  border-color: var(--duo-sky-border);
+  color: var(--duo-sky);
+}
+
+.duo-btn-white:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--duo-border-strong);
+}
+
+.duo-btn-danger {
+  background: var(--duo-red);
+  color: #ffffff;
+  border-color: var(--duo-red);
+  box-shadow: 0 4px 0 var(--duo-red-dark);
+}
+
+.duo-btn-danger:hover {
+  background: var(--duo-red-dark);
+  border-color: var(--duo-red-dark);
+  color: #ffffff;
+}
+
+.duo-btn-danger:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--duo-red-dark);
+}
+
+.duo-btn-block {
+  width: 100%;
+}
+
+.duo-pill-sky,
+.duo-pill-green,
+.duo-pill-amber,
+.duo-pill-red {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.duo-pill-sky {
+  background: var(--duo-sky-bg);
+  border: 2px solid var(--duo-sky-border);
+  color: var(--duo-sky);
+}
+
+.duo-pill-green {
+  background: var(--duo-green-bg);
+  border: 2px solid var(--duo-green-border);
+  color: var(--duo-green-lip);
+}
+
+.duo-pill-amber {
+  background: var(--duo-amber-bg);
+  border: 2px solid var(--duo-amber-border);
+  color: var(--duo-amber);
+}
+
+.duo-pill-red {
+  background: var(--duo-red-bg);
+  border: 2px solid var(--duo-red-border);
+  color: var(--duo-red-dark);
+}
+
+/* ============================================================
+   MODE A: Focused Session Mode (learn.sign, quiz.play, game.play)
+   ============================================================ */
+
+body.duo-focused .duo-sidebar,
+body.duo-focused .duo-topbar,
+body.duo-focused .duo-mobile-bar,
+body.duo-focused .duo-bottom-tabs,
+body.duo-focused .site-header,
+body.duo-focused .site-footer,
+body.duo-focused .duo-public-footer {
+  display: none !important;
+}
+
+body.duo-focused .page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px 36px;
+}
+
+/* ============================================================
+   MODE B/C/D: 256px Fixed Duolingo Left Sidebar Shell
+   ============================================================ */
+
+.duo-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--duo-sidebar-w);
+  background: var(--duo-white);
+  border-right: 2px solid var(--duo-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px 16px;
+  z-index: 120;
+  overflow-y: auto;
+}
+
+.duo-sidebar__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 8px 14px;
+  border-bottom: 2px solid #f1f5f9;
+}
+
+.duo-shell--student .duo-sidebar__brand {
+  border-bottom: none;
+  padding-bottom: 10px;
+}
+
+.duo-nav-pill__avatar {
+  border-radius: 7px;
+  display: block;
+}
+
+.duo-sidebar__footer--student {
+  padding-top: 12px;
+}
+
+.duo-sidebar__logout-subtle {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: transparent;
+  border: 2px solid transparent;
+  color: #64748b;
+  font-family: var(--font-main);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.duo-sidebar__logout-subtle:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.duo-sidebar__logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duo-sidebar__logo {
+  height: 40px;
+  width: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.duo-sidebar__role-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.duo-sidebar__school {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--duo-muted);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.duo-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.duo-nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--duo-muted);
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.duo-shell--teacher .duo-nav-pill {
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+}
+
+.duo-shell--parent .duo-nav-pill {
+  text-transform: uppercase;
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+}
+
+.duo-nav-pill:hover {
+  background: #f8fafc;
+  color: var(--duo-ink);
+}
+
+.duo-nav-pill.is-active {
+  background: var(--duo-sky-bg);
+  border-color: var(--duo-sky-border);
+  color: var(--duo-sky);
+  font-weight: 900;
+}
+
+.duo-nav-pill__icon {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.duo-nav-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.duo-nav-badge--red {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.duo-nav-badge--amber {
+  background: #fef9c3;
+  border: 1.5px solid #eab308;
+  color: #92400e;
+}
+
+.duo-sidebar__alert-slot {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-sidebar__alert-slot:empty {
+  display: none;
+}
+
+.duo-sidebar__footer {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.duo-mini-card {
+  background: #f8fafc;
+  border: 2px solid var(--duo-border);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-mini-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.duo-mini-card__initials {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--duo-sky-bg);
+  border: 2px solid var(--duo-sky-soft);
+  color: var(--duo-sky);
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.duo-shell--teacher .duo-mini-card__initials {
+  background: var(--duo-green-bg);
+  border-color: var(--duo-green-border);
+  color: var(--duo-green-lip);
+}
+
+.duo-mini-card__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.duo-mini-card__name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--duo-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.duo-mini-card__sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--duo-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.duo-mini-card__xp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--duo-amber-bg);
+  border: 2px solid var(--duo-amber-border);
+  color: var(--duo-amber);
+  font-size: 0.82rem;
+  font-weight: 900;
+  align-self: flex-start;
+}
+
+.duo-mini-card__logout {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--duo-border);
+  background: var(--duo-white);
+  color: var(--duo-muted);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.duo-mini-card__logout:hover {
+  border-color: var(--duo-red-border);
+  background: var(--duo-red-bg);
+  color: var(--duo-red-dark);
+}
+
+.duo-shell-content {
+  margin-left: var(--duo-sidebar-w);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.duo-shell .page-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+/* Mobile Header & Bottom Tab Bar (hidden on desktop) */
+.duo-mobile-bar,
+.duo-bottom-tabs {
+  display: none;
+}
+
+/* ============================================================
+   MODE E: Public / Auth 80px Top Bar
+   ============================================================ */
+
+.duo-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 110;
+  min-height: var(--duo-topbar-h);
+  background: var(--duo-white);
+  border-bottom: 2px solid var(--duo-border);
+  display: flex;
+  align-items: center;
+}
+
+.duo-topbar__inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.duo-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duo-topbar__logo {
+  height: 44px;
+  width: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.duo-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.duo-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid var(--duo-border);
+  color: var(--duo-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.duo-topbar__login {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+}
+
+body.duo-public .page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  flex: 1;
+}
+
+.duo-public-footer {
+  background: var(--duo-white);
+  border-top: 2px solid var(--duo-border);
+  padding: 24px 24px;
+  margin-top: auto;
+}
+
+.duo-public-footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--duo-muted);
+}
+
+.duo-public-footer__links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.duo-public-footer__links a {
+  color: var(--duo-sky);
+  font-weight: 800;
+}
+
+.duo-public-footer__links a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   FLASH ALERTS (Duolingo Crisp Style)
+   ============================================================ */
+
+.duo-flash-stack {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.duo-flash-stack .alert {
+  border-radius: 14px;
+  box-shadow: 0 3px 0 rgba(15, 41, 66, 0.08);
+  margin-bottom: 0;
+}
+
+/* ============================================================
+   PAGE 01: HOME (1-to-1 Figma 215:3 — Laman Utama Konsep Duolingo)
+   ============================================================ */
+
+.duo-home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  padding: 40px 0 48px;
+}
+
+.duo-hero-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 430px;
+}
+
+.duo-hero-orbit-ring {
+  position: relative;
+  width: 392px;
+  height: 392px;
+  border-radius: 999px;
+  background: #f0f9ff;
+  border: 2px dashed #bae6fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-hero-halo {
+  position: relative;
+  width: 256px;
+  height: 256px;
+  border-radius: 999px;
+  background: #fefce8;
+  border: 3px solid #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-hero-kiko {
+  position: relative;
+  z-index: 2;
+  width: 206px;
+  height: 186px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-hero-bubble {
+  position: absolute;
+  top: 6px;
+  right: 20px;
+  z-index: 5;
+  background: #ffffff;
+  border: 2.5px solid #0f2942;
+  box-shadow: 0 3px 0 #0f2942;
+  border-radius: 14px;
+  padding: 8px 16px;
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  color: #0f2942;
+  white-space: nowrap;
+}
+
+.duo-hero-orbit-av {
+  position: absolute;
+  z-index: 4;
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 4px 0 #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #e0f2fe;
+}
+
+.duo-hero-orbit-av img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-hero-orbit-av--adam {
+  top: 18px;
+  left: -14px;
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  box-shadow: 0 4px 0 #0284c7;
+}
+
+.duo-hero-orbit-av--aisyah {
+  top: 152px;
+  left: -52px;
+  background: #dcfce7;
+  border-color: #22c55e;
+  box-shadow: 0 4px 0 #16a34a;
+}
+
+.duo-hero-orbit-av--mei {
+  bottom: 24px;
+  left: -8px;
+  background: #fef9c3;
+  border-color: #eab308;
+  box-shadow: 0 4px 0 #ca8a04;
+}
+
+.duo-hero-orbit-av--kavya {
+  top: 66px;
+  right: -34px;
+  background: #fee2e2;
+  border-color: #f87171;
+  box-shadow: 0 4px 0 #dc2626;
+}
+
+.duo-hero-orbit-av--elvin {
+  top: 194px;
+  right: -52px;
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  box-shadow: 0 4px 0 #0284c7;
+}
+
+.duo-hero-orbit-av--elena {
+  bottom: 10px;
+  right: 8px;
+  background: #dcfce7;
+  border-color: #22c55e;
+  box-shadow: 0 4px 0 #16a34a;
+}
+
+.duo-hero-xp-badge {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 8px 18px;
+  background: #fef9c3;
+  border: 2px solid #eab308;
+  box-shadow: 0 4px 0 #ca8a04;
+  color: #713f12;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.duo-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.duo-hero-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(2.05rem, 3.1vw, 2.75rem);
+  line-height: 1.18;
+  color: var(--duo-ink);
+  letter-spacing: -0.01em;
+}
+
+.duo-hero-subtitle {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--duo-muted);
+  max-width: 46ch;
+  line-height: 1.6;
+}
+
+.duo-hero-cta-stack,
+.duo-hero-copy .hero-cta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 390px;
+  margin-top: 6px;
+}
+
+.duo-hero-cta-stack .duo-btn-green,
+.duo-hero-cta-stack .duo-btn-white,
+.duo-hero-copy .hero-cta-row .duo-btn-green,
+.duo-hero-copy .hero-cta-row .duo-btn-white {
+  min-height: 54px;
+  font-size: 0.94rem;
+  border-radius: 16px;
+  text-transform: uppercase;
+}
+
+.duo-hero-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 4px;
+  list-style: none;
+  padding: 0;
+}
+
+.duo-hero-checks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.duo-hero-checks i {
+  color: #15803d;
+  font-size: 0.88rem;
+}
+
+.duo-home-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 8px 0 36px;
+}
+
+.duo-feature-card {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 20px;
+}
+
+.duo-feature-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-feature-card__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: var(--duo-sky-bg);
+  border: 2px solid #38bdf8;
+  box-shadow: 0 3px 0 #bae6fd;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-feature-card__icon--green {
+  background: #dcfce7;
+  border-color: #22c55e;
+  box-shadow: 0 3px 0 #86efac;
+}
+
+.duo-feature-card__icon--amber {
+  background: #fef9c3;
+  border-color: #eab308;
+  box-shadow: 0 3px 0 #fde047;
+}
+
+.duo-feature-card h2 {
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  color: var(--duo-ink);
+  margin: 2px 0 0;
+}
+
+.duo-feature-card p {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--duo-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Bottom Dark Navy Banner (exact Figma 215:3) */
+.duo-home-cta-banner {
+  background: #0f2942;
+  color: #ffffff;
+  border: 2px solid #071726;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 #071726;
+  padding: 28px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.duo-home-cta-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 680px;
+}
+
+.duo-home-cta-banner__tile {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #fef9c3;
+  border: 3px solid #eab308;
+  box-shadow: 0 4px 0 #ca8a04;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.duo-home-cta-banner__tile img {
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.duo-home-cta-banner__btn {
+  min-width: 190px;
+  min-height: 50px;
+  border-radius: 14px;
+}
+
+.duo-home-cta-banner__tile img {
+  width: 60px;
+  height: 54px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-home-cta-banner h2 {
+  color: #ffffff;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+.duo-home-cta-banner p {
+  color: #cbd5e1;
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.duo-home-cta-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   PAGE 02: AUTH LOGIN & STUDENT LOGIN (Figma 215:111)
+   ============================================================ */
+
+.duo-auth-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin: 18px auto 36px;
+}
+
+.duo-auth-card {
+  padding: 32px;
+  border-radius: 24px;
+}
+
+.duo-auth-mascot-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.duo-kiko-badge {
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+  background: var(--duo-sky-bg);
+  border: 2px solid var(--duo-sky-soft);
+  box-shadow: 0 4px 0 var(--duo-sky-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-kiko-badge img {
+  width: 56px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-auth-title {
+  font-family: var(--font-pixel);
+  font-size: 1.85rem;
+  margin: 0;
+  color: var(--duo-ink);
+  line-height: 1.15;
+}
+
+.duo-auth-sub {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--duo-muted);
+  margin: 0;
+}
+
+.duo-auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 2px solid var(--duo-border);
+  margin-bottom: 22px;
+}
+
+.duo-auth-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--duo-muted);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.duo-auth-tab:hover {
+  color: var(--duo-ink);
+}
+
+.duo-auth-tab.is-active {
+  background: var(--duo-sky-bg);
+  border-color: var(--duo-sky-border);
+  color: var(--duo-sky);
+  font-weight: 900;
+}
+
+.duo-field {
+  margin-bottom: 16px;
+}
+
+.duo-field__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.duo-field__label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--duo-ink);
+  margin-bottom: 6px;
+}
+
+.duo-field__label-row .duo-field__label {
+  margin-bottom: 0;
+}
+
+.duo-field__hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--duo-muted);
+}
+
+.duo-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--duo-border-strong);
+  background: #f8fafc;
+  color: var(--duo-ink);
+  font-family: var(--font-main);
+  font-size: 0.98rem;
+  font-weight: 700;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.duo-input:focus {
+  background: var(--duo-white);
+  border-color: var(--duo-sky-border);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+  outline: none;
+}
+
+.duo-input--with-icon {
+  padding-left: 48px;
+}
+
+.duo-input--password {
+  padding-right: 84px;
+}
+
+.duo-auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+.duo-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--duo-ink);
+  cursor: pointer;
+}
+
+.duo-check-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--duo-green);
+}
+
+.duo-auth-footer-link {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--duo-muted);
+}
+
+.duo-auth-footer-link a {
+  color: var(--duo-sky);
+  font-weight: 900;
+}
+
+.duo-auth-footer-link a:hover {
+  text-decoration: underline;
+}
+
+.duo-demo-strip {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 2px solid var(--duo-border);
+  font-size: 0.84rem;
+}
+
+.duo-demo-strip--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.duo-demo-strip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-weight: 800;
+  color: var(--duo-ink);
+}
+
+.duo-demo-strip__list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  color: var(--duo-muted);
+  font-weight: 700;
+}
+
+.duo-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--duo-muted);
+}
+
+.duo-back-link:hover {
+  color: var(--duo-sky);
+}
+
+/* ============================================================
+   PAGE 07: REGISTER (Figma 271:2 — Pendaftaran Guru Sekolah)
+   ============================================================ */
+
+.duo-reg-grid {
+  width: 100%;
+  max-width: 1180px;
+  margin: 12px auto 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(0, 460px);
+  gap: 28px;
+  align-items: start;
+}
+
+.duo-reg-card {
+  padding: 32px;
+  border-radius: 24px;
+}
+
+.duo-reg-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.duo-reg-passwords {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.duo-reg-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.duo-reg-rail .duo-rail-card {
+  padding: 24px;
+  border-radius: 20px;
+}
+
+.duo-reg-rail .duo-rail-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.duo-reg-rail .duo-rail-card__kiko {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--duo-sky-bg);
+  border: 2px solid var(--duo-sky-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.duo-reg-rail .duo-rail-card__kiko img {
+  width: 44px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-reg-rail .duo-rail-card h2 {
+  font-size: 1.3rem;
+  margin: 0 0 2px;
+}
+
+.duo-reg-rail .duo-rail-card__sub {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--duo-muted);
+  margin: 0;
+}
+
+.duo-rail-steps {
+  display: grid;
+  gap: 12px;
+}
+
+.duo-quota-alert-card {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--duo-red-bg);
+  border: 2px solid var(--duo-red-border);
+  box-shadow: 0 4px 0 var(--duo-red-border);
+  color: var(--duo-red-dark);
+}
+
+.duo-quota-alert-card__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.duo-quota-alert-card p {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   PAGE 04: GUARDIAN PENDING (Figma 215:250) & PAGE 06: 404 (215:340)
+   ============================================================ */
+
+.duo-center-wrap {
+  width: 100%;
+  max-width: 660px;
+  margin: 24px auto 44px;
+}
+
+.duo-center-wrap--narrow {
+  max-width: 560px;
+}
+
+.duo-status-card {
+  padding: 36px 32px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.duo-status-title {
+  font-family: var(--font-pixel);
+  font-size: 1.85rem;
+  margin: 12px 0 10px;
+  color: var(--duo-ink);
+  line-height: 1.18;
+}
+
+.duo-status-desc {
+  color: var(--duo-muted);
+  font-size: 0.96rem;
+  font-weight: 600;
+  max-width: 52ch;
+  margin: 0 auto 20px;
+  line-height: 1.6;
+}
+
+.duo-status-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.duo-404-halo {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: var(--duo-sky-bg);
+  border: 3px solid var(--duo-sky-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-404-halo img {
+  width: 88px;
+  height: 80px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.duo-404-code {
+  font-family: var(--font-pixel);
+  font-size: 3.6rem;
+  line-height: 1;
+  color: var(--duo-sky);
+  margin: 8px 0 6px;
+}
+
+/* ============================================================
+   RESPONSIVE RULES (<= 960px & <= 900px Mobile Shell)
+   ============================================================ */
+
+@media (max-width: 960px) {
+  .duo-home-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 16px 0 32px;
+  }
+
+  .duo-hero-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .duo-hero-checks {
+    justify-content: center;
+  }
+
+  .duo-home-features {
+    grid-template-columns: 1fr;
+  }
+
+  .duo-home-roles {
+    grid-template-columns: 1fr;
+  }
+
+  .duo-reg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .duo-sidebar {
+    display: none;
+  }
+
+  .duo-shell-content {
+    margin-left: 0;
+    padding-top: var(--duo-mobile-top-h);
+    padding-bottom: calc(var(--duo-mobile-tab-h) + 16px);
+  }
+
+  body.duo-shell .page-container,
+  .duo-main {
+    padding: 18px 16px 24px;
+  }
+
+  .duo-mobile-bar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--duo-mobile-top-h);
+    background: var(--duo-white);
+    border-bottom: 2px solid var(--duo-border);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 130;
+    gap: 10px;
+  }
+
+  .duo-mobile-bar__logo {
+    height: 34px;
+    width: auto;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  .duo-mobile-bar__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .duo-mobile-bar__logout {
+    min-height: 38px;
+    min-width: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 2px solid var(--duo-border);
+    background: var(--duo-white);
+    color: var(--duo-muted);
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .duo-bottom-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: var(--duo-mobile-tab-h);
+    background: var(--duo-white);
+    border-top: 2px solid var(--duo-border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    z-index: 130;
+  }
+
+  .duo-bottom-tabs--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .duo-bottom-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    color: var(--duo-muted);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-decoration: none;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .duo-bottom-tab.is-active {
+    background: var(--duo-sky-bg);
+    border-color: var(--duo-sky-border);
+    color: var(--duo-sky);
+    font-weight: 900;
+  }
+}
+
+@media (max-width: 600px) {
+  .duo-topbar__inner {
+    padding: 10px 16px;
+  }
+
+  .duo-lang-pill {
+    display: none;
+  }
+
+  .duo-hero-orbit-ring {
+    width: 280px;
+    height: 280px;
+  }
+
+  .duo-hero-halo {
+    width: 196px;
+    height: 196px;
+  }
+
+  .duo-hero-kiko {
+    width: 148px;
+    height: 134px;
+  }
+
+  .duo-hero-orbit-av {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .duo-hero-orbit-av img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .duo-hero-orbit-av--adam { top: 8px; left: -6px; }
+  .duo-hero-orbit-av--aisyah { top: 110px; left: -24px; }
+  .duo-hero-orbit-av--mei { bottom: 16px; left: -4px; }
+  .duo-hero-orbit-av--kavya { top: 44px; right: -16px; }
+  .duo-hero-orbit-av--elvin { top: 138px; right: -24px; }
+  .duo-hero-orbit-av--elena { bottom: 8px; right: 2px; }
+
+  .duo-auth-card,
+  .duo-reg-card,
+  .duo-status-card {
+    padding: 24px 18px;
+  }
+
+  .duo-reg-passwords {
+    grid-template-columns: 1fr;
+  }
+
+  .duo-home-cta-banner {
+    padding: 24px 20px;
+  }
+}
