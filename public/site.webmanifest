@@ -1,7 +1,7 @@
 {
   "name": "Sign Cilik",
   "short_name": "Sign Cilik",
-  "theme_color": "#ffe942",
+  "theme_color": "#ffffff",
   "background_color": "#fffdf7",
   "display": "standalone",
   "icons": [

@@ -343,11 +343,10 @@
         display: none;
     }
 
-    @media (max-width: 640px) {
-        .kiko-widget { right: 10px; bottom: 10px; }
-        .kiko-bubble { max-width: 210px; padding: 0.65rem 0.8rem; }
-        .kiko-text { font-size: 0.82rem; }
-        .kiko-avatar-wrap { width: 104px; height: 96px; }
+    @media (max-width: 768px) {
+        .kiko-widget {
+            display: none;
+        }
     }
 </style>
 

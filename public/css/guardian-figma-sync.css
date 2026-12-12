@@ -2042,9 +2042,11 @@
   text-decoration: none;
 }
 
-.sc-sidebar-alert__cta:hover {
-  background: #b91c1c;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .sc-sidebar-alert__cta:hover {
+    background: #b91c1c;
+    color: #ffffff;
+  }
 }
 
 /* Child Switcher (5 Children Max — Figma 217:3) */
@@ -2276,8 +2278,10 @@
   text-decoration: none;
 }
 
-.sc-text-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .sc-text-link:hover {
+    text-decoration: underline;
+  }
 }
 
 /* Vertical Bar Chart (7 Days) */
@@ -2776,7 +2780,9 @@
 .sc-child-edit-form__foot { display: flex; gap: 10px; flex-wrap: wrap; }
 .sc-child-danger-row { display: flex; gap: 18px; padding-top: 8px; border-top: 1.5px solid #f1f5f9; }
 .sc-danger-link { background: transparent; border: 0; color: #b91c1c; font-weight: 800; font-size: 0.82rem; cursor: pointer; padding: 0; }
-.sc-danger-link:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .sc-danger-link:hover { text-decoration: underline; }
+}
 
 .sc-safety-card { flex-direction: row; align-items: center; }
 .sc-safety-card__title { margin: 0 0 3px; font-size: 0.94rem; font-weight: 900; color: #0f2942; }
@@ -3094,8 +3100,10 @@
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.sc-guru-result-item:hover {
-  border-color: #7dd3fc;
+@media (hover: hover) and (pointer: fine) {
+  .sc-guru-result-item:hover {
+    border-color: #7dd3fc;
+  }
 }
 
 .sc-guru-result-item.is-selected {
@@ -3185,8 +3193,10 @@
   cursor: pointer;
 }
 
-.sc-quick-tag-btn:hover {
-  background: #bae6fd;
+@media (hover: hover) and (pointer: fine) {
+  .sc-quick-tag-btn:hover {
+    background: #bae6fd;
+  }
 }
 
 .sc-recipient-bar {

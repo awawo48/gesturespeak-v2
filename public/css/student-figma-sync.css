@@ -4858,8 +4858,10 @@
   transition: transform 140ms var(--ease-out);
 }
 
-.duo-path-kiko__btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .duo-path-kiko__btn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .duo-path-kiko__img {
@@ -6510,9 +6512,11 @@
   transition: transform 140ms var(--ease-out), background-color 140ms ease;
 }
 
-.duo-unit-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .duo-unit-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+  }
 }
 
 /* Winding Stepping Stones + Gold Halo Active Stone + Connector Dots */
@@ -6862,9 +6866,11 @@
   font-weight: 800;
 }
 
-.duo-recent-mini__row:hover {
-  border-color: #38bdf8;
-  background: #f0f9ff;
+@media (hover: hover) and (pointer: fine) {
+  .duo-recent-mini__row:hover {
+    border-color: #38bdf8;
+    background: #f0f9ff;
+  }
 }
 
 .duo-recent-mini__right {
@@ -6897,9 +6903,11 @@
   font-weight: 800;
 }
 
-.duo-guide-back:hover {
-  background: transparent;
-  color: #0369a1;
+@media (hover: hover) and (pointer: fine) {
+  .duo-guide-back:hover {
+    background: transparent;
+    color: #0369a1;
+  }
 }
 
 .duo-guide-level-pill {
@@ -7104,9 +7112,11 @@
   font-size: 1.35rem;
 }
 
-.duo-session-close:hover {
-  background: #f1f5f9;
-  color: #0f2942;
+@media (hover: hover) and (pointer: fine) {
+  .duo-session-close:hover {
+    background: #f1f5f9;
+    color: #0f2942;
+  }
 }
 
 .duo-session-progress {
@@ -7271,8 +7281,10 @@
   text-decoration: none;
 }
 
-.duo-rail-card__kicker--link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .duo-rail-card__kicker--link:hover {
+    text-decoration: underline;
+  }
 }
 
 .duo-mobile-continue-wrap {
@@ -7600,10 +7612,12 @@
   transition: transform 120ms ease, background-color 140ms ease;
 }
 
-.duo-btn-gold:hover {
-  background: #fde047;
-  color: #0f2942;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .duo-btn-gold:hover {
+    background: #fde047;
+    color: #0f2942;
+    transform: translateY(-1px);
+  }
 }
 
 .duo-btn-gold:active {
@@ -7801,9 +7815,11 @@
   flex-shrink: 0;
 }
 
-.duo-profile-banner__cta:hover {
-  background: #f0f9ff;
-  color: #075985;
+@media (hover: hover) and (pointer: fine) {
+  .duo-profile-banner__cta:hover {
+    background: #f0f9ff;
+    color: #075985;
+  }
 }
 
 /* Statistik 2x2 Grid */
@@ -7882,9 +7898,11 @@
   transition: transform 130ms ease, border-color 140ms ease, background-color 140ms ease;
 }
 
-.duo-avatar-option:hover {
-  border-color: #7dd3fc;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .duo-avatar-option:hover {
+    border-color: #7dd3fc;
+    transform: translateY(-2px);
+  }
 }
 
 .duo-avatar-option.is-selected {
@@ -8083,7 +8101,7 @@
 
 /* --- 10.4 Tamat Sesi & Sambutan XP (Figma 214:376) --- */
 .duo-complete-page {
-  min-height: calc(100vh - 52px);
+  min-height: calc(100dvh - 52px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8324,9 +8342,11 @@
   justify-content: center;
 }
 
-.duo-cam-modal__close:hover {
-  background: #f1f5f9;
-  color: #0f2942;
+@media (hover: hover) and (pointer: fine) {
+  .duo-cam-modal__close:hover {
+    background: #f1f5f9;
+    color: #0f2942;
+  }
 }
 
 .duo-cam-modal__visual {
@@ -8435,9 +8455,11 @@
   cursor: pointer;
 }
 
-.duo-cam-modal__skip:hover {
-  color: #0369a1;
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .duo-cam-modal__skip:hover {
+    color: #0369a1;
+    text-decoration: underline;
+  }
 }
 
 /* Responsive adjustments for new screens */
