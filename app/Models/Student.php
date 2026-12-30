@@ -199,7 +199,7 @@ class Student extends Authenticatable
      */
     public function progressSummary(): array
     {
-        $categories = Category::withCount('signs')->with('signs:id,category_id,is_static')->orderBy('sort_order')->get();
+        $categories = Category::active()->withCount('signs')->with('signs:id,category_id,is_static')->orderBy('sort_order')->get();
         $progress = $this->progress()->get()->keyBy('sign_id');
 
         $rows = [];

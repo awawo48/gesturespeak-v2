@@ -63,6 +63,11 @@
 @section('content')
 @php
     $hasVideo = $sign->video && file_exists(public_path($sign->video));
+    $videoMime = match (strtolower(pathinfo((string) $sign->video, PATHINFO_EXTENSION))) {
+        'webm' => 'video/webm',
+        'mov' => 'video/quicktime',
+        default => 'video/mp4',
+    };
     $hasImage = $sign->image && file_exists(public_path($sign->image));
     $rawInstruction = trim((string) ($sign->instructions ?? ''));
     $instructionSteps = collect(preg_split('/\r\n|\r|\n|(?<=[.!?])\s+(?=[A-Z0-9])/', $rawInstruction))
@@ -166,7 +171,7 @@
                 @if($hasVideo)
                     <span class="duo-sign-media__time" aria-hidden="true">0:04</span>
                     <video id="sign-demo-video" controls autoplay loop muted playsinline class="duo-sign-video">
-                        <source src="{{ asset($sign->video) }}" type="video/mp4">
+                        <source src="{{ asset($sign->video) }}" type="{{ $videoMime }}">
                         Pelayar anda tidak menyokong video HTML5.
                     </video>
                 @elseif($hasImage)

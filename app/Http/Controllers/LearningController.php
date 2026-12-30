@@ -33,7 +33,8 @@ class LearningController extends Controller
         $teacherExercise = $student->teacherExercises()->first();
         $summary = $student->progressSummary();
 
-        $categories = Category::withCount('signs')
+        $categories = Category::active()
+            ->withCount('signs')
             ->orderBy('sort_order')
             ->get();
 
@@ -134,7 +135,7 @@ class LearningController extends Controller
 
         $streakDays = $this->computeStreakDays($student);
         $summary = $student->progressSummary();
-        $totalSigns = Sign::count();
+        $totalSigns = Sign::whereHas('category', fn ($q) => $q->where('is_active', true))->count();
         $masteredCount = $student->progress()->where('mastered', true)->count();
         $studentLevel = max(1, (int) floor(((int) ($student->stars ?? 0)) / 30) + 1);
 
@@ -156,7 +157,7 @@ class LearningController extends Controller
             : 0;
 
         // Real achievement cards matching Figma 212:1636
-        $firstCat = Category::withCount('signs')->orderBy('sort_order')->first();
+        $firstCat = Category::active()->withCount('signs')->orderBy('sort_order')->first();
         $firstCatDone = $firstCat
             ? $student->progress()
                 ->where('mastered', true)
@@ -256,6 +257,8 @@ class LearningController extends Controller
 
     public function category(Category $category): View
     {
+        abort_unless($category->is_active, 404);
+
         $student = Auth::guard('student')->user();
         $student->loadMissing('teacherReviewer');
 
@@ -285,6 +288,8 @@ class LearningController extends Controller
 
     public function complete(Request $request, Category $category): View
     {
+        abort_unless($category->is_active, 404);
+
         $student = Auth::guard('student')->user();
         $signs = $category->signs()->orderBy('sort_order')->get();
         $progress = $student->progress()
@@ -324,6 +329,8 @@ class LearningController extends Controller
 
     public function sign(Category $category, Sign $sign): View
     {
+        abort_unless($category->is_active, 404);
+
         $student = Auth::guard('student')->user();
 
         $progress = SignProgress::firstOrCreate(
@@ -357,6 +364,9 @@ class LearningController extends Controller
      */
     public function recordProgress(Request $request, Sign $sign): JsonResponse
     {
+        $sign->loadMissing('category');
+        abort_unless((bool) $sign->category?->is_active, 404);
+
         $student = Auth::guard('student')->user();
 
         $data = $request->validate([

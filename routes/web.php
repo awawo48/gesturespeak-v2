@@ -143,7 +143,9 @@ Route::middleware(['auth:web', 'role:admin'])->name('admin.')->prefix('admin')->
     Route::get('/students/{student}', [AdminController::class, 'showStudent'])->name('students.show');
     Route::delete('/students/{student}', [AdminController::class, 'deleteStudent'])->name('students.delete');
     Route::get('/signs', [AdminController::class, 'signs'])->name('signs');
+    Route::patch('/categories/{category}/toggle', [AdminController::class, 'toggleCategory'])->name('categories.toggle');
     Route::put('/signs/{sign}', [AdminController::class, 'updateSign'])->name('signs.update');
+    Route::delete('/signs/{sign}', [AdminController::class, 'deleteSign'])->name('signs.delete');
 
     // AI Training Studio
     Route::get('/ai-studio', [AiTrainingController::class, 'studio'])->name('ai.studio');

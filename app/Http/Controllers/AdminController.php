@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Exercise;
 use App\Models\GestureSample;
 use App\Models\QuizAttempt;
 use App\Models\Sign;
@@ -14,7 +15,9 @@ use App\Services\TeacherAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -492,7 +495,10 @@ class AdminController extends Controller
 
     public function signs(Request $request): View
     {
-        $categories = Category::withCount('signs')->orderBy('sort_order')->get();
+        $categories = Category::withCount([
+            'signs',
+            'signs as video_signs_count' => fn ($q) => $q->whereNotNull('video')->where('video', '!=', ''),
+        ])->orderBy('sort_order')->get();
         $query = Sign::with('category');
         $catId = (string) $request->input('category', '');
         $search = (string) $request->input('search', '');
@@ -515,12 +521,19 @@ class AdminController extends Controller
             ->map(fn ($n) => (int) $n)
             ->all();
 
+        $labelSignCounts = Sign::selectRaw('UPPER(label) as lbl, COUNT(*) as total')
+            ->groupBy('lbl')
+            ->pluck('total', 'lbl')
+            ->map(fn ($n) => (int) $n)
+            ->all();
+
         return view('admin.signs', [
             'signs' => $signs,
             'categories' => $categories,
             'selectedCategory' => $catId,
             'search' => $search,
             'sampleCountsByLabel' => $sampleCountsByLabel,
+            'labelSignCounts' => $labelSignCounts,
             'signStats' => [
                 'total' => Sign::count(),
                 'static' => Sign::where('is_static', true)->count(),
@@ -530,6 +543,17 @@ class AdminController extends Controller
         ]);
     }
 
+    public function toggleCategory(Category $category): RedirectResponse
+    {
+        $category->update(['is_active' => ! $category->is_active]);
+
+        $message = $category->is_active
+            ? "Modul {$category->name} kini dipaparkan di hab pembelajaran pelajar."
+            : "Modul {$category->name} telah disembunyikan daripada hab pembelajaran pelajar.";
+
+        return back()->with('success', $message);
+    }
+
     public function updateSign(Request $request, Sign $sign): RedirectResponse
     {
         $data = $request->validate([
@@ -537,10 +561,119 @@ class AdminController extends Controller
             'meaning_en' => ['nullable', 'string', 'max:100'],
             'instructions' => ['nullable', 'string'],
             'is_static' => ['required', 'boolean'],
+            'video' => ['nullable', 'file', 'mimes:mp4,webm,mov', 'max:25600'],
+            'remove_video' => ['nullable', 'boolean'],
+        ], [
+            'video.mimes' => 'Format video mestilah MP4, WebM atau MOV.',
+            'video.max' => 'Saiz video tidak boleh melebihi 25 MB.',
         ]);
 
-        $sign->update($data);
+        $updateData = [
+            'word' => $data['word'],
+            'meaning_en' => $data['meaning_en'] ?? null,
+            'instructions' => $data['instructions'] ?? null,
+            'is_static' => $data['is_static'],
+        ];
 
-        return back()->with('success', "Sign {$sign->word} updated successfully.");
+        $oldVideo = $sign->video;
+        $videoUploaded = false;
+        $videoRemoved = false;
+
+        if ($request->hasFile('video')) {
+            $uploadDir = public_path('media/videos/uploads');
+            File::ensureDirectoryExists($uploadDir);
+
+            $file = $request->file('video');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'mp4');
+            $slug = Str::slug($sign->label ?: $data['word']) ?: 'sign';
+            $filename = "{$slug}-{$sign->id}-".time().'-'.Str::lower(Str::random(4)).".{$ext}";
+            $file->move($uploadDir, $filename);
+
+            $updateData['video'] = "media/videos/uploads/{$filename}";
+            $videoUploaded = true;
+        } elseif ($request->boolean('remove_video')) {
+            $updateData['video'] = null;
+            $videoRemoved = true;
+        }
+
+        $sign->update($updateData);
+
+        if ($videoUploaded || $videoRemoved) {
+            $this->deleteUploadedVideoIfUnused($oldVideo);
+        }
+
+        $message = match (true) {
+            $videoUploaded => "Isyarat {$sign->word} dan video rujukan berjaya dikemas kini.",
+            $videoRemoved => "Isyarat {$sign->word} dikemas kini dan video rujukan telah dibuang.",
+            default => "Isyarat {$sign->word} berjaya dikemas kini.",
+        };
+
+        return back()->with('success', $message);
+    }
+
+    public function deleteSign(Request $request, Sign $sign): RedirectResponse
+    {
+        $deleteSamples = $request->boolean('delete_samples');
+        $signId = (int) $sign->id;
+        $word = $sign->word;
+        $label = strtoupper(trim((string) $sign->label));
+        $oldVideo = $sign->video;
+        $deletedSamples = 0;
+
+        DB::transaction(function () use ($sign, $signId, $label, $deleteSamples, &$deletedSamples) {
+            Exercise::where('type', Exercise::TYPE_CHOICE)->get()->each(function (Exercise $exercise) use ($signId) {
+                $originalItems = array_map('intval', $exercise->items ?? []);
+                $newItems = array_values(array_filter($originalItems, fn (int $id) => $id !== $signId));
+                $itemsChanged = $newItems !== $originalItems;
+
+                $cameraChanged = false;
+                $newCameraItems = null;
+                if (is_array($exercise->camera_items)) {
+                    $originalCamera = array_map('intval', $exercise->camera_items);
+                    $filteredCamera = array_values(array_filter($originalCamera, fn (int $id) => $id !== $signId));
+                    $cameraChanged = $filteredCamera !== $originalCamera;
+                    $newCameraItems = $filteredCamera !== [] ? $filteredCamera : null;
+                }
+
+                if ($itemsChanged || $cameraChanged) {
+                    $exercise->update([
+                        'items' => $newItems,
+                        'camera_items' => $newCameraItems,
+                        'is_active' => $newItems === [] ? false : $exercise->is_active,
+                    ]);
+                }
+            });
+
+            SignProgress::where('sign_id', $signId)->delete();
+            $sign->delete();
+
+            if ($deleteSamples && $label !== '' && ! Sign::whereRaw('UPPER(label) = ?', [$label])->exists()) {
+                $deletedSamples = GestureSample::whereRaw('UPPER(label) = ?', [$label])->delete();
+            }
+        });
+
+        $this->deleteUploadedVideoIfUnused($oldVideo);
+
+        $message = $deletedSamples > 0
+            ? "Isyarat {$word} ({$label}) dan {$deletedSamples} sampel AI berkaitan telah dipadam."
+            : "Isyarat {$word} ({$label}) telah dipadam.";
+
+        return back()->with('success', $message);
+    }
+
+    private function deleteUploadedVideoIfUnused(?string $videoPath): void
+    {
+        if (! is_string($videoPath) || ! str_starts_with($videoPath, 'media/videos/uploads/') || str_contains($videoPath, '..')) {
+            return;
+        }
+
+        if (Sign::where('video', $videoPath)->exists()) {
+            return;
+        }
+
+        $fullPath = public_path($videoPath);
+        if (File::exists($fullPath)) {
+            File::delete($fullPath);
+        }
     }
 }

@@ -52,6 +52,12 @@ class AppServiceProvider extends ServiceProvider
                     $table->foreignId('assigned_category_id')->nullable()->constrained('categories')->nullOnDelete();
                 });
             }
+
+            if (Schema::hasTable('categories') && ! Schema::hasColumn('categories', 'is_active')) {
+                Schema::table('categories', function (Blueprint $table) {
+                    $table->boolean('is_active')->default(true)->after('sort_order');
+                });
+            }
         } catch (\Throwable) {
             // Ignore during initial install before tables exist
         }

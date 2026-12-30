@@ -471,7 +471,7 @@ class GuardianController extends Controller
             'quizAvgPct' => $quizAvgPct,
             'inactiveDays' => $inactiveDays,
             'isInactive' => $isInactive,
-            'categories' => Category::orderBy('sort_order')->get(['id', 'name', 'icon']),
+            'categories' => Category::active()->orderBy('sort_order')->get(['id', 'name', 'icon']),
             'avatars' => Student::PIXEL_AVATARS,
             'isCreator' => $student->isCreatedBy($request->user()),
         ]);
@@ -523,7 +523,7 @@ class GuardianController extends Controller
 
         $data = $request->validate([
             'teacher_note' => ['nullable', 'string', 'max:1000'],
-            'assigned_category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'assigned_category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
         ]);
 
         $student->update([
@@ -761,7 +761,7 @@ class GuardianController extends Controller
     {
         $user = $request->user();
         $students = $this->loadParentChildrenSummary($user);
-        $categories = Category::orderBy('sort_order')->get(['id', 'name', 'icon']);
+        $categories = Category::active()->orderBy('sort_order')->get(['id', 'name', 'icon']);
 
         $selectedId = (int) $request->query('student', 0);
         $selectedStudent = $students->firstWhere('id', $selectedId)
