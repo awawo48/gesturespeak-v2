@@ -40,6 +40,7 @@
             ->where('status', \App\Models\User::STATUS_PENDING)
             ->count();
         $pendingTransfersBadge = \App\Models\StudentTransferRequest::pending()->count();
+        $pendingUsersTotalBadge = $pendingTeachersBadge + $pendingTransfersBadge;
         $aiSamplesBadge = \App\Models\GestureSample::count();
         $adminInitial = mb_strtoupper(mb_substr($adminUser->name ?? 'A', 0, 1));
     @endphp
