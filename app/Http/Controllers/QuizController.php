@@ -27,7 +27,8 @@ class QuizController extends Controller
     {
         $student = Auth::guard('student')->user();
         $readyIndex = Sign::cameraReadyIndex();
-        $categories = Category::with('signs:id,category_id,label,word,is_static')
+        $categories = Category::active()
+            ->with('signs:id,category_id,label,word,is_static')
             ->withCount('signs')
             ->has('signs', '>=', 4)
             ->orderBy('sort_order')
@@ -71,6 +72,8 @@ class QuizController extends Controller
 
     public function play(Request $request, Category $category): View
     {
+        abort_unless($category->is_active, 404);
+
         $student = Auth::guard('student')->user();
         $rawMode = (string) $request->query('mode', 'choice');
         $mode = in_array($rawMode, ['spelling', 'match'], true) ? $rawMode : 'choice';
@@ -175,6 +178,8 @@ class QuizController extends Controller
 
     public function submit(Request $request, Category $category): JsonResponse
     {
+        abort_unless($category->is_active, 404);
+
         $student = Auth::guard('student')->user();
 
         $data = $request->validate([

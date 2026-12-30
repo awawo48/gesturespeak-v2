@@ -179,9 +179,12 @@ class GameController extends Controller
         $validSequence = $index['dynamic'];
 
         $query = Sign::with('category:id,slug')->orderBy('sort_order');
-        if ($stage === 'huruf' || $stage === 'nombor') {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $stage));
-        }
+        $query->whereHas('category', function ($q) use ($stage) {
+            $q->where('is_active', true);
+            if ($stage === 'huruf' || $stage === 'nombor') {
+                $q->where('slug', $stage);
+            }
+        });
 
         return $query->get()->map(function (Sign $sign) use ($validStatic, $validSequence) {
             $lblKey = Sign::normKey($sign->label);

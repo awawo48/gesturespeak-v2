@@ -30,7 +30,8 @@ class TeacherExerciseController extends Controller
     public function create(): View
     {
         $readyIndex = Sign::cameraReadyIndex();
-        $categories = Category::with('signs:id,category_id,label,word,is_static')
+        $categories = Category::active()
+            ->with('signs:id,category_id,label,word,is_static')
             ->orderBy('sort_order')
             ->get();
 

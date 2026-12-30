@@ -2,7 +2,10 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Sign Cilik - Pembelajaran Bahasa Isyarat Interaktif' }}</title>
 
@@ -38,6 +41,9 @@
     @endif
     @if(file_exists(public_path('css/duolingo-shell.css')))
         <link rel="stylesheet" href="{{ asset('css/duolingo-shell.css') }}?v={{ filemtime(public_path('css/duolingo-shell.css')) }}">
+    @endif
+    @if(file_exists(public_path('css/mobile-responsive.css')))
+        <link rel="stylesheet" href="{{ asset('css/mobile-responsive.css') }}?v={{ filemtime(public_path('css/mobile-responsive.css')) }}">
     @endif
 
     @stack('styles')
@@ -289,6 +295,7 @@
                 @endif
             </a>
             <div class="duo-mobile-bar__right">
+                <span class="duo-mobile-quota-pill">{{ $sidebarChildCount }}/5 Anak</span>
                 <span class="duo-pill-sky">IBU BAPA</span>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -448,20 +455,18 @@
             </a>
             <a href="{{ route('guardian.teacher.notifications') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.notifications') ? 'is-active' : '' }}">
                 <i class="fa-solid fa-bell" aria-hidden="true"></i>
-                <span>Notifikasi</span>
+                <span>Noti</span>
+                @if($teacherInactiveCount > 0)
+                    <span class="duo-tab-badge duo-tab-badge--red">{{ $teacherInactiveCount }}</span>
+                @endif
             </a>
-            <a href="{{ route('guardian.teacher.link') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.link') ? 'is-active' : '' }}">
-                <i class="fa-solid fa-link" aria-hidden="true"></i>
-                <span>Pautkan</span>
-            </a>
-            <a href="{{ route('guardian.teacher.slips') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.slips') ? 'is-active' : '' }}">
-                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
-                <span>Slip Kod</span>
-            </a>
-            <a href="{{ route('guardian.teacher.profile') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.profile') ? 'is-active' : '' }}">
-                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
-                <span>Profil</span>
-            </a>
+            <button type="button" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.link', 'guardian.teacher.slips', 'guardian.teacher.profile') ? 'is-active' : '' }}" id="btn-teacher-more-sheet" aria-haspopup="dialog" aria-controls="teacher-mobile-more-sheet" onclick="document.getElementById('teacher-mobile-more-sheet')?.showModal()">
+                <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                <span>Lagi</span>
+                @if($teacherPendingTransfers > 0)
+                    <span class="duo-tab-badge duo-tab-badge--amber">{{ $teacherPendingTransfers }}</span>
+                @endif
+            </button>
         </nav>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -483,6 +488,57 @@
                 bar.addEventListener('scroll', syncFade, { passive: true });
                 window.addEventListener('resize', syncFade, { passive: true });
             });
+        </script>
+
+        <dialog id="teacher-mobile-more-sheet" class="sc-mobile-sheet" aria-labelledby="teacher-more-sheet-title" closedby="any">
+            <div class="sc-mobile-sheet__handle" aria-hidden="true"></div>
+            <div class="sc-mobile-sheet__head">
+                <h2 id="teacher-more-sheet-title" class="sc-mobile-sheet__title">Menu Guru</h2>
+                <button type="button" class="sc-mobile-sheet__close" onclick="this.closest('dialog')?.close()" aria-label="Tutup menu">&times;</button>
+            </div>
+            <div class="sc-mobile-sheet__links">
+                <a href="{{ route('guardian.teacher.link') }}" class="sc-mobile-sheet__link {{ request()->routeIs('guardian.teacher.link') ? 'is-active' : '' }}">
+                    <span class="sc-mobile-sheet__link-main">
+                        <i class="fa-solid fa-link" aria-hidden="true"></i>
+                        <span>Pautkan Murid</span>
+                    </span>
+                    @if($teacherPendingTransfers > 0)
+                        <span class="duo-nav-badge duo-nav-badge--amber">{{ $teacherPendingTransfers }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('guardian.teacher.slips') }}" class="sc-mobile-sheet__link {{ request()->routeIs('guardian.teacher.slips') ? 'is-active' : '' }}">
+                    <span class="sc-mobile-sheet__link-main">
+                        <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                        <span>Slip Kod Murid</span>
+                    </span>
+                </a>
+                <a href="{{ route('guardian.teacher.profile') }}" class="sc-mobile-sheet__link {{ request()->routeIs('guardian.teacher.profile') ? 'is-active' : '' }}">
+                    <span class="sc-mobile-sheet__link-main">
+                        <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                        <span>Profil Guru</span>
+                    </span>
+                </a>
+            </div>
+            <form action="{{ route('logout') }}" method="POST" class="sc-mobile-sheet__logout-form">
+                @csrf
+                <button type="submit" class="sc-btn-danger-outline duo-btn-block">
+                    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                    <span>Log Keluar</span>
+                </button>
+            </form>
+        </dialog>
+        <script>
+            (() => {
+                const dlg = document.getElementById('teacher-mobile-more-sheet');
+                if (!dlg || 'closedBy' in HTMLDialogElement.prototype) return;
+                let downOut = false;
+                const isOut = (e) => {
+                    const r = dlg.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                dlg.addEventListener('pointerdown', (e) => { downOut = isOut(e); });
+                dlg.addEventListener('pointerup', (e) => { if (downOut && isOut(e)) dlg.close(); });
+            })();
         </script>
 
     @elseif($shellMode === 'public')

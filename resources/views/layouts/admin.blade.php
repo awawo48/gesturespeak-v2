@@ -2,7 +2,10 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Portal pentadbir — Sign Cilik' }}</title>
 
@@ -22,6 +25,9 @@
 
     @if(file_exists(public_path('css/admin-figma-sync.css')))
         <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
+    @endif
+    @if(file_exists(public_path('css/mobile-responsive.css')))
+        <link rel="stylesheet" href="{{ asset('css/mobile-responsive.css') }}?v={{ filemtime(public_path('css/mobile-responsive.css')) }}">
     @endif
     @stack('styles')
 </head>
@@ -192,6 +198,32 @@
                 @yield('content')
             </main>
         </div>
+
+        <nav class="adm-bottom-tabs" aria-label="Navigasi bawah pentadbir">
+            <a href="{{ route('admin.dashboard') }}" class="adm-bottom-tab {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+                <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                <span>Utama</span>
+            </a>
+            <a href="{{ route('admin.signs') }}" class="adm-bottom-tab {{ request()->routeIs('admin.signs*') ? 'is-active' : '' }}">
+                <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>Katalog</span>
+            </a>
+            <a href="{{ route('admin.users') }}" class="adm-bottom-tab {{ request()->routeIs('admin.users*', 'admin.quota', 'admin.students*') ? 'is-active' : '' }}">
+                <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Akaun</span>
+                @if($pendingUsersTotalBadge > 0)
+                    <span class="adm-tab-badge">{{ $pendingUsersTotalBadge }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.reports') }}" class="adm-bottom-tab {{ request()->routeIs('admin.reports') ? 'is-active' : '' }}">
+                <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Laporan</span>
+            </a>
+            <a href="{{ route('admin.ai.studio') }}" class="adm-bottom-tab {{ request()->routeIs('admin.ai.*') ? 'is-active' : '' }}">
+                <svg class="adm-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span>Studio AI</span>
+            </a>
+        </nav>
     </div>
 
     @stack('scripts')

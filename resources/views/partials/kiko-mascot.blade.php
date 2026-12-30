@@ -356,40 +356,9 @@
         }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
         .kiko-widget {
-            left: 10px;
-            right: 10px;
-            bottom: 10px;
-            justify-content: flex-end;
-            gap: 8px;
-        }
-        body.duo-shell .kiko-widget {
-            bottom: calc(var(--duo-mobile-tab-h, 66px) + env(safe-area-inset-bottom, 0px) + 12px);
-        }
-        .kiko-bubble {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: calc(100vw - 98px);
-            padding: 0.6rem 0.75rem;
-            box-sizing: border-box;
-        }
-        .kiko-bubble-header {
-            gap: 6px;
-        }
-        .kiko-mini-btn {
-            width: 36px;
-            height: 36px;
-            font-size: 0.84rem;
-        }
-        .kiko-text {
-            font-size: 0.82rem;
-            line-height: 1.38;
-        }
-        .kiko-avatar-wrap {
-            width: 74px;
-            height: 68px;
-            flex-shrink: 0;
+            display: none;
         }
     }
 </style>

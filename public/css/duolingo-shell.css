@@ -98,10 +98,12 @@ body.duo-focused {
   box-shadow: 0 4px 0 var(--duo-green-lip);
 }
 
-.duo-btn-green:hover {
-  background: var(--duo-green-hover);
-  border-color: var(--duo-green-hover);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .duo-btn-green:hover {
+    background: var(--duo-green-hover);
+    border-color: var(--duo-green-hover);
+    color: #ffffff;
+  }
 }
 
 .duo-btn-green:active {
@@ -116,10 +118,12 @@ body.duo-focused {
   box-shadow: 0 4px 0 var(--duo-sky-lip);
 }
 
-.duo-btn-sky:hover {
-  background: var(--duo-sky-hover);
-  border-color: var(--duo-sky-hover);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .duo-btn-sky:hover {
+    background: var(--duo-sky-hover);
+    border-color: var(--duo-sky-hover);
+    color: #ffffff;
+  }
 }
 
 .duo-btn-sky:active {
@@ -134,10 +138,12 @@ body.duo-focused {
   box-shadow: 0 4px 0 var(--duo-border-strong);
 }
 
-.duo-btn-white:hover {
-  background: #f8fafc;
-  border-color: var(--duo-sky-border);
-  color: var(--duo-sky);
+@media (hover: hover) and (pointer: fine) {
+  .duo-btn-white:hover {
+    background: #f8fafc;
+    border-color: var(--duo-sky-border);
+    color: var(--duo-sky);
+  }
 }
 
 .duo-btn-white:active {
@@ -152,10 +158,12 @@ body.duo-focused {
   box-shadow: 0 4px 0 var(--duo-red-dark);
 }
 
-.duo-btn-danger:hover {
-  background: var(--duo-red-dark);
-  border-color: var(--duo-red-dark);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .duo-btn-danger:hover {
+    background: var(--duo-red-dark);
+    border-color: var(--duo-red-dark);
+    color: #ffffff;
+  }
 }
 
 .duo-btn-danger:active {
@@ -290,10 +298,12 @@ body.duo-focused .page-container {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.duo-sidebar__logout-subtle:hover {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #b91c1c;
+@media (hover: hover) and (pointer: fine) {
+  .duo-sidebar__logout-subtle:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
 }
 
 .duo-sidebar__logo-link {
@@ -363,9 +373,11 @@ body.duo-focused .page-container {
   letter-spacing: 0.05em;
 }
 
-.duo-nav-pill:hover {
-  background: #f8fafc;
-  color: var(--duo-ink);
+@media (hover: hover) and (pointer: fine) {
+  .duo-nav-pill:hover {
+    background: #f8fafc;
+    color: var(--duo-ink);
+  }
 }
 
 .duo-nav-pill.is-active {
@@ -520,10 +532,12 @@ body.duo-focused .page-container {
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
-.duo-mini-card__logout:hover {
-  border-color: var(--duo-red-border);
-  background: var(--duo-red-bg);
-  color: var(--duo-red-dark);
+@media (hover: hover) and (pointer: fine) {
+  .duo-mini-card__logout:hover {
+    border-color: var(--duo-red-border);
+    background: var(--duo-red-bg);
+    color: var(--duo-red-dark);
+  }
 }
 
 .duo-shell-content {
@@ -653,8 +667,10 @@ body.duo-public .page-container {
   font-weight: 800;
 }
 
-.duo-public-footer__links a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .duo-public-footer__links a:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ============================================================
@@ -1111,8 +1127,10 @@ body.duo-public .page-container {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.duo-auth-tab:hover {
-  color: var(--duo-ink);
+@media (hover: hover) and (pointer: fine) {
+  .duo-auth-tab:hover {
+    color: var(--duo-ink);
+  }
 }
 
 .duo-auth-tab.is-active {
@@ -1218,8 +1236,10 @@ body.duo-public .page-container {
   font-weight: 900;
 }
 
-.duo-auth-footer-link a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .duo-auth-footer-link a:hover {
+    text-decoration: underline;
+  }
 }
 
 .duo-demo-strip {
@@ -1268,8 +1288,10 @@ body.duo-public .page-container {
   color: var(--duo-muted);
 }
 
-.duo-back-link:hover {
-  color: var(--duo-sky);
+@media (hover: hover) and (pointer: fine) {
+  .duo-back-link:hover {
+    color: var(--duo-sky);
+  }
 }
 
 /* ============================================================

@@ -3,7 +3,9 @@
 @section('content')
 @php
     $tExercise = $teacherExercise ?? null;
-    $assignedCat = $student->assignedCategory;
+    $assignedCat = ($student->assignedCategory && $student->assignedCategory->is_active)
+        ? $student->assignedCategory
+        : null;
     $firstCat = $categories->first();
 
     $assignedCatStats = $assignedCat
@@ -114,7 +116,7 @@
 
             <section id="modul-pembelajaran" class="duo-path-section" aria-label="Laluan Unit Pembelajaran BIM">
                 <div class="module-grid duo-path-units">
-                    @foreach($categories as $unitIdx => $cat)
+                    @forelse($categories as $unitIdx => $cat)
                         @php
                             $unitNum = $unitIdx + 1;
                             $isAssigned = (int) $student->assigned_category_id === (int) $cat->id;
@@ -311,7 +313,11 @@
                                 @endif
                             </div>
                         </section>
-                    @endforeach
+                    @empty
+                        <div class="duo-winding-empty">
+                            <p>Modul pembelajaran sedang disediakan oleh cikgu. Sila kembali sebentar lagi.</p>
+                        </div>
+                    @endforelse
 
                     @if(! $kikoPlacedOnPath)
                         <div class="duo-kiko-fallback-card">

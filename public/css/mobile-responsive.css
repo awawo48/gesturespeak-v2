@@ -1,0 +1,859 @@
+/* ============================================================
+   Sign Cilik — Mobile-Native Platform & 390px Responsive Layout
+   Synced with Figma "Sign Cilik — Mobile Lengkap (390px)" (354:2)
+   and docs/UI-RULEBOOK.md
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Native Mobile Platform Baseline & Browser Surfaces
+   ------------------------------------------------------------ */
+::selection {
+  background: #bae6fd;
+  color: #0f2942;
+}
+
+input,
+textarea {
+  caret-color: #0369a1;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
+
+body {
+  overscroll-behavior-x: none;
+}
+
+button,
+a,
+[role="button"],
+.duo-bottom-tab,
+.adm-bottom-tab,
+.duo-nav-pill,
+.sc-child-pill,
+.sc-quick-tag-btn,
+.qgd-option-card,
+.qgd-spell-tile,
+.qgd-match-card,
+.qgd-match-word {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.duo-bottom-tab,
+.adm-bottom-tab,
+.duo-auth-tab,
+.sc-child-pill,
+.sc-quick-tag-btn,
+.qgd-option-card,
+.qgd-spell-tile,
+.qgd-match-card,
+.qgd-match-word,
+.cam-tool-btn,
+.seg-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Prevent scroll chaining inside drawers, modals & horizontal strips */
+.duo-sidebar,
+.adm-sidebar,
+.sc-mobile-sheet,
+.sc-modal-card,
+.adm-card-flush,
+.adm-duo-table-wrap,
+.sc-table-wrap,
+.mode-tablist {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Coarse pointers (phones & tablets): prevent iOS input zoom & guarantee >= 44px touch targets */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  .duo-mobile-bar__logout,
+  .duo-bottom-tab,
+  .adm-bottom-tab,
+  .duo-topbar__login,
+  .cam-tool-btn,
+  .seg-btn,
+  .cam-select-compact,
+  .pin-toggle-btn,
+  .password-toggle-btn {
+    min-height: 44px;
+  }
+
+  .duo-mobile-bar__logout {
+    min-width: 44px;
+  }
+}
+
+/* ------------------------------------------------------------
+   2. Parent Quota Pill, Tab Badges, Teacher Bottom Sheet & Admin Bottom Bar
+   ------------------------------------------------------------ */
+.duo-mobile-quota-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.duo-bottom-tab {
+  position: relative;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 120ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.duo-bottom-tab:active,
+.adm-bottom-tab:active {
+  transform: scale(0.95);
+}
+
+.duo-tab-badge,
+.adm-tab-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 20px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.duo-tab-badge--red,
+.adm-tab-badge {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+}
+
+.duo-tab-badge--amber {
+  background: #fef9c3;
+  color: #92400e;
+  border: 1.5px solid #eab308;
+}
+
+/* Teacher "Lagi" Native Bottom Sheet (<dialog>) */
+.sc-mobile-sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  border-top: 2px solid #cbd5e1;
+  border-radius: 22px 22px 0 0;
+  background: #fffdf7;
+  color: #16324f;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 30px rgba(15, 41, 66, 0.22);
+}
+
+.sc-mobile-sheet[open] {
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), opacity 180ms ease;
+}
+
+@starting-style {
+  .sc-mobile-sheet[open] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-mobile-sheet[open] {
+    transition: opacity 160ms ease;
+  }
+  @starting-style {
+    .sc-mobile-sheet[open] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+.sc-mobile-sheet::backdrop {
+  background: rgba(15, 41, 66, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.sc-mobile-sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 0 auto 12px;
+}
+
+.sc-mobile-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sc-mobile-sheet__title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: #0f2942;
+}
+
+.sc-mobile-sheet__close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 1.3rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sc-mobile-sheet__links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-mobile-sheet__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  color: #16324f;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.sc-mobile-sheet__link.is-active {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+.sc-mobile-sheet__link-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sc-mobile-sheet__logout-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px solid #e2e8f0;
+}
+
+/* Admin Mobile Bottom Navigation Bar (hidden on desktop) */
+.adm-bottom-tabs {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   3. Shell Chrome Safe-Area Insets (<= 960px Admin, <= 900px App)
+   ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .duo-learn-layout,
+  .duo-guide-layout,
+  .duo-session-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .duo-learn-rail,
+  .duo-guide-rail {
+    position: static;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .adm-body .adm-mobile-bar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  .adm-body .adm-content {
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .adm-body .adm-bottom-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 68px;
+    background: #ffffff;
+    border-top: 2px solid #e2e8f0;
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    z-index: 50;
+  }
+
+  .adm-body .adm-bottom-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    color: #475569;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-decoration: none;
+    line-height: 1.1;
+    text-align: center;
+    transition: transform 120ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .adm-body .adm-bottom-tab .adm-nav-icon {
+    width: 19px;
+    height: 19px;
+    color: inherit;
+  }
+
+  .adm-body .adm-bottom-tab.is-active {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    color: #0369a1;
+    font-weight: 900;
+  }
+}
+
+@media (max-width: 900px) {
+  .duo-mobile-bar {
+    height: calc(var(--duo-mobile-top-h) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px));
+  }
+
+  .duo-shell-content {
+    padding-top: calc(var(--duo-mobile-top-h) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--duo-mobile-tab-h) + 20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Hide duplicate desktop streak/XP counters on mobile (shown in .duo-mobile-bar) */
+  .duo-learn-rail .duo-bare-stats,
+  .duo-guide-rail .duo-bare-stats {
+    display: none;
+  }
+
+  /* Keep SAMBUNG CTA pinned above mobile bottom tab bar */
+  .duo-mobile-continue-wrap {
+    position: sticky;
+    bottom: calc(var(--duo-mobile-tab-h, 72px) + 10px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    padding-top: 8px;
+  }
+}
+
+/* ------------------------------------------------------------
+   4. Public Home & Auth Mobile Layout (<= 600px / 390px)
+   ------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .duo-topbar {
+    min-height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .duo-topbar__inner {
+    padding: 8px 14px;
+  }
+
+  .duo-topbar__logo {
+    height: 34px;
+  }
+
+  .duo-topbar__login {
+    padding: 0 14px;
+    font-size: 0.78rem;
+  }
+
+  body.duo-public .page-container {
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .duo-hero-visual {
+    min-height: 288px;
+  }
+
+  .duo-hero-orbit-ring {
+    width: 252px;
+    height: 252px;
+  }
+
+  .duo-hero-halo {
+    width: 176px;
+    height: 176px;
+  }
+
+  .duo-hero-kiko {
+    width: 132px;
+    height: 120px;
+  }
+
+  .duo-hero-bubble {
+    top: -4px;
+    right: 4px;
+    font-size: 0.8rem;
+    padding: 5px 11px;
+  }
+
+  .duo-hero-orbit-av {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .duo-hero-orbit-av img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .duo-hero-orbit-av--adam { top: 8px; left: -4px; }
+  .duo-hero-orbit-av--aisyah { top: 100px; left: -14px; }
+  .duo-hero-orbit-av--mei { bottom: 16px; left: -4px; }
+  .duo-hero-orbit-av--kavya { top: 40px; right: -10px; }
+  .duo-hero-orbit-av--elvin { top: 130px; right: -14px; }
+  .duo-hero-orbit-av--elena { bottom: 8px; right: 2px; }
+
+  .duo-hero-title {
+    font-size: clamp(1.55rem, 6vw, 2rem);
+  }
+
+  .duo-auth-tabs {
+    gap: 8px;
+  }
+
+  .duo-auth-tab {
+    min-height: 46px;
+    font-size: 0.84rem;
+    padding: 8px 10px;
+  }
+
+  .duo-demo-strip--row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}
+
+/* ------------------------------------------------------------
+   5. Student, Quiz, Arcade, Guardian & Admin 390px Polish (<= 640px)
+   ------------------------------------------------------------ */
+@media (max-width: 680px) {
+  /* Portal Murid — Unit Banner & Winding Path Mobile Sync */
+  .duo-unit-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .duo-unit-banner__right {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .duo-unit-guide-btn {
+    width: auto;
+    min-block-size: 40px;
+    padding: 0 12px;
+    font-size: 0.76rem;
+  }
+
+  .duo-winding-stage {
+    overflow-x: clip;
+    padding: 18px 12px 22px;
+  }
+
+  .duo-stone-anchor {
+    transform: translateX(calc(var(--stone-x, 0px) * 0.34));
+  }
+
+  .duo-path-dot {
+    transform: translateX(calc(var(--stone-x, 0px) * 0.25));
+  }
+
+  .duo-path-kiko {
+    display: block;
+    width: 74px;
+  }
+
+  .duo-path-kiko--right {
+    left: calc(100% + 14px);
+  }
+
+  .duo-path-kiko--left {
+    right: calc(100% + 14px);
+  }
+
+  .duo-path-kiko__img {
+    width: 72px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Student Portal — Profile, Missions, Guidebook & Camera Practice */
+  .duo-monthly-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .duo-monthly-banner__art {
+    width: 68px;
+    height: 68px;
+  }
+
+  .duo-monthly-banner__kiko {
+    width: 54px;
+    height: auto;
+  }
+
+  .duo-mission-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .duo-mission-card__icon,
+  .duo-mission-reward {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .duo-mission-card__top {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .duo-arcade-feature-card .duo-btn-gold {
+    width: 100%;
+  }
+
+  .duo-profile-banner {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .duo-profile-banner__left {
+    gap: 12px;
+  }
+
+  .duo-profile-banner__avatar-box {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+  }
+
+  .duo-profile-banner__avatar-img {
+    width: 56px;
+  }
+
+  .duo-profile-banner__cta {
+    width: 100%;
+  }
+
+  .duo-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .duo-stat-card {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .duo-stat-card__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .duo-stat-card__val {
+    font-size: 1.2rem;
+  }
+
+  .duo-stat-card__lbl {
+    font-size: 0.74rem;
+  }
+
+  .duo-achievement-row {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .duo-achievement-row__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .duo-guide-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .duo-guide-banner {
+    padding: 16px;
+  }
+
+  .duo-guide-banner__icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+  }
+
+  .duo-guide-sign-card {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .duo-guide-audio-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  body.duo-focused .page-container {
+    padding: 12px 14px 28px;
+  }
+
+  .duo-session-page {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .duo-sign-card,
+  .duo-camera-studio {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .duo-sign-media {
+    max-height: 185px;
+  }
+
+  .duo-session-heading-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .duo-camera-studio__head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .duo-camera-viewfinder {
+    min-height: 260px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .duo-session-footer {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .duo-complete-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .duo-metric-box__body {
+    padding: 14px 8px;
+    font-size: 1.3rem;
+  }
+
+  .duo-complete-footer {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Quizzes & Arcade (2x2 Choice Cards & 3-Up Result Metrics matching Figma) */
+  .qgd-options-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .qgd-stat-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .qgd-arcade-shell #bubble-stage-canvas {
+    height: 320px;
+    min-height: 280px;
+  }
+
+  .qgd-stage-shell,
+  .qgd-quiz-card {
+    min-width: 0;
+  }
+
+  /* Guardian (Parent & Teacher) 2x2 KPIs & Overflow Fixes */
+  .sc-parent-kpi-4,
+  .sc-kpi-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sc-parent-kpi {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .sc-parent-kpi__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+  }
+
+  .sc-child-pin-strip__prog {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .sc-portal-header__actions {
+    width: 100%;
+  }
+
+  .sc-portal-header__actions > * {
+    flex: 1 1 auto;
+  }
+
+  .sc-recipient-bar,
+  .sc-slip-summary-bar,
+  .sc-history-row {
+    flex-wrap: wrap;
+  }
+
+  .sc-table-wrap,
+  .sc-table-card {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sc-vchart {
+    gap: 4px;
+  }
+
+  .sc-parent-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .sc-parent-head {
+    gap: 10px;
+  }
+
+  /* Admin & AI Studio 2x2 KPIs & Viewport Fit */
+  .adm-body .dash-metrics,
+  .adm-body .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .adm-body .adm-duo-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .adm-body .adm-quota-box__row {
+    flex-wrap: wrap;
+  }
+
+  .adm-body .adm-quota-input {
+    flex: 1 1 100px;
+    width: auto;
+  }
+
+  .adm-body .console-tabs-bar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .adm-body .console-body {
+    padding: 12px;
+  }
+
+  .adm-body .mode-tablist {
+    gap: 14px;
+    scroll-snap-type: x proximity;
+  }
+
+  .adm-body .mode-tab-btn {
+    scroll-snap-align: start;
+  }
+
+  .adm-body .cam-select-compact {
+    max-width: 100%;
+    flex: 1 1 160px;
+  }
+
+  .adm-body .studio-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 240px;
+  }
+
+  .adm-body .hud-live-test {
+    right: 12px;
+  }
+}
+
+/* Ultra-narrow screens (<= 350px) */
+@media (max-width: 350px) {
+  .duo-stat-grid,
+  .duo-complete-metrics,
+  .qgd-options-grid,
+  .qgd-stat-trio,
+  .sc-parent-kpi-4,
+  .sc-kpi-grid--4,
+  .adm-body .dash-metrics,
+  .adm-body .adm-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
