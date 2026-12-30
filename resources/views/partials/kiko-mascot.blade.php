@@ -107,7 +107,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        flex-wrap: wrap;
+        gap: 0.4rem;
         margin-bottom: 0.35rem;
     }
 
@@ -118,12 +119,16 @@
         font-size: 0.78rem;
         font-weight: 800;
         color: #166891;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .kiko-bubble-actions {
         display: flex;
         align-items: center;
         gap: 0.3rem;
+        margin-left: auto;
+        flex-shrink: 0;
     }
 
     .kiko-mini-btn {
@@ -266,16 +271,18 @@
     .kiko-peek-dot {
         display: none;
         position: absolute;
-        top: 0;
-        right: 2px;
-        z-index: 2;
+        top: -20px;
+        right: 0;
+        z-index: 3;
         background: #d63031;
         color: #ffffff;
         font-family: var(--font-pixel, 'CutePixel', monospace);
-        font-size: 0.78rem;
-        padding: 0.1rem 0.45rem;
+        font-size: 0.72rem;
+        line-height: 1.2;
+        padding: 0.1rem 0.42rem;
         border-radius: 6px;
         border: 2px solid #16324f;
+        pointer-events: none;
     }
 
     .kiko-widget.minimized .kiko-peek-dot { display: inline-block; }
@@ -343,11 +350,47 @@
         display: none;
     }
 
+    @media (max-width: 900px) {
+        body.duo-shell .kiko-widget {
+            bottom: calc(var(--duo-mobile-tab-h, 66px) + env(safe-area-inset-bottom, 0px) + 12px);
+        }
+    }
+
     @media (max-width: 640px) {
-        .kiko-widget { right: 10px; bottom: 10px; }
-        .kiko-bubble { max-width: 210px; padding: 0.65rem 0.8rem; }
-        .kiko-text { font-size: 0.82rem; }
-        .kiko-avatar-wrap { width: 104px; height: 96px; }
+        .kiko-widget {
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        body.duo-shell .kiko-widget {
+            bottom: calc(var(--duo-mobile-tab-h, 66px) + env(safe-area-inset-bottom, 0px) + 12px);
+        }
+        .kiko-bubble {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: calc(100vw - 98px);
+            padding: 0.6rem 0.75rem;
+            box-sizing: border-box;
+        }
+        .kiko-bubble-header {
+            gap: 6px;
+        }
+        .kiko-mini-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 0.84rem;
+        }
+        .kiko-text {
+            font-size: 0.82rem;
+            line-height: 1.38;
+        }
+        .kiko-avatar-wrap {
+            width: 74px;
+            height: 68px;
+            flex-shrink: 0;
+        }
     }
 </style>
 
@@ -454,7 +497,9 @@
         }
 
         try {
-            if (sessionStorage.getItem('gs_kiko_min') === '1') {
+            const savedMin = sessionStorage.getItem('gs_kiko_min');
+            const defaultMobileMin = window.matchMedia('(max-width: 640px)').matches;
+            if (savedMin === '1' || (savedMin === null && defaultMobileMin)) {
                 widget.classList.add('minimized');
             }
         } catch {}
@@ -498,6 +543,7 @@
         function setSpeakingUi(active) {
             widget.classList.toggle('is-speaking', active);
             btnSpeak?.classList.toggle('is-active', active);
+            window.SignCilikAudio?.duckBgm?.(active);
             syncSprite();
         }
 
@@ -511,10 +557,12 @@
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(clean);
             utter.lang = 'ms-MY';
-            utter.rate = 0.96;
-            utter.pitch = 1.25;
+            utter.rate = 0.92;
+            utter.pitch = 1.0;
             const voices = window.speechSynthesis.getVoices();
-            const myVoice = voices.find(v => v.lang.startsWith('ms') || v.lang.startsWith('id') || v.lang.includes('Malay'));
+            const myVoice = voices.find(v => (v.lang || '').toLowerCase() === 'ms-my')
+                || voices.find(v => (v.lang || '').toLowerCase().startsWith('ms'))
+                || voices.find(v => /malay(?!.*indones)/i.test(v.name || ''));
             if (myVoice) utter.voice = myVoice;
             utter.onstart = () => setSpeakingUi(true);
             utter.onend = () => setSpeakingUi(false);
@@ -524,8 +572,18 @@
 
         let speakReqId = 0;
 
-        function speakKiko(text) {
+        window.addEventListener('sc:audio-change', (e) => {
+            if (e?.detail?.muted) {
+                try { kikoAudio.pause(); } catch {}
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setSpeakingUi(false);
+            }
+        });
+
+        function speakKiko(text, opts = {}) {
             if (!text) return;
+            const isManual = Boolean(opts && opts.manual);
+            if (!isManual && window.SignCilikAudio?.isMuted()) return;
             const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '').trim();
             if (!clean) return;
 
@@ -544,7 +602,7 @@
             try { kikoAudio.pause(); } catch {}
 
             setSpeakingUi(true);
-            const url = `${ttsBaseUrl}?text=${encodeURIComponent(clean)}`;
+            const url = `${ttsBaseUrl}?text=${encodeURIComponent(clean)}&v=my2`;
             kikoAudio.onerror = triggerFallback;
             kikoAudio.src = url;
 
@@ -568,6 +626,12 @@
             const hubQuote = document.getElementById('hub-kiko-quote');
             if (hubQuote) {
                 hubQuote.textContent = message;
+                const hubBubble = document.getElementById('hub-kiko-bubble');
+                if (hubBubble) {
+                    hubBubble.classList.remove('is-popping');
+                    void hubBubble.offsetWidth;
+                    hubBubble.classList.add('is-popping');
+                }
             }
 
             if (rewardPill) {
@@ -641,7 +705,7 @@
 
         btnSpeak?.addEventListener('click', e => {
             e.stopPropagation();
-            speakKiko(textEl.textContent);
+            speakKiko(textEl.textContent, { manual: true });
             spawnParticles(COLORS.spark, 5);
         });
 

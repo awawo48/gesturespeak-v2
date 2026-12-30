@@ -8,10 +8,12 @@
             <p class="adm-duo-head__sub">Penguasaan merentas unit BIM, kadar siap kuiz, dan papan pendahulu kelas terbaik.</p>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 10px;" class="no-print">
-            <span class="adm-duo-pill adm-duo-pill--slate">
-                <i class="fa-regular fa-calendar" aria-hidden="true"></i> 30 Hari Terkini
-            </span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;" class="no-print">
+            <nav class="adm-filter-pills" aria-label="Tapis tempoh laporan">
+                <a href="{{ route('admin.reports', ['range' => '7d']) }}" class="adm-filter-pill {{ ($range ?? '30d') === '7d' ? 'active' : '' }}" @if(($range ?? '30d') === '7d') aria-current="page" @endif>7 Hari</a>
+                <a href="{{ route('admin.reports', ['range' => '30d']) }}" class="adm-filter-pill {{ ($range ?? '30d') === '30d' ? 'active' : '' }}" @if(($range ?? '30d') === '30d') aria-current="page" @endif>30 Hari</a>
+                <a href="{{ route('admin.reports', ['range' => 'all']) }}" class="adm-filter-pill {{ ($range ?? '30d') === 'all' ? 'active' : '' }}" @if(($range ?? '30d') === 'all') aria-current="page" @endif>Semua</a>
+            </nav>
             <button type="button" onclick="window.print()" class="adm-duo-btn-sky">
                 <i class="fa-solid fa-download" aria-hidden="true"></i> MUAT TURUN PDF
             </button>
@@ -91,7 +93,7 @@
                 <h2 id="top-classes-heading" class="adm-duo-card__title">
                     <x-sc-icon name="trofi" :size="20" /> Kelas Terbaik
                 </h2>
-                <span class="adm-duo-pill adm-duo-pill--amber">Minggu Ini</span>
+                <span class="adm-duo-pill adm-duo-pill--amber">Papan Pendahulu</span>
             </div>
 
             <div class="adm-class-list">
@@ -115,9 +117,12 @@
 
     {{-- Prestasi Mengikut Format Penilaian (Figma Admin 04 · 222:245) --}}
     <section class="adm-duo-card" aria-labelledby="format-perf-heading">
-        <div>
-            <h2 id="format-perf-heading" class="adm-duo-card__title">Prestasi Mengikut Jenis Cabaran Kuiz &amp; Arked</h2>
-            <p class="adm-duo-card__sub">Ringkasan jumlah cubaan merentas 3 format penilaian utama sistem Sign Cilik</p>
+        <div class="adm-duo-card__head">
+            <div>
+                <h2 id="format-perf-heading" class="adm-duo-card__title">Pecahan Mengikut Jenis Penilaian &amp; Arked</h2>
+                <p class="adm-duo-card__sub">Agihan penyertaan merentas 3 format utama ({{ $rangeLabel ?? '30 Hari Terkini' }})</p>
+            </div>
+            <span class="adm-duo-pill adm-duo-pill--slate">{{ number_format($totalSessions + $totalExercises + $totalGames) }} jumlah sesi</span>
         </div>
 
         <div class="adm-duo-kpi-3">
@@ -126,10 +131,10 @@
                     <x-sc-icon name="kamera-ai" :size="30" />
                     <div>
                         <strong>Kuiz Unit &amp; Kamera AI</strong>
-                        <div class="adm-duo-card__sub">{{ number_format($totalSessions) }} cubaan selesai</div>
+                        <div class="adm-duo-card__sub">{{ $quizSharePct ?? 0 }}% bahagian &middot; {{ number_format($passedCount ?? 0) }} lulus</div>
                     </div>
                 </div>
-                <span class="adm-duo-pill adm-duo-pill--green">Purata {{ $avgQuizScore }}%</span>
+                <span class="adm-duo-pill adm-duo-pill--green">Mod Kuiz</span>
             </div>
 
             <div class="adm-format-card">
@@ -137,7 +142,7 @@
                     <x-sc-icon name="ucapan" :size="30" />
                     <div>
                         <strong>Latihan Khas Cikgu</strong>
-                        <div class="adm-duo-card__sub">{{ number_format($totalExercises) }} cubaan selesai</div>
+                        <div class="adm-duo-card__sub">{{ number_format($totalExercises) }} cubaan ({{ $exerciseSharePct ?? 0 }}%)</div>
                     </div>
                 </div>
                 <span class="adm-duo-pill adm-duo-pill--sky">Mod Sekolah</span>
@@ -148,7 +153,7 @@
                     <x-sc-icon name="permainan" :size="30" />
                     <div>
                         <strong>Penembak Buih Bintang</strong>
-                        <div class="adm-duo-card__sub">{{ number_format($totalGames) }} pusingan arked</div>
+                        <div class="adm-duo-card__sub">{{ number_format($totalGames) }} pusingan ({{ $gameSharePct ?? 0 }}%)</div>
                     </div>
                 </div>
                 <span class="adm-duo-pill adm-duo-pill--amber">Bonus XP</span>

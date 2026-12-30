@@ -7,7 +7,7 @@
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Senarai Tugasan
         </a>
         <div class="sc-portal-header__title-row" style="margin-top: 6px;">
-            <x-sc-icon name="buku" :size="30" />
+            <x-sc-icon name="tugasan" :size="30" />
             <h1 class="sc-portal-header__title">Cipta Latihan Baharu</h1>
         </div>
         <p class="sc-portal-header__subtitle">
@@ -15,12 +15,6 @@
         </p>
     </div>
 </header>
-
-@if($errors->any())
-    <div class="sc-duo-card" style="border-color: var(--sc-danger); background: var(--sc-danger-soft); margin-bottom: 16px; color: var(--sc-danger-dark);">
-        @foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach
-    </div>
-@endif
 
 @php
     $oldSignIds = array_map('intval', old('sign_ids', []));

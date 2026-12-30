@@ -19,17 +19,53 @@
         @if($selectedChild)
             <div class="sc-report-filters">
                 @if($children->count() > 1)
-                    <form method="GET" action="{{ route('guardian.reports') }}" class="sc-report-child-form">
-                        <input type="hidden" name="range" value="{{ $range }}">
-                        <label for="report-child-select" class="visually-hidden">Pilih Anak</label>
-                        <select id="report-child-select" name="child" class="sc-report-child-select" onchange="this.form.submit()">
-                            @foreach($children as $ch)
-                                <option value="{{ $ch->id }}" {{ (int) $ch->id === (int) $selectedChild->id ? 'selected' : '' }}>
-                                    {{ $ch->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </form>
+                    <div class="sc-child-picker no-print" id="sc-child-picker">
+                        <button
+                            type="button"
+                            id="sc-child-picker-trigger"
+                            class="sc-child-picker__trigger"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            aria-controls="sc-child-picker-menu"
+                        >
+                            <x-sc-avatar :student="$selectedChild" :size="24" />
+                            <span class="sc-child-picker__name">{{ $selectedChild->name }}</span>
+                            <i class="fa-solid fa-chevron-down sc-child-picker__chev" aria-hidden="true"></i>
+                        </button>
+
+                        <div id="sc-child-picker-backdrop" class="sc-child-picker__backdrop" hidden></div>
+
+                        <div id="sc-child-picker-menu" class="sc-child-picker__menu" role="listbox" aria-label="Pilih Profil Anak" hidden>
+                            <div class="sc-child-picker__head">
+                                <span>Pilih Profil Anak</span>
+                                <button type="button" id="sc-child-picker-close" class="sc-child-picker__close" aria-label="Tutup pilihan anak">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="sc-child-picker__list">
+                                @foreach($children as $ch)
+                                    @php $isPicked = (int) $ch->id === (int) $selectedChild->id; @endphp
+                                    <a
+                                        href="{{ route('guardian.reports', ['child' => $ch->id, 'range' => $range]) }}"
+                                        class="sc-child-picker__item {{ $isPicked ? 'is-selected' : '' }}"
+                                        role="option"
+                                        aria-selected="{{ $isPicked ? 'true' : 'false' }}"
+                                    >
+                                        <x-sc-avatar :student="$ch" :size="32" />
+                                        <span class="sc-child-picker__meta">
+                                            <strong>{{ $ch->name }}</strong>
+                                            <span>{{ $ch->student_code }}</span>
+                                        </span>
+                                        @if($isPicked)
+                                            <span class="sc-child-picker__check" aria-hidden="true">
+                                                <i class="fa-solid fa-check"></i>
+                                            </span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
                 @else
                     <span class="sc-report-child-chip">
                         <x-sc-avatar :student="$selectedChild" :size="24" />
@@ -67,7 +103,7 @@
                     <div class="sc-parent-kpi__lbl">Masa Belajar ({{ $range }} Hari)</div>
                     <div class="sc-parent-kpi__val">{{ $totalMinutes }} Minit</div>
                     <div class="sc-parent-kpi__note sc-parent-kpi__note--green">
-                        Purata {{ max(1, (int) round($totalMinutes / 7)) }} minit sehari
+                        Purata {{ max(1, (int) round($totalMinutes / $range)) }} minit sehari
                     </div>
                 </div>
             </article>
@@ -87,7 +123,7 @@
 
             <article class="sc-parent-kpi">
                 <span class="sc-parent-kpi__icon sc-parent-kpi__icon--green" aria-hidden="true">
-                    <x-sc-icon name="trofi" :size="24" />
+                    <x-sc-icon name="laporan" :size="24" />
                 </span>
                 <div>
                     <div class="sc-parent-kpi__lbl">Purata Ketepatan Kuiz</div>
@@ -140,9 +176,9 @@
                 <section class="sc-parent-card" aria-labelledby="weekly-minutes-heading">
                     <div class="sc-parent-card__head">
                         <div>
-                            <h2 id="weekly-minutes-heading" class="sc-parent-card__title">Masa Belajar Mingguan (Minit)</h2>
+                            <h2 id="weekly-minutes-heading" class="sc-parent-card__title">{{ $range === 30 ? 'Masa Belajar 30 Hari (Minit)' : 'Masa Belajar Mingguan (Minit)' }}</h2>
                             <p class="sc-parent-card__sub">
-                                Purata {{ max(1, (int) round($totalMinutes / 7)) }} minit sehari &middot; Konsisten {{ $selectedChild->streak_days }} hari berturut
+                                Purata {{ max(1, (int) round($totalMinutes / $range)) }} minit sehari &middot; Konsisten {{ $selectedChild->streak_days }} hari berturut
                             </p>
                         </div>
                         <span class="duo-pill-sky">{{ $totalMinutes }} MINIT</span>
@@ -287,17 +323,9 @@
                 @else
                     <div class="sc-history-list">
                         @foreach($gameAttempts->take(8) as $ga)
-                            @php
-                                $stageName = match ($ga->stage) {
-                                    'huruf' => 'Tahap 1: Huruf Pantas',
-                                    'nombor' => 'Tahap 2: Nombor Bintang',
-                                    'campuran' => 'Tahap 3: Campuran BIM',
-                                    default => ucfirst((string) $ga->stage),
-                                };
-                            @endphp
                             <div class="sc-history-row">
                                 <div>
-                                    <strong>{{ $stageName }}</strong>
+                                    <strong>{{ $ga->stageLabel() }}</strong>
                                     <span>{{ $ga->created_at?->format('d M Y') }} &middot; Kombo {{ $ga->max_combo }}x</span>
                                 </div>
                                 <div class="sc-history-row__right">
@@ -312,4 +340,198 @@
         </div>
     @endif
 </div>
+
+@push('styles')
+<style>
+    .sc-child-picker {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .sc-child-picker__trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 44px;
+        padding: 6px 14px 6px 10px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 2px solid #38bdf8;
+        box-shadow: 0 3px 0 #bae6fd;
+        color: #0f2942;
+        font-weight: 800;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .sc-child-picker__trigger:hover {
+        background: #f0f9ff;
+    }
+
+    .sc-child-picker__trigger[aria-expanded="true"] .sc-child-picker__chev {
+        transform: rotate(180deg);
+    }
+
+    .sc-child-picker__chev {
+        font-size: 0.72rem;
+        color: #0369a1;
+        transition: transform 0.18s ease;
+    }
+
+    .sc-child-picker__backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        background: rgba(15, 41, 66, 0.45);
+        backdrop-filter: blur(2px);
+    }
+
+    .sc-child-picker__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 220;
+        min-width: 260px;
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        border-radius: 18px;
+        box-shadow: 0 6px 0 #cbd5e1, 0 14px 32px rgba(15, 41, 66, 0.18);
+        overflow: hidden;
+    }
+
+    .sc-child-picker__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+        font-family: var(--font-pixel, var(--font-main));
+        font-size: 0.95rem;
+        color: #0f2942;
+    }
+
+    .sc-child-picker__close {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 2px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f2942;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .sc-child-picker__list {
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        gap: 6px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .sc-child-picker__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: 52px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        background: #ffffff;
+        color: #0f2942;
+        text-decoration: none;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sc-child-picker__item:hover {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+    }
+
+    .sc-child-picker__item.is-selected {
+        background: #e0f2fe;
+        border-color: #38bdf8;
+    }
+
+    .sc-child-picker__meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .sc-child-picker__meta strong {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: #0f2942;
+        line-height: 1.2;
+    }
+
+    .sc-child-picker__meta span {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    .sc-child-picker__check {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: #15803d;
+        color: #ffffff;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+        .sc-child-picker__menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100vw - 32px);
+            max-width: 360px;
+        }
+
+        .sc-child-picker__close {
+            width: 44px;
+            height: 44px;
+        }
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    (function () {
+        const trigger = document.getElementById('sc-child-picker-trigger');
+        const menu = document.getElementById('sc-child-picker-menu');
+        const backdrop = document.getElementById('sc-child-picker-backdrop');
+        const closeBtn = document.getElementById('sc-child-picker-close');
+        if (!trigger || !menu || !backdrop) return;
+
+        function setOpen(open) {
+            menu.hidden = !open;
+            backdrop.hidden = !open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (!open) trigger.focus();
+        }
+
+        trigger.addEventListener('click', () => setOpen(menu.hidden));
+        closeBtn?.addEventListener('click', () => setOpen(false));
+        backdrop.addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+        });
+    })();
+</script>
+@endpush
 @endsection

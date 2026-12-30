@@ -34,14 +34,49 @@ class Sign extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public static function normKey(string $value): string
+    {
+        return strtoupper((string) preg_replace('/\s+/', '_', trim($value)));
+    }
+
     /**
-     * Build a fast lookup index of labels ready for strict camera quiz recognition,
+     * Build a fast lookup index of labels ready for camera recognition,
      * separated by static (KNN / geometry) and dynamic (DTW / step sequence / J-Z tracker).
+     *
+     * When $strictFeatures is true (arcade game mode), validates raw feature vector shapes
+     * (static: 63/78 floats; sequence: >=8 frames) and excludes step-only/J-Z built-ins.
      *
      * @return array{static: array<string, true>, dynamic: array<string, true>}
      */
-    public static function cameraReadyIndex(): array
+    public static function cameraReadyIndex(bool $strictFeatures = false): array
     {
+        if ($strictFeatures) {
+            $validStatic = array_fill_keys(self::BUILTIN_STATIC_CAMERA_LABELS, true);
+            $validSequence = [];
+
+            GestureSample::select(['id', 'label', 'sample_type', 'features'])
+                ->whereIn('sample_type', ['static', 'sequence'])
+                ->chunkById(500, function ($rows) use (&$validStatic, &$validSequence) {
+                    foreach ($rows as $row) {
+                        $key = self::normKey((string) $row->label);
+                        $feat = $row->features;
+                        if ($key === '' || ! is_array($feat)) {
+                            continue;
+                        }
+                        if ($row->sample_type === 'static' && in_array(count($feat), [63, 78], true)) {
+                            $validStatic[$key] = true;
+                        } elseif ($row->sample_type === 'sequence' && count($feat) >= 8) {
+                            $validSequence[$key] = true;
+                        }
+                    }
+                });
+
+            return [
+                'static' => $validStatic,
+                'dynamic' => $validSequence,
+            ];
+        }
+
         $staticLabels = GestureSample::query()
             ->where('sample_type', 'static')
             ->distinct()

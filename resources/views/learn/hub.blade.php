@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $tExercise = $teacherExercise ?? $student->teacherExercises()->first();
+    $tExercise = $teacherExercise ?? null;
     $assignedCat = $student->assignedCategory;
     $firstCat = $categories->first();
 
@@ -46,16 +46,9 @@
 
     $totalDone = (int) $categories->sum('done');
 
-    // Load all signs & student progress in 2 lightweight queries for the winding Duolingo path
-    $categoryIds = $categories->pluck('id');
-    $signsByCategory = $categoryIds->isNotEmpty()
-        ? \App\Models\Sign::whereIn('category_id', $categoryIds)
-            ->orderBy('sort_order')
-            ->get()
-            ->groupBy('category_id')
-        : collect();
-
-    $progressBySign = $student->progress()->get()->keyBy('sign_id');
+    // Use preloaded signs & student progress passed from LearningController::hub()
+    $signsByCategory = $signsByCategory ?? collect();
+    $progressBySign = $progressBySign ?? collect();
 
     // Identify the single global active sign (first unmastered sign along the path)
     $activeGlobalSign = null;
@@ -83,7 +76,7 @@
     $xpMissionPct = (int) round(($xpNow / $xpTarget) * 100);
 
     $signTarget = 2;
-    $signNow = min($signTarget, $totalDone);
+    $signNow = min($signTarget, $progressBySign->where('mastered', true)->count());
     $signMissionPct = (int) round(($signNow / $signTarget) * 100);
 
     $streakDays = $streakDays ?? 0;
@@ -95,6 +88,29 @@
         {{-- CENTER COLUMN: Starts IMMEDIATELY with Emerald Unit 1 Banner + Winding Path (Figma 212:361) --}}
         <div class="duo-learn-main">
             <h1 class="visually-hidden">Laluan Belajar Utama Sign Cilik</h1>
+
+            @if($activeGlobalSign && $activeGlobalCategory)
+                <section class="duo-jump-card" aria-label="Pintasan laluan semasa">
+                    <div class="duo-jump-card__info">
+                        <span class="duo-jump-card__icon" aria-hidden="true">
+                            <x-sc-icon name="bintang-kuiz" :size="24" />
+                        </span>
+                        <div class="duo-jump-card__text">
+                            <span class="duo-jump-card__label">Sedang Belajar &middot; {{ $activeGlobalCategory->name }}</span>
+                            <strong class="duo-jump-card__word">{{ $activeGlobalSign->word }}</strong>
+                        </div>
+                    </div>
+                    <div class="duo-jump-card__actions">
+                        <a href="{{ route('learn.sign', [$activeGlobalCategory, $activeGlobalSign]) }}" class="duo-btn-emerald duo-jump-card__btn">
+                            <span>Mula</span>
+                        </a>
+                        <button type="button" id="btn-jump-active-path" class="duo-btn-sky-soft duo-jump-card__btn">
+                            <i class="fa-solid fa-location-arrow" aria-hidden="true"></i>
+                            <span>Ke Laluan</span>
+                        </button>
+                    </div>
+                </section>
+            @endif
 
             <section id="modul-pembelajaran" class="duo-path-section" aria-label="Laluan Unit Pembelajaran BIM">
                 <div class="module-grid duo-path-units">
@@ -173,7 +189,7 @@
                                                 $kikoSideClass = $sOffset <= 0 ? 'duo-path-kiko--right' : 'duo-path-kiko--left';
                                             @endphp
 
-                                            <li class="duo-winding-node" style="--stone-x: {{ $sOffset }}px;">
+                                            <li @if($sCurrent) id="active-sign-node" @endif class="duo-winding-node" style="--stone-x: {{ $sOffset }}px;">
                                                 <div class="duo-stone-anchor">
                                                     @if($sCurrent)
                                                         <span class="duo-stone-mula" aria-hidden="true">MULA</span>
@@ -187,11 +203,19 @@
                                                             title="{{ $sign->word }}"
                                                         >
                                                             @if($sDone)
-                                                                <i class="fa-solid fa-check duo-stone__icon" aria-hidden="true"></i>
+                                                                <svg class="duo-stone__pixel-check" width="28" height="22" viewBox="0 0 14 11" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+                                                                    <rect x="11" y="0" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="9" y="2" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="7" y="4" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="5" y="6" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="4" y="8" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="2" y="6" width="3" height="3" fill="#ffffff"/>
+                                                                    <rect x="0" y="4" width="3" height="3" fill="#ffffff"/>
+                                                                </svg>
                                                             @elseif($sCurrent)
                                                                 <x-sc-icon name="bintang-kuiz" :size="30" />
                                                             @else
-                                                                <i class="fa-solid fa-lock duo-stone__icon duo-stone__icon--muted" aria-hidden="true"></i>
+                                                                <i class="fa-regular fa-star duo-stone__icon duo-stone__icon--muted" aria-hidden="true"></i>
                                                             @endif
                                                         </a>
                                                     </div>
@@ -202,27 +226,31 @@
 
                                                     @if($showKikoHere)
                                                         <div class="duo-path-kiko {{ $kikoSideClass }}">
+                                                            @php
+                                                                $kikoHasAlert = ($xpMissionPct < 100) || ($signMissionPct < 100) || ($taskCardPct < 100);
+                                                            @endphp
                                                             <button
                                                                 type="button"
                                                                 id="hub-kiko-btn"
-                                                                onclick="window.Kiko?.randomCheer(true)"
+                                                                onclick="window.Kiko?.randomCheer(true); const s = document.getElementById('hub-kiko-sprite'); if (s) { s.classList.add('is-ping'); clearTimeout(s._pingT); s._pingT = setTimeout(() => s.classList.remove('is-ping'), 1800); }"
                                                                 class="duo-path-kiko__btn"
-                                                                aria-label="Dengar Suara Kiko"
-                                                                title="Tekan Kiko untuk kata semangat"
+                                                                aria-label="Tekan Kiko untuk kata semangat"
+                                                                title="{{ $kikoHasAlert ? 'Ada misi atau tugasan menanti! Tekan Kiko' : 'Tekan Kiko untuk kata semangat' }}"
                                                             >
-                                                                <img
+                                                                <x-kiko-animated
                                                                     id="hub-kiko-sprite"
-                                                                    src="{{ asset('media/brand/mascot/kiko-pixel-happy.svg') }}"
-                                                                    alt="Kiko Pixel"
-                                                                    width="112"
-                                                                    height="104"
-                                                                    fetchpriority="high"
+                                                                    :alert="$kikoHasAlert"
+                                                                    :width="116"
+                                                                    :height="108"
                                                                     class="duo-path-kiko__img"
-                                                                >
+                                                                />
                                                             </button>
-                                                            <span id="hub-kiko-quote" class="visually-hidden" aria-live="polite">
-                                                                {{ $sCurrent ? 'Jom cuba ' . $sign->word . '!' : $kikoSpeech }}
-                                                            </span>
+                                                            <div id="hub-kiko-bubble" class="duo-path-kiko__bubble" role="status" aria-live="polite">
+                                                                <span class="duo-path-kiko__tag">Kiko</span>
+                                                                <span id="hub-kiko-quote" class="duo-path-kiko__quote">
+                                                                    {{ $sCurrent ? 'Jom cuba ' . $sign->word . '!' : $kikoSpeech }}
+                                                                </span>
+                                                            </div>
                                                         </div>
                                                     @endif
                                                 </div>
@@ -299,33 +327,58 @@
                         </div>
                     @endif
                 </div>
-
-                {{-- Mobile Sticky Continue CTA matching Figma Mobile 02 (311:69) --}}
-                @if($activeGlobalSign && $activeGlobalCategory)
-                    <div class="duo-mobile-continue-wrap">
-                        <a href="{{ route('learn.sign', [$activeGlobalCategory, $activeGlobalSign]) }}" class="duo-btn-emerald duo-btn-block">
-                            <span>SAMBUNG: {{ mb_strtoupper($activeGlobalSign->word) }} (+10 XP)</span>
-                        </a>
-                    </div>
-                @endif
             </section>
         </div>
 
-        {{-- RIGHT STICKY RAIL (326px, Exact 3 Cards matching Figma 212:361 — NO 4th card clutter!) --}}
-        <aside class="duo-learn-rail" aria-label="Status, Misi Harian, Tugasan Cikgu dan Liga Minggu Ini">
+        {{-- Mobile/Tablet Sticky Shortcut Button + Backdrop to open Misi, Tugasan & Liga without scrolling --}}
+        @php
+            $hasPendingRailTask = ($xpMissionPct < 100) || ($signMissionPct < 100) || ($taskCardPct < 100);
+        @endphp
+        <button
+            type="button"
+            id="btn-mobile-rail-open"
+            class="duo-mobile-rail-fab"
+            aria-controls="hub-rail-drawer"
+            aria-expanded="false"
+            aria-label="Buka panel Misi Harian, Tugasan Cikgu dan Liga"
+        >
+            <x-sc-icon name="trofi" :size="20" />
+            <span>Misi &amp; Liga</span>
+            @if($hasPendingRailTask)
+                <span class="duo-mobile-rail-fab__dot" aria-hidden="true"></span>
+            @endif
+        </button>
+
+        <div id="mobile-rail-backdrop" class="duo-mobile-rail-backdrop" hidden></div>
+
+        {{-- RIGHT STICKY RAIL (Desktop: 326px sticky sidebar | Mobile <=1024px: Slide-up Bottom Sheet) --}}
+        <aside id="hub-rail-drawer" class="duo-learn-rail" aria-label="Status, Misi Harian, Tugasan Cikgu dan Liga Minggu Ini">
+            <div class="duo-mobile-sheet-head">
+                <div class="duo-mobile-sheet-head__title">
+                    <x-sc-icon name="trofi" :size="20" />
+                    <span>Misi, Tugasan &amp; Liga</span>
+                </div>
+                <button
+                    type="button"
+                    id="btn-mobile-rail-close"
+                    class="duo-mobile-sheet-close"
+                    aria-label="Tutup panel Misi dan Liga"
+                >
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            @if($activeGlobalSign && $activeGlobalCategory)
+                <div class="duo-mobile-continue-wrap">
+                    <a href="{{ route('learn.sign', [$activeGlobalCategory, $activeGlobalSign]) }}" class="duo-btn-emerald duo-btn-block">
+                        <span>SAMBUNG: {{ mb_strtoupper($activeGlobalSign->word) }} (+10 XP)</span>
+                    </a>
+                </div>
+            @endif
             {{-- Top-Right Bare Status Counters: Pixel Flame Streak + Yellow Lightning XP (NO hearts!) --}}
             <div class="duo-bare-stats" aria-label="Rekod semasa">
                 <div class="duo-bare-stat duo-bare-stat--streak" title="Hari berturut berlatih">
-                    <svg class="duo-pixel-flame" width="22" height="24" viewBox="0 0 16 18" fill="none" aria-hidden="true">
-                        <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
-                        <rect x="6" y="3" width="4" height="2" fill="#f97316"/>
-                        <rect x="4" y="5" width="8" height="3" fill="#ea580c"/>
-                        <rect x="3" y="8" width="10" height="5" fill="#ea580c"/>
-                        <rect x="5" y="7" width="6" height="6" fill="#f97316"/>
-                        <rect x="6" y="10" width="4" height="4" fill="#fde047"/>
-                        <rect x="4" y="13" width="8" height="2" fill="#c2410c"/>
-                        <rect x="6" y="15" width="4" height="2" fill="#9a3412"/>
-                    </svg>
+                    <x-sc-icon name="streak" :size="22" />
                     <span class="duo-bare-stat__val">{{ $streakDays }}</span>
                 </div>
                 <div class="duo-bare-stat duo-bare-stat--xp" title="Jumlah XP dikumpul">
@@ -424,4 +477,47 @@
         </aside>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    (function () {
+        const openBtn = document.getElementById('btn-mobile-rail-open');
+        const closeBtn = document.getElementById('btn-mobile-rail-close');
+        const drawer = document.getElementById('hub-rail-drawer');
+        const backdrop = document.getElementById('mobile-rail-backdrop');
+        if (!openBtn || !drawer || !backdrop) return;
+
+        function setOpen(open) {
+            drawer.classList.toggle('is-sheet-open', open);
+            backdrop.hidden = !open;
+            openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.style.overflow = open ? 'hidden' : '';
+            if (open) {
+                closeBtn?.focus();
+            } else {
+                openBtn.focus();
+            }
+        }
+
+        openBtn.addEventListener('click', () => setOpen(!drawer.classList.contains('is-sheet-open')));
+        closeBtn?.addEventListener('click', () => setOpen(false));
+        backdrop.addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer.classList.contains('is-sheet-open')) {
+                setOpen(false);
+            }
+        });
+
+        const jumpBtn = document.getElementById('btn-jump-active-path');
+        if (jumpBtn) {
+            jumpBtn.addEventListener('click', () => {
+                const target = document.getElementById('active-sign-node');
+                if (!target) return;
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+            });
+        }
+    })();
+</script>
+@endpush
 @endsection

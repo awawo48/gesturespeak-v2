@@ -30,20 +30,17 @@
     <!-- Alpine.js (Lightweight reactive UI) -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
-    @stack('styles')
-
-    @if(file_exists(public_path('css/student-figma-sync.css')))
+    @if(request()->routeIs('learn.*', 'quiz.*', 'game.*', 'student.login*') && file_exists(public_path('css/student-figma-sync.css')))
         <link rel="stylesheet" href="{{ asset('css/student-figma-sync.css') }}?v={{ filemtime(public_path('css/student-figma-sync.css')) }}">
     @endif
-    @if(file_exists(public_path('css/guardian-figma-sync.css')))
+    @if(request()->routeIs('guardian.*') && file_exists(public_path('css/guardian-figma-sync.css')))
         <link rel="stylesheet" href="{{ asset('css/guardian-figma-sync.css') }}?v={{ filemtime(public_path('css/guardian-figma-sync.css')) }}">
-    @endif
-    @if(file_exists(public_path('css/admin-figma-sync.css')))
-        <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
     @endif
     @if(file_exists(public_path('css/duolingo-shell.css')))
         <link rel="stylesheet" href="{{ asset('css/duolingo-shell.css') }}?v={{ filemtime(public_path('css/duolingo-shell.css')) }}">
     @endif
+
+    @stack('styles')
 </head>
 @php
     $hasStudent = Auth::guard('student')->check();
@@ -112,11 +109,11 @@
 
             <nav class="duo-sidebar__nav" aria-label="Menu utama murid">
                 <a href="{{ route('learn.hub') }}" class="duo-nav-pill {{ request()->routeIs('learn.hub', 'learn.category', 'learn.sign') ? 'is-active' : '' }}">
-                    <span class="duo-nav-pill__icon"><x-sc-icon name="ucapan" :size="22" /></span>
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="buku" :size="22" /></span>
                     <span>Belajar</span>
                 </a>
                 <a href="{{ route('quiz.index') }}" class="duo-nav-pill {{ request()->routeIs('quiz.*') ? 'is-active' : '' }}">
-                    <span class="duo-nav-pill__icon"><x-sc-icon name="trofi" :size="22" /></span>
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="kuiz" :size="22" /></span>
                     <span>Kuiz</span>
                 </a>
                 <a href="{{ route('game.index') }}" class="duo-nav-pill {{ request()->routeIs('game.*') ? 'is-active' : '' }}" title="Penembak Buih Bintang">
@@ -124,7 +121,7 @@
                     <span>Permainan</span>
                 </a>
                 <a href="{{ route('learn.missions') }}" class="duo-nav-pill {{ request()->routeIs('learn.missions') ? 'is-active' : '' }}">
-                    <span class="duo-nav-pill__icon"><x-sc-icon name="xp-kilat" :size="22" /></span>
+                    <span class="duo-nav-pill__icon"><x-sc-icon name="misi" :size="22" /></span>
                     <span>Misi</span>
                 </a>
                 <a href="{{ route('learn.profile') }}" class="duo-nav-pill {{ request()->routeIs('learn.profile') ? 'is-active' : '' }}">
@@ -135,7 +132,18 @@
 
             <div class="duo-sidebar__footer duo-sidebar__footer--student">
                 <span id="nav-star-count" class="visually-hidden">{{ $currentStudent->stars }}</span>
-                <form action="{{ route('student.logout') }}" method="POST">
+                <button
+                    type="button"
+                    class="duo-sound-toggle duo-sound-toggle--sidebar"
+                    data-sc-sound-toggle
+                    aria-pressed="false"
+                    aria-label="Togol bunyi aplikasi"
+                    title="Hidupkan atau senyapkan bunyi automatik"
+                >
+                    <i class="fa-solid fa-volume-high" data-sc-sound-icon aria-hidden="true"></i>
+                    <span data-sc-sound-label>Bunyi: Hidup</span>
+                </button>
+                <form action="{{ route('student.logout') }}" method="POST" data-sc-confirm-logout>
                     @csrf
                     <button type="submit" class="duo-sidebar__logout-subtle">
                         <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
@@ -158,23 +166,24 @@
             </a>
             <div class="duo-mobile-bar__right">
                 <span class="duo-mobile-stat duo-mobile-stat--streak" title="Hari berturut">
-                    <svg class="duo-pixel-flame" width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
-                        <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
-                        <rect x="6" y="3" width="4" height="2" fill="#f97316"/>
-                        <rect x="4" y="5" width="8" height="3" fill="#ea580c"/>
-                        <rect x="3" y="8" width="10" height="5" fill="#ea580c"/>
-                        <rect x="5" y="7" width="6" height="6" fill="#f97316"/>
-                        <rect x="6" y="10" width="4" height="4" fill="#fde047"/>
-                        <rect x="4" y="13" width="8" height="2" fill="#c2410c"/>
-                        <rect x="6" y="15" width="4" height="2" fill="#9a3412"/>
-                    </svg>
+                    <x-sc-icon name="streak" :size="22" />
                     <span>{{ $mobileStreak }}</span>
                 </span>
                 <span class="duo-mobile-stat duo-mobile-stat--xp" title="Jumlah XP">
-                    <x-sc-icon name="xp-kilat" :size="16" />
+                    <x-sc-icon name="xp-kilat" :size="22" />
                     <span>{{ $currentStudent->stars }}</span>
                 </span>
-                <form action="{{ route('student.logout') }}" method="POST">
+                <button
+                    type="button"
+                    class="duo-sound-toggle duo-sound-toggle--mobile"
+                    data-sc-sound-toggle
+                    aria-pressed="false"
+                    aria-label="Togol bunyi aplikasi"
+                    title="Hidupkan atau senyapkan bunyi automatik"
+                >
+                    <i class="fa-solid fa-volume-high" data-sc-sound-icon aria-hidden="true"></i>
+                </button>
+                <form action="{{ route('student.logout') }}" method="POST" data-sc-confirm-logout>
                     @csrf
                     <button type="submit" class="duo-mobile-bar__logout" aria-label="{{ $hasAdult ? 'Tamat Mod' : 'Keluar' }}">
                         <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
@@ -185,11 +194,11 @@
 
         <nav class="duo-bottom-tabs" aria-label="Navigasi bawah murid">
             <a href="{{ route('learn.hub') }}" class="duo-bottom-tab {{ request()->routeIs('learn.hub', 'learn.category', 'learn.sign') ? 'is-active' : '' }}">
-                <x-sc-icon name="ucapan" :size="20" />
+                <x-sc-icon name="buku" :size="20" />
                 <span>Belajar</span>
             </a>
             <a href="{{ route('quiz.index') }}" class="duo-bottom-tab {{ request()->routeIs('quiz.*') ? 'is-active' : '' }}">
-                <x-sc-icon name="trofi" :size="20" />
+                <x-sc-icon name="kuiz" :size="20" />
                 <span>Kuiz</span>
             </a>
             <a href="{{ route('game.index') }}" class="duo-bottom-tab {{ request()->routeIs('game.*') ? 'is-active' : '' }}">
@@ -197,7 +206,7 @@
                 <span>Main</span>
             </a>
             <a href="{{ route('learn.missions') }}" class="duo-bottom-tab {{ request()->routeIs('learn.missions') ? 'is-active' : '' }}">
-                <x-sc-icon name="xp-kilat" :size="20" />
+                <x-sc-icon name="misi" :size="20" />
                 <span>Misi</span>
             </a>
             <a href="{{ route('learn.profile') }}" class="duo-bottom-tab {{ request()->routeIs('learn.profile') ? 'is-active' : '' }}">
@@ -424,7 +433,7 @@
             </div>
         </header>
 
-        <nav class="duo-bottom-tabs" aria-label="Navigasi bawah guru">
+        <nav class="duo-bottom-tabs duo-bottom-tabs--scroll" id="teacher-mobile-tabs" aria-label="Navigasi bawah guru">
             <a href="{{ route('guardian.dashboard') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.dashboard') ? 'is-active' : '' }}">
                 <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
                 <span>Kelas</span>
@@ -445,7 +454,36 @@
                 <i class="fa-solid fa-link" aria-hidden="true"></i>
                 <span>Pautkan</span>
             </a>
+            <a href="{{ route('guardian.teacher.slips') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.slips') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                <span>Slip Kod</span>
+            </a>
+            <a href="{{ route('guardian.teacher.profile') }}" class="duo-bottom-tab {{ request()->routeIs('guardian.teacher.profile') ? 'is-active' : '' }}">
+                <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                <span>Profil</span>
+            </a>
         </nav>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const bar = document.getElementById('teacher-mobile-tabs');
+                if (!bar) return;
+
+                const syncFade = () => {
+                    const maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+                    bar.classList.toggle('has-fade-left', bar.scrollLeft > 4);
+                    bar.classList.toggle('has-fade-right', bar.scrollLeft < maxScroll - 4);
+                };
+
+                const activeTab = bar.querySelector('.duo-bottom-tab.is-active');
+                if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+                    activeTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+                }
+
+                syncFade();
+                bar.addEventListener('scroll', syncFade, { passive: true });
+                window.addEventListener('resize', syncFade, { passive: true });
+            });
+        </script>
 
     @elseif($shellMode === 'public')
         {{-- ============================================================
@@ -546,6 +584,325 @@
                 </nav>
             </div>
         </footer>
+    @endif
+
+    @if(request()->routeIs('learn.*', 'quiz.*', 'game.*'))
+        <script>
+            (function () {
+                const STORAGE_KEY = 'sc_sound_muted';
+                const LEGACY_KEY = 'sc_game_muted';
+                @php
+                    $isGamePlayRoute = request()->routeIs('game.play');
+                    $bgmRelPath = $isGamePlayRoute ? 'media/audio/bgm-game.mp3' : 'media/audio/bgm-kids.mp3';
+                    $bgmFullPath = public_path($bgmRelPath);
+                    $bgmSrcUrl = asset($bgmRelPath) . (file_exists($bgmFullPath) ? '?v=' . filemtime($bgmFullPath) : '');
+                @endphp
+                const BGM_TIME_KEY = @json($isGamePlayRoute ? 'sc_bgm_game_time' : 'sc_bgm_time');
+                const BGM_DEFAULT_VOL = 0.16;
+                const BGM_DUCKED_VOL = 0.05;
+
+                const SFX_MANIFEST = {
+                    click: { src: @json(asset('media/audio/sfx/click.mp3')), vol: 0.20 },
+                    correct: { src: @json(asset('media/audio/sfx/correct.mp3')), vol: 0.34 },
+                    complete: { src: @json(asset('media/audio/sfx/complete.mp3')), vol: 0.36 },
+                    wrong: { src: @json(asset('media/audio/sfx/wrong.mp3')), vol: 0.28 },
+                    'bubble-pop': { src: @json(asset('media/audio/sfx/bubble-pop.mp3')), vol: 0.32 },
+                    combo: { src: @json(asset('media/audio/sfx/combo.mp3')), vol: 0.32 },
+                    countdown: { src: @json(asset('media/audio/sfx/countdown.mp3')), vol: 0.28 },
+                    'game-over': { src: @json(asset('media/audio/sfx/game-over.mp3')), vol: 0.30 },
+                };
+                const sfxCache = {};
+
+                function playSfx(name, opts = {}) {
+                    if (readMuted()) return;
+                    const entry = SFX_MANIFEST[name];
+                    if (!entry) return;
+                    try {
+                        if (!sfxCache[name]) {
+                            const tmpl = new Audio(entry.src);
+                            tmpl.preload = 'auto';
+                            sfxCache[name] = tmpl;
+                        }
+                        const inst = sfxCache[name].cloneNode(true);
+                        const vol = typeof opts?.volume === 'number' ? opts.volume : entry.vol;
+                        inst.volume = Math.max(0, Math.min(1, vol));
+                        const p = inst.play();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    } catch {}
+                }
+
+                let bgmBaseVol = BGM_DEFAULT_VOL;
+                let bgmDucked = false;
+                let bgmUnlockArmed = false;
+
+                const bgmAudio = new Audio(@json($bgmSrcUrl));
+                bgmAudio.loop = true;
+                bgmAudio.preload = 'auto';
+                bgmAudio.volume = bgmBaseVol;
+
+                function applyBgmVolume() {
+                    bgmAudio.volume = Math.max(0, Math.min(1, bgmDucked ? Math.min(BGM_DUCKED_VOL, bgmBaseVol) : bgmBaseVol));
+                }
+
+                function saveBgmTime() {
+                    try {
+                        if (Number.isFinite(bgmAudio.currentTime) && bgmAudio.currentTime > 0) {
+                            sessionStorage.setItem(BGM_TIME_KEY, String(bgmAudio.currentTime));
+                        }
+                    } catch {}
+                }
+
+                bgmAudio.addEventListener('loadedmetadata', () => {
+                    try {
+                        const saved = parseFloat(sessionStorage.getItem(BGM_TIME_KEY) || '');
+                        if (Number.isFinite(saved) && saved > 0) {
+                            const maxT = Number.isFinite(bgmAudio.duration) && bgmAudio.duration > 1
+                                ? bgmAudio.duration - 0.25
+                                : saved;
+                            bgmAudio.currentTime = Math.min(saved, Math.max(0, maxT));
+                        }
+                    } catch {}
+                }, { once: true });
+
+                function disarmBgmUnlock() {
+                    if (!bgmUnlockArmed) return;
+                    bgmUnlockArmed = false;
+                    window.removeEventListener('pointerdown', onFirstGesture, true);
+                    window.removeEventListener('keydown', onFirstGesture, true);
+                }
+
+                function onFirstGesture() {
+                    disarmBgmUnlock();
+                    if (!readMuted() && !document.hidden) {
+                        playBgm();
+                    }
+                }
+
+                function armBgmUnlock() {
+                    if (bgmUnlockArmed) return;
+                    bgmUnlockArmed = true;
+                    window.addEventListener('pointerdown', onFirstGesture, true);
+                    window.addEventListener('keydown', onFirstGesture, true);
+                }
+
+                function playBgm() {
+                    if (readMuted() || document.hidden) return Promise.resolve(false);
+                    applyBgmVolume();
+                    try {
+                        const p = bgmAudio.play();
+                        if (p && typeof p.then === 'function') {
+                            return p.then(() => {
+                                disarmBgmUnlock();
+                                return true;
+                            }).catch(() => {
+                                armBgmUnlock();
+                                return false;
+                            });
+                        }
+                        disarmBgmUnlock();
+                        return Promise.resolve(true);
+                    } catch {
+                        armBgmUnlock();
+                        return Promise.resolve(false);
+                    }
+                }
+
+                function pauseBgm() {
+                    try { bgmAudio.pause(); } catch {}
+                }
+
+                function setBgmVolume(v) {
+                    const num = Number(v);
+                    if (!Number.isFinite(num)) return;
+                    bgmBaseVol = Math.max(0, Math.min(1, num));
+                    applyBgmVolume();
+                }
+
+                function duckBgm(active) {
+                    bgmDucked = Boolean(active);
+                    applyBgmVolume();
+                }
+
+                function readMuted() {
+                    try {
+                        const val = localStorage.getItem(STORAGE_KEY);
+                        if (val !== null) return val === '1';
+                        const legacy = localStorage.getItem(LEGACY_KEY);
+                        if (legacy === '1') {
+                            localStorage.setItem(STORAGE_KEY, '1');
+                            return true;
+                        }
+                    } catch {}
+                    return false;
+                }
+
+                function syncButtons(muted) {
+                    document.querySelectorAll('[data-sc-sound-toggle]').forEach((btn) => {
+                        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+                        btn.classList.toggle('is-muted', muted);
+                        btn.setAttribute('aria-label', muted ? 'Bunyi senyap. Tekan untuk hidupkan bunyi' : 'Bunyi hidup. Tekan untuk senyapkan bunyi');
+                        const icon = btn.querySelector('[data-sc-sound-icon]');
+                        if (icon) {
+                            icon.className = muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+                        }
+                        const label = btn.querySelector('[data-sc-sound-label]');
+                        if (label) {
+                            label.textContent = muted ? 'Bunyi: Senyap' : 'Bunyi: Hidup';
+                        }
+                    });
+                }
+
+                function setMuted(next) {
+                    const muted = Boolean(next);
+                    try {
+                        localStorage.setItem(STORAGE_KEY, muted ? '1' : '0');
+                        localStorage.setItem(LEGACY_KEY, muted ? '1' : '0');
+                    } catch {}
+                    if (muted) {
+                        pauseBgm();
+                        duckBgm(false);
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                        }
+                    } else if (!document.hidden) {
+                        playBgm();
+                    }
+                    syncButtons(muted);
+                    window.dispatchEvent(new CustomEvent('sc:audio-change', { detail: { muted } }));
+                    return muted;
+                }
+
+                function speak(text, opts = {}) {
+                    const clean = String(text || '').trim();
+                    if (!clean) return;
+                    const manual = Boolean(opts && opts.manual);
+                    if (!manual && readMuted()) return;
+                    if (window.Kiko && typeof window.Kiko.speak === 'function') {
+                        window.Kiko.speak(clean, { manual });
+                        return;
+                    }
+                    if (!('speechSynthesis' in window)) return;
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(clean);
+                    utter.lang = 'ms-MY';
+                    utter.rate = 0.92;
+                    utter.pitch = 1.0;
+                    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                    const myVoice = voices.find(v => (v.lang || '').toLowerCase() === 'ms-my')
+                        || voices.find(v => (v.lang || '').toLowerCase().startsWith('ms'))
+                        || voices.find(v => /malay(?!.*indones)/i.test(v.name || ''));
+                    if (myVoice) utter.voice = myVoice;
+                    utter.onstart = () => duckBgm(true);
+                    utter.onend = () => duckBgm(false);
+                    utter.onerror = () => duckBgm(false);
+                    window.speechSynthesis.speak(utter);
+                }
+
+                window.SignCilikAudio = {
+                    isMuted: readMuted,
+                    setMuted,
+                    toggle() {
+                        return setMuted(!readMuted());
+                    },
+                    syncButtons() {
+                        syncButtons(readMuted());
+                    },
+                    speak,
+                    playSfx,
+                    duckBgm,
+                    bgm: {
+                        play: playBgm,
+                        pause: pauseBgm,
+                        setVolume: setBgmVolume,
+                    },
+                };
+
+                document.addEventListener('click', (e) => {
+                    const toggleBtn = e.target.closest('[data-sc-sound-toggle]');
+                    if (toggleBtn) {
+                        window.SignCilikAudio.toggle();
+                        return;
+                    }
+                    const uiBtn = e.target.closest('.btn, .duo-btn-emerald, .duo-btn-white, .duo-btn-sky, .duo-nav-item, .option-btn, .duo-stone, .btn-module-cta');
+                    if (uiBtn && !uiBtn.disabled) {
+                        playSfx('click');
+                    }
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        saveBgmTime();
+                        pauseBgm();
+                    } else if (!readMuted()) {
+                        playBgm();
+                    }
+                });
+
+                window.addEventListener('pagehide', () => {
+                    saveBgmTime();
+                    pauseBgm();
+                });
+
+                document.addEventListener('DOMContentLoaded', () => syncButtons(readMuted()));
+                syncButtons(readMuted());
+                if (!readMuted() && !document.hidden) {
+                    playBgm();
+                }
+            })();
+        </script>
+
+        <dialog id="sc-logout-dialog" class="duo-logout-dialog" aria-labelledby="sc-logout-title">
+            <div class="duo-logout-dialog__card">
+                <h2 id="sc-logout-title" class="duo-logout-dialog__title">Mahu keluar sekarang?</h2>
+                <p class="duo-logout-dialog__sub">Kemajuan bintang dan XP kamu sudah disimpan dengan selamat.</p>
+                <div class="duo-logout-dialog__actions">
+                    <button type="button" id="sc-logout-cancel" class="duo-btn-white duo-logout-dialog__btn">Batal</button>
+                    <button type="button" id="sc-logout-confirm" class="duo-btn-emerald duo-logout-dialog__btn">Ya, Keluar</button>
+                </div>
+            </div>
+        </dialog>
+
+        <script>
+            (function () {
+                const dialog = document.getElementById('sc-logout-dialog');
+                const btnCancel = document.getElementById('sc-logout-cancel');
+                const btnConfirm = document.getElementById('sc-logout-confirm');
+                if (!dialog) return;
+                let pendingForm = null;
+
+                document.addEventListener('submit', (e) => {
+                    const form = e.target.closest('form[data-sc-confirm-logout]');
+                    if (!form || form.dataset.scLogoutConfirmed === '1') return;
+                    e.preventDefault();
+                    pendingForm = form;
+                    if (typeof dialog.showModal === 'function') {
+                        dialog.showModal();
+                    } else if (window.confirm('Mahu keluar dari akaun murid sekarang?')) {
+                        form.dataset.scLogoutConfirmed = '1';
+                        form.submit();
+                    }
+                });
+
+                btnCancel?.addEventListener('click', () => {
+                    pendingForm = null;
+                    dialog.close();
+                });
+
+                btnConfirm?.addEventListener('click', () => {
+                    if (!pendingForm) return;
+                    pendingForm.dataset.scLogoutConfirmed = '1';
+                    dialog.close();
+                    pendingForm.submit();
+                });
+
+                dialog.addEventListener('click', (e) => {
+                    if (e.target === dialog) {
+                        pendingForm = null;
+                        dialog.close();
+                    }
+                });
+            })();
+        </script>
     @endif
 
     @if(request()->routeIs('learn.*', 'quiz.*'))

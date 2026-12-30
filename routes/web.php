@@ -98,7 +98,7 @@ Route::middleware(['auth:web', 'role:parent,teacher', 'approved'])->name('guardi
         Route::get('/link', [GuardianController::class, 'teacherLink'])->name('link');
         Route::get('/slips', [GuardianController::class, 'teacherSlips'])->name('slips');
         Route::get('/profile', [GuardianController::class, 'teacherProfile'])->name('profile');
-        Route::patch('/profile', [GuardianController::class, 'updateTeacherProfile'])->name('profile.update');
+        Route::patch('/profile', [GuardianController::class, 'updateProfile'])->name('profile.update');
     });
 
     // Teacher-only: feedback note + weekly homework module
@@ -151,6 +151,5 @@ Route::middleware(['auth:web', 'role:admin'])->name('admin.')->prefix('admin')->
     Route::post('/ai-studio/sign', [AiTrainingController::class, 'storeSign'])->name('ai.sign.store');
     Route::get('/ai-studio/export', [AiTrainingController::class, 'exportCsv'])->name('ai.export');
     Route::post('/ai-studio/import', [AiTrainingController::class, 'importCsv'])->name('ai.import');
-    Route::get('/ai-studio/dataset', [AiTrainingController::class, 'dataset'])->name('ai.dataset');
     Route::post('/ai-studio/clear', [AiTrainingController::class, 'clearSamples'])->name('ai.clear');
 });

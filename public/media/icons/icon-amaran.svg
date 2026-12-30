@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>amaran</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <!-- Rounded warning triangle shadow -->
+    <path d="M21 9.5 C22.3 7.2 25.7 7.2 27 9.5 L42.2 35.8 C43.5 38.1 41.8 41 39.2 41 L8.8 41 C6.2 41 4.5 38.1 5.8 35.8 Z" fill="#d97706"/>
+    <!-- Main warm amber triangle -->
+    <path d="M21 7.5 C22.3 5.2 25.7 5.2 27 7.5 L42.2 33.8 C43.5 36.1 41.8 39 39.2 39 L8.8 39 C6.2 39 4.5 36.1 5.8 33.8 Z" fill="#facc15"/>
+    <!-- Exclamation stem -->
+    <rect x="21.5" y="16.5" width="5" height="12.5" rx="2.5" fill="#0f2942"/>
+    <!-- Exclamation dot -->
+    <circle cx="24" cy="33.5" r="2.7" fill="#0f2942"/>
+  </g>
+</svg>

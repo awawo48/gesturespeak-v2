@@ -104,7 +104,7 @@
                     <code class="pixel-code">DEMO-1234</code> &bull; PIN <code class="pixel-code">1234</code>
                 </div>
             </div>
-            <button type="button" id="btn-fill-demo" class="duo-btn-white" style="min-height: 40px; padding: 6px 14px; font-size: 0.82rem;">
+            <button type="button" id="btn-fill-demo" class="duo-btn-white" style="min-height: 44px; padding: 6px 14px; font-size: 0.82rem;">
                 Isi Automatik
             </button>
         </div>

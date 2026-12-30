@@ -21,21 +21,22 @@
         'nombor' => '',
         'campuran' => 'qgd-stage-emblem--gold',
     ];
+    $stageCardMods = [
+        'huruf' => 'qgd-stage-card--emerald',
+        'nombor' => 'qgd-stage-card--sky',
+        'campuran' => 'qgd-stage-card--gold',
+    ];
+    $arcadeEarnedStars = (int) collect($stages)->sum('best_stars');
+    $arcadeMaxStars = max(1, count($stages) * 3);
 @endphp
 
 <div class="qgd-page">
-    {{-- Top Row: Arked Permainan BIM Header + Bintang, XP & 3 Nyawa Pills --}}
+    {{-- Top Row: Permainan BIM Header + Bintang Arked, XP & 3 Nyawa Pills --}}
     <div class="qgd-topbar">
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span class="qgd-eyebrow qgd-eyebrow--arcade">
-                <x-sc-icon name="permainan" :size="18" />
-                <span>ARKED KAMERA AI</span>
-            </span>
-            <h1 class="qgd-page-heading">Arked Permainan BIM</h1>
-        </div>
+        <h1 class="qgd-page-heading">Permainan BIM</h1>
 
         <div class="qgd-stat-pills" aria-label="Status arked murid">
-            <span class="qgd-pill qgd-pill--stars" title="Jumlah bintang terkumpul">
+            <span class="qgd-pill qgd-pill--stars" title="Bintang arked yang telah dikumpul">
                 <img
                     src="{{ asset('media/icons/star-gold-pixel.svg') }}"
                     alt=""
@@ -44,7 +45,7 @@
                     decoding="async"
                     class="qgd-star-img"
                 >
-                <span>{{ $student->stars }} Bintang</span>
+                <span>{{ $arcadeEarnedStars }}/{{ $arcadeMaxStars }} Bintang</span>
             </span>
 
             <span class="qgd-pill qgd-pill--xp" title="Jumlah XP terkumpul">
@@ -101,7 +102,7 @@
             <div class="qgd-hero-copy">
                 <h2 class="qgd-hero-title">Penembak Buih Bintang</h2>
                 <p class="qgd-hero-sub">
-                    Tunjukkan isyarat tangan BIM di hadapan kamera untuk meletupkan 10 buih di langit. Anda ada 3 nyawa hati &mdash; jangan biar buih jatuh ke rumput!
+                    Tunjuk isyarat BIM di kamera untuk letupkan 10 buih!
                 </p>
             </div>
         </div>
@@ -129,9 +130,8 @@
         <div class="qgd-section-head">
             <h2 id="pilih-tahap-title" class="qgd-section-title">
                 <x-sc-icon name="trofi" :size="28" />
-                <span>Pilih Tahap Permainan</span>
+                <span>Pilih Tahap</span>
             </h2>
-            <span class="qgd-section-note">Kamera AI &middot; 10 buih sepusingan &middot; 3 nyawa</span>
         </div>
 
         <div class="qgd-stage-grid">
@@ -139,8 +139,9 @@
                 @php
                     $ctaClass = $stageCtaClasses[$st['key']] ?? 'qgd-btn--emerald';
                     $emblemMod = $stageEmblemMods[$st['key']] ?? '';
+                    $cardMod = $stageCardMods[$st['key']] ?? '';
                 @endphp
-                <article class="qgd-stage-card">
+                <article class="qgd-stage-card {{ $cardMod }}">
                     <div class="qgd-quiz-card__top">
                         <div class="qgd-stage-emblem {{ $emblemMod }}" aria-hidden="true">
                             <img
@@ -176,20 +177,20 @@
                         </div>
                     </div>
 
-                    <h3 class="qgd-card-title">{{ sprintf('Tahap %02d: %s', $loop->iteration, $st['title']) }}</h3>
+                    <h3 class="qgd-card-title">{{ $st['title'] }}</h3>
                     <p class="qgd-card-desc">{{ $st['subtitle'] }}</p>
 
                     <div class="qgd-stage-meta">
-                        <span>{{ $st['pool_count'] }} isyarat AI aktif</span>
+                        <span>{{ $st['pool_count'] }} isyarat</span>
                         <span>10 buih</span>
                     </div>
 
                     <a
                         href="{{ route('game.play', $st['key']) }}"
-                        class="qgd-btn {{ $ctaClass }} qgd-btn--block qgd-btn--pixel"
+                        class="qgd-btn {{ $ctaClass }} qgd-btn--block qgd-btn--pixel qgd-stage-cta"
                     >
                         <x-sc-icon name="kamera-ai" :size="20" />
-                        <span>Main {{ $st['title'] }}</span>
+                        <span>Mula Main</span>
                     </a>
                 </article>
             @endforeach
@@ -207,9 +208,9 @@
                 <x-sc-icon name="trofi" :size="28" />
             </span>
             <div>
-                <h2 class="qgd-weekly-arcade__title">Cabaran Arked Mingguan: Letupkan 30 Buih Bintang</h2>
+                <h2 class="qgd-weekly-arcade__title">Cabaran Mingguan &middot; 30 Buih</h2>
                 <p class="qgd-weekly-arcade__sub">
-                    Kemajuan semasa: {{ $weeklyBubblesDone }} / 30 buih &middot; Lengkapkan untuk ganjaran bonus +50 Kilat XP!
+                    {{ $weeklyBubblesDone }} / 30 buih &middot; Bonus +50 XP
                 </p>
             </div>
         </div>

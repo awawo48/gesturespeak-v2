@@ -48,8 +48,9 @@
             <button type="button" id="btn-pause-toggle" class="qgd-arcade-hud-btn" aria-pressed="false" hidden>
                 Jeda
             </button>
-            <button type="button" id="btn-sound-toggle" class="qgd-arcade-hud-btn" aria-pressed="false">
-                Bunyi: Hidup
+            <button type="button" id="btn-sound-toggle" class="qgd-arcade-hud-btn" data-sc-sound-toggle aria-pressed="false" style="display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-volume-high" id="btn-sound-icon" data-sc-sound-icon aria-hidden="true"></i>
+                <span id="btn-sound-label" data-sc-sound-label>Bunyi: Hidup</span>
             </button>
         </div>
     </header>
@@ -102,6 +103,17 @@
                 <img id="hint-img" src="{{ asset('media/icons/icon-kamera-ai.svg') }}" class="qgd-pip-hint-img" alt="" hidden>
 
                 <p id="hint-instructions" class="qgd-card-desc" style="margin: 0; text-align: center;">Tiru gaya ini</p>
+
+                <div class="qgd-hint-ctrls">
+                    <button type="button" id="btn-hint-slow" class="qgd-btn qgd-btn--white" aria-pressed="false" style="min-block-size: 44px; padding: 6px 12px; font-size: 0.84rem;">
+                        <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+                        <span>Perlahan 0.5x</span>
+                    </button>
+                    <button type="button" id="btn-hint-extend" class="qgd-btn qgd-btn--sky-outline" style="min-block-size: 44px; padding: 6px 12px; font-size: 0.84rem;">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                        <span>+5s Masa</span>
+                    </button>
+                </div>
 
                 <button type="button" id="btn-swap-bubble" hidden class="qgd-btn qgd-btn--sky-outline qgd-btn--block">
                     Tukar Buih Ini

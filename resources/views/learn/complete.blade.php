@@ -55,16 +55,7 @@
 
         {{-- Streak Continuation Pill --}}
         <div class="duo-complete-streak-pill">
-            <svg class="duo-pixel-flame" width="18" height="20" viewBox="0 0 16 18" fill="none" aria-hidden="true">
-                <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
-                <rect x="6" y="3" width="4" height="2" fill="#f97316"/>
-                <rect x="4" y="5" width="8" height="3" fill="#ea580c"/>
-                <rect x="3" y="8" width="10" height="5" fill="#ea580c"/>
-                <rect x="5" y="7" width="6" height="6" fill="#f97316"/>
-                <rect x="6" y="10" width="4" height="4" fill="#fde047"/>
-                <rect x="4" y="13" width="8" height="2" fill="#c2410c"/>
-                <rect x="6" y="15" width="4" height="2" fill="#9a3412"/>
-            </svg>
+            <x-sc-icon name="streak" :size="18" />
             <span>Rekod {{ $streakDays }} Hari Berturut diteruskan &middot; Bonus Ketekalan +10 XP</span>
         </div>
     </main>

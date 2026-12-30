@@ -447,11 +447,6 @@
         background: var(--adm-surface); box-shadow: 0 8px 24px rgba(15, 34, 56, 0.16); margin: auto;
     }
     #studio-settings-popover:is(:popover-open, .\:popover-open) { display: block; }
-    #studio-settings-popover::backdrop {
-        background: rgba(15, 34, 56, 0.42);
-        overflow: hidden;
-        overscroll-behavior: contain;
-    }
 
     @media (pointer: coarse) {
         .cam-tool-btn, .seg-btn, .sign-chip, .stage-icon-btn, .btn-capture-primary, .btn-save-steps-v2 { min-height: 44px; }
@@ -647,33 +642,54 @@
     <div class="studio-main-col">
         <div class="card console-card">
 
-            {{-- 5-Mode Duolingo Tab Bar (Figma Admin AI 01–04) --}}
+            {{-- 5-Mode Tab Bar (diasingkan kepada 3 kumpulan: Ringkasan · Rakaman · Uji Langsung) --}}
             <div class="console-tabs-bar studio-mode-bar">
                 <div class="mode-tablist" id="cam-mode-switcher" role="tablist" aria-label="Mod Studio AI">
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-overview" data-cam-mode="overview" role="tab" aria-selected="false">
-                        Ringkasan Kualiti
-                    </button>
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-static" data-cam-mode="static" role="tab" aria-selected="true">
-                        Statik KNN
-                    </button>
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-dynamic" data-cam-mode="dynamic" role="tab" aria-selected="false">
-                        Dinamik DTW
-                    </button>
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-steps" data-cam-mode="steps" role="tab" aria-selected="false">
-                        Urutan
-                    </button>
-                    <button type="button" class="mode-tab-btn" id="btn-cam-mode-live-test" data-cam-mode="live-test" role="tab" aria-selected="false">
-                        Uji Langsung
-                    </button>
-                </div>
-
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <div id="live-tester-mode-wrap" style="display: none; gap: 0.2rem; background: #f1f5f9; padding: 0.2rem; border-radius: 8px;">
-                        <button type="button" class="seg-btn active" id="btn-test-mode-open" title="Uji semua templat gerakan serentak">Open-Set</button>
-                        <button type="button" class="seg-btn" id="btn-test-mode-target" title="Simulasi penilaian ketat pelajar untuk isyarat sasaran">Simulasi Pelajar</button>
+                    <div class="mode-tab-cluster mode-tab-cluster--overview" role="none">
+                        <button type="button" class="mode-tab-btn" id="btn-cam-mode-overview" data-cam-mode="overview" role="tab" aria-selected="false">
+                            Ringkasan Kualiti
+                        </button>
                     </div>
-                    <button type="button" class="cam-tool-btn" id="btn-toggle-test" disabled>
-                        <i class="fa-solid fa-play"></i> Uji cuba
+
+                    <span class="mode-tab-divider" aria-hidden="true"></span>
+
+                    <div class="mode-tab-cluster mode-tab-cluster--train" role="none">
+                        <span class="mode-tab-cluster__label" aria-hidden="true">Rakam</span>
+                        <button type="button" class="mode-tab-btn" id="btn-cam-mode-static" data-cam-mode="static" role="tab" aria-selected="true">
+                            Statik KNN
+                        </button>
+                        <button type="button" class="mode-tab-btn" id="btn-cam-mode-dynamic" data-cam-mode="dynamic" role="tab" aria-selected="false">
+                            Dinamik DTW
+                        </button>
+                        <button type="button" class="mode-tab-btn" id="btn-cam-mode-steps" data-cam-mode="steps" role="tab" aria-selected="false">
+                            Urutan
+                        </button>
+                    </div>
+
+                    <span class="mode-tab-divider" aria-hidden="true"></span>
+
+                    <div class="mode-tab-cluster mode-tab-cluster--test" role="none">
+                        <button type="button" class="mode-tab-btn" id="btn-cam-mode-live-test" data-cam-mode="live-test" role="tab" aria-selected="false">
+                            Uji Langsung
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Bar Kawalan Ujian Langsung (hanya dipaparkan dalam tab Uji Langsung) --}}
+            <div class="studio-test-toolbar" id="studio-test-toolbar" role="toolbar" aria-label="Kawalan ujian model" style="display: none;">
+                <div class="studio-test-toolbar__group">
+                    <span class="studio-test-toolbar__label" id="studio-test-bar-label">Ujian langsung</span>
+                    <div id="live-tester-mode-wrap" class="studio-test-seg" role="group" aria-label="Mod ujian pengecaman" style="display: none;">
+                        <button type="button" class="seg-btn active" id="btn-test-mode-open" aria-pressed="true" title="Uji semua templat gerakan serentak">Open-Set</button>
+                        <button type="button" class="seg-btn" id="btn-test-mode-target" aria-pressed="false" title="Simulasi penilaian ketat pelajar untuk isyarat sasaran">Simulasi Pelajar</button>
+                    </div>
+                    <span class="studio-test-toolbar__hint" id="studio-test-mode-hint">KNN Statik — uji pengecaman jari secara langsung</span>
+                </div>
+                <div class="studio-test-toolbar__actions">
+                    <span class="studio-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+                    <button type="button" class="cam-tool-btn studio-test-trigger" id="btn-toggle-test" disabled>
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Mula uji
                     </button>
                 </div>
             </div>
@@ -1033,6 +1049,7 @@
         extractFaceContext,
         buildFeatureVector,
         drawFaceAnchors,
+        drawHandSkeleton,
         evaluateFaceSignBoost,
         isPinkyUpShape,
         isIndexPointingShape,
@@ -1050,12 +1067,19 @@
         DynamicGestureEngine,
         StepSequenceClassifier
     } from "{{ asset('js/gesture-ai.js') }}";
+    import {
+        MEDIAPIPE_MODEL_URLS,
+        getVisionRuntime,
+        createLandmarkerWithFallback,
+        acquireCameraStream,
+        releaseCameraStream,
+    } from "{{ asset('js/vision-runtime.js') }}";
 
     const ROUTES = {
         store: "{{ route('admin.ai.sample.store') }}",
         newSign: "{{ route('admin.ai.sign.store') }}",
         clear: "{{ route('admin.ai.clear') }}",
-        dataset: "{{ route('admin.ai.dataset') }}",
+        dataset: "{{ route('ai.public_dataset') }}",
     };
     const CSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const MIN_RECOMMENDED = 50;
@@ -1159,11 +1183,15 @@
         }
     }
 
+    let isLiveTestTab = false;
+
     function showStudioOverviewTab() {
         if (busy) {
             setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod.", "err");
             return;
         }
+        isLiveTestTab = false;
+        if (testing) stopTest();
         $("btn-cam-mode-overview")?.setAttribute("aria-selected", "true");
         $("btn-cam-mode-static")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-dynamic")?.setAttribute("aria-selected", "false");
@@ -1171,6 +1199,10 @@
         $("btn-cam-mode-live-test")?.setAttribute("aria-selected", "false");
         if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "block";
         if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "none";
+        if ($("studio-test-toolbar")) $("studio-test-toolbar").style.display = "none";
+        const sideCol = document.querySelector("#studio-grid .studio-side-col");
+        if (sideCol) sideCol.style.display = "none";
+        $("studio-grid")?.classList.add("layout-wide");
         renderOverviewHealthGrid();
     }
 
@@ -1179,8 +1211,15 @@
             setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod.", "err");
             return;
         }
+        isLiveTestTab = true;
+        const sideCol = document.querySelector("#studio-grid .studio-side-col");
+        if (sideCol) sideCol.style.display = "";
+        $("studio-grid")?.classList.toggle("layout-wide", Boolean($("btn-layout-wide")?.classList.contains("active")));
         if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "none";
         if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "block";
+        if ($("studio-test-toolbar")) $("studio-test-toolbar").style.display = "flex";
+        if ($("classic-record-row")) $("classic-record-row").style.display = "none";
+        if ($("steps-recorder-panel")) $("steps-recorder-panel").style.display = "none";
         $("btn-cam-mode-overview")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-static")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-dynamic")?.setAttribute("aria-selected", "false");
@@ -1199,14 +1238,21 @@
             setMsg("Batalkan rakaman aktif dahulu sebelum menukar mod kamera.", "err");
             return;
         }
+        isLiveTestTab = false;
+        if (testing) stopTest();
         studioCameraMode = (mode === "dynamic" || mode === "steps") ? mode : "static";
         const isStatic = studioCameraMode === "static";
         const isDyn = studioCameraMode === "dynamic";
         const isSteps = studioCameraMode === "steps";
         const isMultiHand = isDyn || isSteps;
 
+        const sideCol = document.querySelector("#studio-grid .studio-side-col");
+        if (sideCol) sideCol.style.display = "";
+        $("studio-grid")?.classList.toggle("layout-wide", Boolean($("btn-layout-wide")?.classList.contains("active")));
         if ($("studio-overview-panel")) $("studio-overview-panel").style.display = "none";
         if ($("studio-camera-workspace")) $("studio-camera-workspace").style.display = "block";
+        if ($("studio-test-toolbar")) $("studio-test-toolbar").style.display = "none";
+        if ($("live-tester-strip")) $("live-tester-strip").style.display = "none";
         $("btn-cam-mode-overview")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-live-test")?.setAttribute("aria-selected", "false");
         $("btn-cam-mode-static")?.setAttribute("aria-selected", String(isStatic));
@@ -1257,6 +1303,14 @@
         const testerModeWrap = $("live-tester-mode-wrap");
         if (testerModeWrap) {
             testerModeWrap.style.display = isMultiHand ? "inline-flex" : "none";
+        }
+        const testBarLabel = $("studio-test-bar-label");
+        if (testBarLabel) {
+            testBarLabel.textContent = isMultiHand ? "Mod ujian" : "Ujian langsung";
+        }
+        const testModeHint = $("studio-test-mode-hint");
+        if (testModeHint) {
+            testModeHint.style.display = isMultiHand ? "none" : "inline";
         }
 
         const testerTitle = $("live-tester-title");
@@ -1555,24 +1609,6 @@
     populateCameraDevices();
 
     // ---------- MediaPipe Initialization (Hand + Face Hybrid) ----------
-    async function getVisionRuntime() {
-        if (!visionRuntimePromise) {
-            visionRuntimePromise = (async () => {
-                const mod = await import(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
-                );
-                const fileset = await mod.FilesetResolver.forVisionTasks(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-                );
-                return { mod, fileset };
-            })().catch(err => {
-                visionRuntimePromise = null;
-                throw err;
-            });
-        }
-        return visionRuntimePromise;
-    }
-
     async function initFaceModel() {
         if (faceLandmarker) return faceLandmarker;
         if (faceInitPromise) return faceInitPromise;
@@ -1586,10 +1622,9 @@
                     hudFace.className = "hud-pill";
                 }
                 const { mod, fileset } = await getVisionRuntime();
-                const { FaceLandmarker } = mod;
-                const faceOptions = delegate => ({
+                faceLandmarker = await createLandmarkerWithFallback(mod.FaceLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.face,
                         delegate,
                     },
                     runningMode: "VIDEO",
@@ -1597,13 +1632,9 @@
                     outputFaceBlendshapes: true,
                     minFaceDetectionConfidence: 0.5,
                     minTrackingConfidence: 0.5,
+                }), {
+                    onGpuFallback: (e) => console.warn("FaceLandmarker GPU gagal, guna CPU:", e),
                 });
-                try {
-                    faceLandmarker = await FaceLandmarker.createFromOptions(fileset, faceOptions("GPU"));
-                } catch (e) {
-                    console.warn("FaceLandmarker GPU gagal, guna CPU:", e);
-                    faceLandmarker = await FaceLandmarker.createFromOptions(fileset, faceOptions("CPU"));
-                }
                 return faceLandmarker;
             } catch (err) {
                 console.warn("Gagal memuatkan FaceLandmarker (mod tangan sahaja diteruskan):", err);
@@ -1628,10 +1659,9 @@
         poseInitPromise = (async () => {
             try {
                 const { mod, fileset } = await getVisionRuntime();
-                const { PoseLandmarker } = mod;
-                const poseOptions = delegate => ({
+                poseLandmarker = await createLandmarkerWithFallback(mod.PoseLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.pose,
                         delegate,
                     },
                     runningMode: "VIDEO",
@@ -1639,13 +1669,9 @@
                     minPoseDetectionConfidence: 0.45,
                     minPosePresenceConfidence: 0.45,
                     minTrackingConfidence: 0.45,
+                }), {
+                    onGpuFallback: (e) => console.warn("PoseLandmarker GPU gagal, guna CPU:", e),
                 });
-                try {
-                    poseLandmarker = await PoseLandmarker.createFromOptions(fileset, poseOptions("GPU"));
-                } catch (e) {
-                    console.warn("PoseLandmarker GPU gagal, guna CPU:", e);
-                    poseLandmarker = await PoseLandmarker.createFromOptions(fileset, poseOptions("CPU"));
-                }
                 return poseLandmarker;
             } catch (err) {
                 console.warn("Gagal memuatkan PoseLandmarker (fallback trajektori kamera):", err);
@@ -1667,23 +1693,18 @@
             try {
                 setMsg("Memuatkan model MediaPipe HandLandmarker...");
                 const { mod, fileset } = await getVisionRuntime();
-                const { HandLandmarker } = mod;
-                const options = delegate => ({
+                handLandmarker = await createLandmarkerWithFallback(mod.HandLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.hand,
                         delegate,
                     },
                     runningMode: "VIDEO",
                     numHands: numHands,
                     minHandDetectionConfidence: minConfidence,
                     minTrackingConfidence: Math.max(0.4, minConfidence - 0.05),
+                }), {
+                    onGpuFallback: (e) => console.warn("GPU delegate gagal, guna CPU:", e),
                 });
-                try {
-                    handLandmarker = await HandLandmarker.createFromOptions(fileset, options("GPU"));
-                } catch (e) {
-                    console.warn("GPU delegate gagal, guna CPU:", e);
-                    handLandmarker = await HandLandmarker.createFromOptions(fileset, options("CPU"));
-                }
                 if (enableFaceAi && !faceLandmarker) {
                     initFaceModel();
                 }
@@ -1729,14 +1750,13 @@
                 ? { deviceId: { exact: selectedDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
                 : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
 
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-            } catch (constraintErr) {
-                stream = await navigator.mediaDevices.getUserMedia({
+            stream = await acquireCameraStream({
+                videoConstraints,
+                fallbackConstraints: {
                     video: selectedDeviceId ? { deviceId: { ideal: selectedDeviceId } } : true,
                     audio: false,
-                });
-            }
+                },
+            });
 
             video.style.display = "block";
             video.srcObject = stream;
@@ -1798,10 +1818,8 @@
         running = false;
         cancelRequested = true;
         stopTest();
-        stream?.getTracks().forEach(t => t.stop());
+        releaseCameraStream(stream, video, { hideVideo: true });
         stream = null;
-        video.srcObject = null;
-        video.style.display = "none";
         latestLandmarks = null;
         allHandsLandmarks = [];
         allHandsHandednesses = [];
@@ -2010,39 +2028,13 @@
 
     function drawSkeleton(lm, handIdx = 0) {
         const w = canvas.width, h = canvas.height;
-        const theme = getOverlayThemeColors();
-        const isPrimary = handIdx === 0;
-        const keyJoints = new Set([0, 4, 8, 12, 16, 20]); // Wrist & fingertips
+        drawHandSkeleton(ctx, lm, w, h, handIdx);
 
-        ctx.save();
-        ctx.strokeStyle = isPrimary ? theme.blueLight : theme.yellow;
-        ctx.lineWidth = 3;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        const connections = [
-            [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8], [0,9],[9,10],[10,11],[11,12],
-            [0,13],[13,14],[14,15],[15,16], [0,17],[17,18],[18,19],[19,20], [5,9],[9,13],[13,17],[0,17]
-        ];
-        connections.forEach(([i, j]) => {
-            ctx.beginPath();
-            ctx.moveTo(lm[i].x * w, lm[i].y * h);
-            ctx.lineTo(lm[j].x * w, lm[j].y * h);
-            ctx.stroke();
-        });
-        lm.forEach((p, idx) => {
-            const px = p.x * w, py = p.y * h;
-            const isKey = keyJoints.has(idx);
-            ctx.beginPath();
-            ctx.arc(px, py, isKey ? 5 : 4, 0, 2 * Math.PI);
-            ctx.fillStyle = isPrimary
-                ? (isKey ? theme.yellow : theme.blueLight)
-                : (isKey ? theme.blueLight : theme.yellow);
-            ctx.fill();
-            ctx.strokeStyle = theme.navy;
-            ctx.lineWidth = 1.8;
-            ctx.stroke();
-
-            if (showJointNumbers) {
+        if (showJointNumbers && lm && lm.length >= 21) {
+            const theme = getOverlayThemeColors();
+            ctx.save();
+            lm.forEach((p, idx) => {
+                const px = p.x * w, py = p.y * h;
                 ctx.save();
                 ctx.translate(px, py);
                 if (isMirrored) ctx.scale(-1, 1);
@@ -2053,9 +2045,9 @@
                 ctx.strokeText(String(idx), 6, -5);
                 ctx.fillText(String(idx), 6, -5);
                 ctx.restore();
-            }
-        });
-        ctx.restore();
+            });
+            ctx.restore();
+        }
     }
 
     // ---------- Target Sign Selection ----------
@@ -2503,10 +2495,10 @@
             segmenter.reset();
             lastDynamicTestMatch = { label: null, text: "", pct: "0%", time: 0 };
             testing = true;
-            $("hud-live-test").style.display = "flex";
+            $("hud-live-test").style.display = document.fullscreenElement ? "flex" : "none";
             if ($("live-tester-strip")) $("live-tester-strip").style.display = "flex";
             $("btn-toggle-test").classList.add("active");
-            $("btn-toggle-test").innerHTML = '<i class="fa-solid fa-stop"></i> Henti uji';
+            $("btn-toggle-test").innerHTML = '<i class="fa-solid fa-stop" aria-hidden="true"></i> Henti uji';
         } catch (e) {
             $("test-info").textContent = e.message;
         }
@@ -2516,10 +2508,13 @@
         testing = false;
         segmenter.reset();
         $("hud-live-test").style.display = "none";
-        if ($("live-tester-strip")) $("live-tester-strip").style.display = "none";
+        if ($("live-tester-strip")) $("live-tester-strip").style.display = isLiveTestTab ? "flex" : "none";
         $("btn-toggle-test").classList.remove("active");
-        $("btn-toggle-test").innerHTML = '<i class="fa-solid fa-play"></i> Uji cuba';
+        $("btn-toggle-test").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i> Mula uji';
         updateTestDisplay("—", "0%", "0%");
+        if (isLiveTestTab && $("test-info")) {
+            $("test-info").textContent = "Ujian dijeda. Tekan Mula uji untuk menyambung.";
+        }
     }
 
     function runTest() {
@@ -2783,6 +2778,9 @@
     document.addEventListener("fullscreenchange", () => {
         const isFs = Boolean(document.fullscreenElement);
         $("fs-icon").className = isFs ? "fa-solid fa-minimize" : "fa-solid fa-maximize";
+        if ($("hud-live-test")) {
+            $("hud-live-test").style.display = (testing && isFs) ? "flex" : "none";
+        }
     });
 
     // Camera Device Picker
@@ -2960,8 +2958,13 @@
     // Dual-Mode Live Model Tester Switcher (Open-Set vs Simulasi Pelajar)
     function setLiveTestMode(mode) {
         liveTestMode = mode === "target-locked" ? "target-locked" : "open-set";
-        $("btn-test-mode-open")?.classList.toggle("active", liveTestMode === "open-set");
-        $("btn-test-mode-target")?.classList.toggle("active", liveTestMode === "target-locked");
+        const isOpen = liveTestMode === "open-set";
+        const openBtn = $("btn-test-mode-open");
+        const targetBtn = $("btn-test-mode-target");
+        openBtn?.classList.toggle("active", isOpen);
+        openBtn?.setAttribute("aria-pressed", String(isOpen));
+        targetBtn?.classList.toggle("active", !isOpen);
+        targetBtn?.setAttribute("aria-pressed", String(!isOpen));
         segmenter.reset();
         lastDynamicTestMatch = { label: null, text: "", pct: "0%", time: 0 };
         if (studioCameraMode === "dynamic" && $("live-tester-desc")) {

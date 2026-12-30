@@ -2,23 +2,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
   <title>pelajar</title>
   <g id="Layer_1" data-name="Layer 1">
-    <!-- Shoulders / uniform -->
-    <path d="M10 40 C10 33.4 16 29.5 24 29.5 C32 29.5 38 33.4 38 40 L38 41 C38 42.7 36.7 44 35 44 L13 44 C11.3 44 10 42.7 10 41 Z" fill="#0369a1"/>
-    <path d="M12 40 C12 34.5 17 31.5 24 31.5 C31 31.5 36 34.5 36 40 L36 41 C36 42.1 35.1 43 34 43 L14 43 C12.9 43 12 42.1 12 41 Z" fill="#38bdf8"/>
-    <!-- Collar accent -->
-    <polygon points="20,31.5 24,36.5 28,31.5" fill="#fffdf7"/>
-    <!-- Face -->
-    <circle cx="24" cy="22" r="8.5" fill="#fde68a"/>
-    <circle cx="21" cy="22.5" r="1.4" fill="#0f2942"/>
-    <circle cx="27" cy="22.5" r="1.4" fill="#0f2942"/>
-    <path d="M21.5 25.8 C22.5 27.1 25.5 27.1 26.5 25.8 L25.4 25.1 C24.8 25.8 23.2 25.8 22.6 25.1 Z" fill="#0f2942"/>
-    <!-- Graduation cap base -->
-    <path d="M15 15 L33 15 L32 19.5 C29.5 20.5 18.5 20.5 16 19.5 Z" fill="#0f2942"/>
-    <!-- Mortarboard top diamond -->
-    <polygon points="24,6 41,13 24,19.5 7,13" fill="#0f2942"/>
-    <polygon points="24,7.5 38,13 24,18 10,13" fill="#1e3a5f"/>
-    <!-- Gold tassel -->
-    <rect x="37" y="13" width="2.4" height="8" rx="1.2" fill="#facc15"/>
-    <circle cx="38.2" cy="21.5" r="2.2" fill="#f59e0b"/>
+    <!-- School uniform shoulders (shadow + vibrant sky) -->
+    <path d="M9 41 C9 33.2 15.2 29 24 29 C32.8 29 39 33.2 39 41 L39 42 C39 43.7 37.7 45 36 45 L12 45 C10.3 45 9 43.7 9 42 Z" fill="#0369a1"/>
+    <path d="M10.5 40.5 C10.5 34 16 30.5 24 30.5 C32 30.5 37.5 34 37.5 40.5 L37.5 41.5 C37.5 42.6 36.6 43.5 35.5 43.5 L12.5 43.5 C11.4 43.5 10.5 42.6 10.5 41.5 Z" fill="#38bdf8"/>
+    <!-- Crisp cream school collar -->
+    <polygon points="18,30.5 24,36.8 30,30.5" fill="#fffdf7"/>
+    <!-- Cute gold school badge / tie accent -->
+    <circle cx="24" cy="39.5" r="2.3" fill="#facc15"/>
+    <!-- Ears -->
+    <circle cx="11.5" cy="21.5" r="3" fill="#fdba74"/>
+    <circle cx="36.5" cy="21.5" r="3" fill="#fdba74"/>
+    <!-- Cute rounded face -->
+    <circle cx="24" cy="20.5" r="12" fill="#fed7aa"/>
+    <!-- Fluffy navy hair crown & fringe -->
+    <path d="M11.5 19 C11.5 10.5 17 5.5 24.5 5.5 C31.8 5.5 36.8 10.5 36.5 19 C34 15.5 30.2 14 25.5 14.5 C21.5 15 18 13.8 15.5 12.2 C14.5 14.8 13.5 17 11.5 19 Z" fill="#0f2942"/>
+    <!-- Cute little hair tuft highlight -->
+    <path d="M21 7.8 C23.5 6.8 27 7 29.5 8.5 C27.2 8.8 24 8.8 21 7.8 Z" fill="#1e3a5f"/>
+    <!-- Bright sparkling eyes -->
+    <circle cx="19" cy="21" r="2.4" fill="#0f2942"/>
+    <circle cx="18.2" cy="20.1" r="0.85" fill="#ffffff"/>
+    <circle cx="29" cy="21" r="2.4" fill="#0f2942"/>
+    <circle cx="28.2" cy="20.1" r="0.85" fill="#ffffff"/>
+    <!-- Rosy cheeks -->
+    <ellipse cx="15" cy="24.5" rx="2.3" ry="1.4" fill="#f472b6"/>
+    <ellipse cx="33" cy="24.5" rx="2.3" ry="1.4" fill="#f472b6"/>
+    <!-- Happy smile -->
+    <path d="M20.2 25.2 C20.2 24.7 20.6 24.4 21.1 24.4 L26.9 24.4 C27.4 24.4 27.8 24.7 27.8 25.2 C27.8 27.7 26.1 29.3 24 29.3 C21.9 29.3 20.2 27.7 20.2 25.2 Z" fill="#0f2942"/>
+    <path d="M21.8 27.9 C22.5 27.2 23.2 26.9 24 26.9 C24.8 26.9 25.5 27.2 26.2 27.9 C25.5 28.6 24.8 28.9 24 28.9 C23.2 28.9 22.5 28.6 21.8 27.9 Z" fill="#ec4899"/>
   </g>
 </svg>

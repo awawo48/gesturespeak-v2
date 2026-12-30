@@ -1214,6 +1214,7 @@
   color: var(--sc-danger-dark);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 1rem;
   margin: 0;
@@ -1229,6 +1230,8 @@
   font-size: 0.78rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sc-inactive-banner__desc {
@@ -3421,8 +3424,80 @@
 }
 
 @media (max-width: 900px) {
+  .sc-guru-hero,
+  .sc-kpi-grid--4,
+  .sc-inactive-banner,
+  .sc-transfer-card,
+  .sc-filter-bar,
+  .sc-table-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .sc-table-card > div {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sc-filter-bar .form-input,
+  .sc-filter-bar .form-select {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
   .sc-guru-steps-banner,
   .sc-slip-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sc-data-table,
+  .sc-data-table tbody,
+  .sc-data-table tr,
+  .sc-data-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sc-data-table thead {
+    display: none;
+  }
+
+  .sc-data-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .sc-data-table tbody tr {
+    background: #f8fafc;
+    border: 2px solid var(--sc-surface-border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sc-data-table td {
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+  }
+
+  .sc-data-table td > div {
+    min-width: 0 !important;
+  }
+
+  .sc-table-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-top: 4px;
   }
 }

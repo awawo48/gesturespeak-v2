@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>misi</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <!-- Outer target ring shadow -->
+    <circle cx="23" cy="26.5" r="17" fill="#be185d"/>
+    <!-- Outer coral-pink ring -->
+    <circle cx="23" cy="24.5" r="17" fill="#ec4899"/>
+    <!-- Cream middle ring -->
+    <circle cx="23" cy="24.5" r="12" fill="#fffdf7"/>
+    <!-- Inner emerald ring -->
+    <circle cx="23" cy="24.5" r="7.5" fill="#16a34a"/>
+    <!-- Gold bullseye -->
+    <circle cx="23" cy="24.5" r="3.4" fill="#facc15"/>
+    <!-- Dart shaft & feathers hitting top-right -->
+    <polygon points="24,23.5 37.5,10 39.5,12 26,25.5" fill="#0f2942"/>
+    <polygon points="33,10 39,4 40,10.5 34.5,12.5" fill="#facc15"/>
+    <polygon points="39,16 45,10 38.5,9 36.5,14.5" fill="#f59e0b"/>
+  </g>
+</svg>

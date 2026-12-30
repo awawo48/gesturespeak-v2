@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>laporan</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <!-- Base bar -->
+    <rect x="5" y="38" width="38" height="5" rx="2.5" fill="#0f2942"/>
+    <!-- Bar 1 (sky) -->
+    <rect x="8" y="24" width="8.5" height="14" rx="3" fill="#0369a1"/>
+    <rect x="8" y="22" width="8.5" height="14" rx="3" fill="#38bdf8"/>
+    <!-- Bar 2 (emerald) -->
+    <rect x="19.75" y="16" width="8.5" height="22" rx="3" fill="#15803d"/>
+    <rect x="19.75" y="14" width="8.5" height="22" rx="3" fill="#22c55e"/>
+    <!-- Bar 3 (gold) -->
+    <rect x="31.5" y="9" width="8.5" height="29" rx="3" fill="#d97706"/>
+    <rect x="31.5" y="7" width="8.5" height="29" rx="3" fill="#facc15"/>
+  </g>
+</svg>

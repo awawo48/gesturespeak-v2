@@ -11,10 +11,6 @@
     $schoolLabel = Auth::user()->school_name ?: 'Sekolah Rendah / PPKI';
 @endphp
 
-@if(! $isTeacher)
-    @include('guardian.partials.parent-sidebar-alert')
-@endif
-
 @section('content')
 @if($isTeacher)
     {{-- ============================================================
@@ -75,14 +71,14 @@
                     {{ $classStats['quiz_average'] !== null ? $classStats['quiz_average'].'%' : $classStats['average'].'%' }}
                 </div>
                 <div class="sc-kpi-card__sub">
-                    {{ $classStats['quiz_average'] !== null ? 'Purata skor kuiz Ã‚Â· '.$classStats['average'].'% modul' : 'Purata penguasaan modul BIM' }}
+                    {{ $classStats['quiz_average'] !== null ? 'Purata skor kuiz · '.$classStats['average'].'% modul' : 'Purata penguasaan modul BIM' }}
                 </div>
             </div>
 
             <div class="sc-kpi-card--figma {{ $classStats['needs_help'] > 0 ? 'sc-kpi-card--danger' : '' }}">
                 <div class="sc-kpi-card__top">
                     <span class="sc-kpi-card__label" @if($classStats['needs_help'] > 0) style="color: var(--sc-danger-dark);" @endif>Perlu Bimbingan</span>
-                    <span class="sc-kpi-card__tile"><x-sc-icon name="soalan" :size="22" /></span>
+                    <span class="sc-kpi-card__tile"><x-sc-icon name="amaran" :size="22" /></span>
                 </div>
                 <div class="sc-kpi-card__value {{ $classStats['needs_help'] > 0 ? 'sc-kpi-card__value--danger' : '' }}">{{ $classStats['needs_help'] }}</div>
                 <div class="sc-kpi-card__sub">Penguasaan bawah 30%</div>
@@ -90,7 +86,7 @@
         </section>
     @endif
 
-    {{-- NOTIFIKASI GURU: AMARAN MURID TIDAK AKTIF > 7 HARI + PERTUKARAN --}}
+    {{-- NOTIFIKASI GURU: RINGKASAN RINGKAS KE HALAMAN NOTIFIKASI & PAUTAN --}}
     <div id="notifikasi-guru">
         @if($inactiveStudents->isNotEmpty())
             <section class="sc-inactive-banner" role="alert" aria-label="Amaran murid tidak aktif melebihi 7 hari">
@@ -100,48 +96,32 @@
                         <span>Amaran Murid Tidak Aktif &gt; 7 Hari</span>
                         <span class="sc-inactive-banner__count">{{ $inactiveStudents->count() }} murid</span>
                     </h2>
-                    <span class="sc-danger-pill">Tindakan Susulan Guru</span>
+                    <a href="{{ route('guardian.teacher.notifications') }}" class="sc-danger-pill" style="text-decoration: none;">
+                        Lihat Semua Notifikasi &rarr;
+                    </a>
                 </div>
                 <p class="sc-inactive-banner__desc">
-                    Murid berikut belum merekodkan latihan, kuiz atau permainan BIM melebihi 7 hari. Klik nama murid untuk menghantar nota dan tugasan mingguan kepada ibu bapa.
-                </p>
-                <div class="sc-inactive-banner__chips">
-                    @foreach($inactiveStudents->take(8) as $inactive)
-                        <a href="{{ route('guardian.child.show', $inactive) }}#ulasan-guru" class="sc-inactive-chip">
-                            <x-sc-avatar :student="$inactive" :size="24" />
-                            <span>{{ $inactive->name }}</span>
-                            <span class="sc-num-pixel">{{ $inactive->student_code }}</span>
-                            <span class="sc-inactive-chip__days">{{ $inactive->inactive_days }} hari</span>
-                        </a>
+                    @foreach($inactiveStudents->take(3) as $inactive)
+                        <strong>{{ $inactive->name }}</strong> ({{ $inactive->student_code }}, {{ $inactive->inactive_days }} hari)@if(!$loop->last), @endif
                     @endforeach
-                    @if($inactiveStudents->count() > 8)
-                        <span class="sc-inactive-chip">+{{ $inactiveStudents->count() - 8 }} lagi</span>
+                    @if($inactiveStudents->count() > 3)
+                        dan {{ $inactiveStudents->count() - 3 }} murid lagi
                     @endif
-                </div>
+                    belum merekodkan aktiviti melebihi 7 hari.
+                </p>
             </section>
         @endif
 
         @if(isset($pendingTransferRequests) && $pendingTransferRequests->isNotEmpty())
             <section class="sc-transfer-card" aria-label="Permohonan pertukaran guru">
-                <div style="font-weight: 800; color: var(--sc-navy); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-clock" style="color: var(--sc-gold-text);" aria-hidden="true"></i>
-                    <span>Permohonan pertukaran guru menunggu kelulusan pentadbir (<span class="sc-num-pixel">{{ $pendingTransferRequests->count() }}</span>)</span>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    @foreach($pendingTransferRequests as $req)
-                        @if($req->student)
-                            <div class="sc-transfer-row">
-                                <div>
-                                    <strong>{{ $req->student->name }}</strong>
-                                    <span class="sc-num-pixel" style="color: var(--sc-muted); margin-left: 6px;">{{ $req->student->student_code }}</span>
-                                    @if($req->fromTeacher)
-                                        <span style="color: var(--sc-muted);"> &bull; Guru semasa: {{ $req->fromTeacher->name }}</span>
-                                    @endif
-                                </div>
-                                <span class="sc-status-pill sc-status-pill--pending">Menunggu kelulusan</span>
-                            </div>
-                        @endif
-                    @endforeach
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div style="font-weight: 800; color: var(--sc-navy); display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-clock" style="color: var(--sc-gold-text);" aria-hidden="true"></i>
+                        <span><span class="sc-num-pixel">{{ $pendingTransferRequests->count() }}</span> permohonan pertukaran guru menunggu kelulusan pentadbir</span>
+                    </div>
+                    <a href="{{ route('guardian.teacher.link') }}" class="btn sc-btn-white btn-sm">
+                        Semak Pautan &rarr;
+                    </a>
                 </div>
             </section>
         @endif
@@ -186,9 +166,9 @@
                 <p style="color: var(--sc-muted); max-width: 54ch; margin: 0 auto 20px;">
                     Murid baharu yang didaftarkan oleh ibu bapa akan diagihkan kepada anda secara automatik dan seimbang. Anda juga boleh memasukkan <strong>Kod Murid</strong> di bawah untuk memohon pertukaran guru.
                 </p>
-                <button type="button" class="sc-btn-sky" onclick="document.getElementById('modal-link-child').style.display='flex'">
+                <a href="{{ route('guardian.teacher.link') }}" class="sc-btn-sky">
                     <i class="fa-solid fa-link" aria-hidden="true"></i> Pautkan Kod Murid Sedia Ada
-                </button>
+                </a>
             </div>
         @else
             <div style="overflow-x: auto;">

@@ -57,45 +57,7 @@ class GuardianController extends Controller
         $search = trim((string) $request->input('search', ''));
         $sort = $request->input('sort', 'name');
 
-        $cutoff = now()->subDays(self::INACTIVITY_DAYS_THRESHOLD);
-
-        $children = $user->students()
-            ->with(['guardians:id,name,role', 'assignedCategory:id,name,icon,color', 'teacherReviewer:id,name'])
-            ->withCount(['progress as mastered_count' => fn ($q) => $q->where('mastered', true)])
-            ->withCount('quizAttempts')
-            ->withMax('progress as last_progress_at', 'updated_at')
-            ->withMax('quizAttempts as last_quiz_at', 'created_at')
-            ->withMax('exerciseAttempts as last_exercise_at', 'created_at')
-            ->withMax('gameAttempts as last_game_at', 'created_at')
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($qq) use ($search) {
-                    $qq->where('name', 'like', "%{$search}%")
-                        ->orWhere('student_code', 'like', "%{$search}%");
-                });
-            })
-            ->orderBy('name')
-            ->get()
-            ->map(function (Student $child) use ($cutoff) {
-                $child->summary = $child->progressSummary();
-                $latestActivity = collect([
-                    $child->last_progress_at,
-                    $child->last_quiz_at,
-                    $child->last_exercise_at,
-                    $child->last_game_at,
-                ])->filter()->map(fn ($ts) => Carbon::parse($ts))->max();
-
-                $child->last_active = $latestActivity;
-                $activityRef = $latestActivity ?? $child->created_at;
-                $child->inactive_days = $activityRef ? (int) $activityRef->diffInDays(now()) : 0;
-                $child->is_inactive = $activityRef ? $activityRef->lt($cutoff) : true;
-
-                $child->has_parent = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_PARENT);
-                $child->has_teacher = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_TEACHER);
-                $child->linked_teachers = $child->guardians->where('role', User::ROLE_TEACHER)->values();
-
-                return $child;
-            });
-
+        $children = $this->loadStudentsWithActivity($user, $search);
         $studentIds = $children->pluck('id');
 
         // Preload quiz average per student in one query
@@ -456,9 +418,7 @@ class GuardianController extends Controller
             $student->gameAttempts()->max('created_at'),
         ])->filter()->map(fn ($ts) => Carbon::parse($ts))->max();
 
-        $activityRef = $latestActivity ?? $student->created_at;
-        $inactiveDays = $activityRef ? (int) $activityRef->diffInDays(now()) : 0;
-        $isInactive = $activityRef ? $activityRef->lt(now()->subDays(self::INACTIVITY_DAYS_THRESHOLD)) : true;
+        ['inactive_days' => $inactiveDays, 'is_inactive' => $isInactive] = $this->computeInactivity($latestActivity, $student->created_at);
 
         return view('guardian.child', [
             'child' => $student,
@@ -575,7 +535,7 @@ class GuardianController extends Controller
     private function renderParentReports(Request $request, ?Student $forcedChild = null): View
     {
         $user = $request->user();
-        $children = $this->loadParentChildrenSummary($user);
+        $children = $this->loadStudentsWithActivity($user);
         $inactiveStudents = $children->filter(fn (Student $c) => $c->is_inactive)->sortByDesc('inactive_days')->values();
 
         $range = (int) $request->query('range', 7) === 30 ? 30 : 7;
@@ -630,7 +590,7 @@ class GuardianController extends Controller
                 ->get(['created_at']);
 
             $countsByDay = [];
-            for ($d = 6; $d >= 0; $d--) {
+            for ($d = $range - 1; $d >= 0; $d--) {
                 $countsByDay[now()->subDays($d)->format('Y-m-d')] = 0;
             }
             foreach ($progressRows as $p) {
@@ -646,19 +606,48 @@ class GuardianController extends Controller
                 }
             }
 
-            $maxMin = max(1, ...array_values($countsByDay));
-            for ($d = 6; $d >= 0; $d--) {
-                $dt = now()->subDays($d);
-                $k = $dt->format('Y-m-d');
-                $mins = $countsByDay[$k] ?? 0;
-                $totalMinutes += $mins;
-                $dailyMinutes[] = [
-                    'label' => $dayNames[$dt->dayOfWeek],
-                    'minutes' => $mins,
-                    'pct' => $mins > 0 ? max(16, (int) round(($mins / $maxMin) * 100)) : 8,
-                    'is_peak' => $mins > 0 && $mins === $maxMin,
-                    'is_today' => $d === 0,
-                ];
+            $totalMinutes = array_sum($countsByDay);
+
+            if ($range === 30) {
+                // Aggregate 30 days into 6 x 5-day buckets for a clean bar chart
+                $buckets = [];
+                for ($b = 5; $b >= 0; $b--) {
+                    $startOffset = $b * 5 + 4;
+                    $endOffset = $b * 5;
+                    $mins = 0;
+                    for ($d = $startOffset; $d >= $endOffset; $d--) {
+                        $mins += $countsByDay[now()->subDays($d)->format('Y-m-d')] ?? 0;
+                    }
+                    $buckets[] = [
+                        'label' => now()->subDays($endOffset)->format('d/m'),
+                        'minutes' => $mins,
+                        'is_today' => $b === 0,
+                    ];
+                }
+                $maxMin = max(1, ...array_column($buckets, 'minutes'));
+                foreach ($buckets as $bucket) {
+                    $dailyMinutes[] = [
+                        'label' => $bucket['label'],
+                        'minutes' => $bucket['minutes'],
+                        'pct' => $bucket['minutes'] > 0 ? max(16, (int) round(($bucket['minutes'] / $maxMin) * 100)) : 8,
+                        'is_peak' => $bucket['minutes'] > 0 && $bucket['minutes'] === $maxMin,
+                        'is_today' => $bucket['is_today'],
+                    ];
+                }
+            } else {
+                $maxMin = max(1, ...array_values($countsByDay));
+                for ($d = 6; $d >= 0; $d--) {
+                    $dt = now()->subDays($d);
+                    $k = $dt->format('Y-m-d');
+                    $mins = $countsByDay[$k] ?? 0;
+                    $dailyMinutes[] = [
+                        'label' => $dayNames[$dt->dayOfWeek],
+                        'minutes' => $mins,
+                        'pct' => $mins > 0 ? max(16, (int) round(($mins / $maxMin) * 100)) : 8,
+                        'is_peak' => $mins > 0 && $mins === $maxMin,
+                        'is_today' => $d === 0,
+                    ];
+                }
             }
         }
 
@@ -684,7 +673,7 @@ class GuardianController extends Controller
     public function children(Request $request): View
     {
         $user = $request->user();
-        $children = $this->loadParentChildrenSummary($user);
+        $children = $this->loadStudentsWithActivity($user);
         $inactiveStudents = $children->filter(fn (Student $c) => $c->is_inactive)->sortByDesc('inactive_days')->values();
 
         return view('guardian.children', [
@@ -700,7 +689,7 @@ class GuardianController extends Controller
     public function createChild(Request $request): View
     {
         $user = $request->user();
-        $children = $this->loadParentChildrenSummary($user);
+        $children = $this->loadStudentsWithActivity($user);
         $inactiveStudents = $children->filter(fn (Student $c) => $c->is_inactive)->sortByDesc('inactive_days')->values();
 
         return view('guardian.children-create', [
@@ -709,7 +698,7 @@ class GuardianController extends Controller
             'maxChildren' => self::MAX_CHILDREN_PER_PARENT,
             'atChildLimit' => $children->count() >= self::MAX_CHILDREN_PER_PARENT,
             'avatars' => Student::PIXEL_AVATARS,
-            'showcaseAvatarKeys' => ['adam', 'aisyah', 'mei', 'kavya', 'elvin', 'elena'],
+            'showcaseAvatarKeys' => Student::SHOWCASE_AVATAR_KEYS,
         ]);
     }
 
@@ -717,7 +706,7 @@ class GuardianController extends Controller
     public function profile(Request $request): View
     {
         $user = $request->user();
-        $children = $this->loadParentChildrenSummary($user);
+        $children = $this->loadStudentsWithActivity($user);
         $inactiveStudents = $children->filter(fn (Student $c) => $c->is_inactive)->sortByDesc('inactive_days')->values();
 
         return view('guardian.profile', [
@@ -729,17 +718,24 @@ class GuardianController extends Controller
         ]);
     }
 
-    /** Save Parent Profile & Password updates. */
+    /** Save Parent or Teacher Profile, optional School Name & Password updates. */
     public function updateProfile(Request $request): RedirectResponse
     {
         $user = $request->user();
+        $isTeacher = $user->isTeacher();
 
-        $data = $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
             'current_password' => ['nullable', 'string'],
             'new_password' => ['nullable', 'string', 'min:8'],
-        ]);
+        ];
+
+        if ($isTeacher) {
+            $rules['school_name'] = ['nullable', 'string', 'max:120'];
+        }
+
+        $data = $request->validate($rules);
 
         if (! empty($data['new_password'])) {
             if (empty($data['current_password']) || ! Hash::check($data['current_password'], $user->password)) {
@@ -750,17 +746,21 @@ class GuardianController extends Controller
 
         $user->name = $data['name'];
         $user->email = $data['email'];
+        if ($isTeacher && array_key_exists('school_name', $data)) {
+            $user->school_name = $data['school_name'] ?: $user->school_name;
+        }
         $user->save();
 
-        return redirect()->route('guardian.profile')
-            ->with('success', 'Maklumat profil penjaga berjaya dikemas kini.');
+        return redirect()
+            ->route($isTeacher ? 'guardian.teacher.profile' : 'guardian.profile')
+            ->with('success', $isTeacher ? 'Profil guru berjaya dikemas kini.' : 'Maklumat profil penjaga berjaya dikemas kini.');
     }
 
     /** Teacher Dedicated Page: Keputusan & Nota Bimbingan (Figma Guru 04 · 220:371). */
     public function teacherResults(Request $request): View
     {
         $user = $request->user();
-        $students = $this->loadParentChildrenSummary($user);
+        $students = $this->loadStudentsWithActivity($user);
         $categories = Category::orderBy('sort_order')->get(['id', 'name', 'icon']);
 
         $selectedId = (int) $request->query('student', 0);
@@ -794,7 +794,7 @@ class GuardianController extends Controller
     public function teacherNotifications(Request $request): View
     {
         $user = $request->user();
-        $students = $this->loadParentChildrenSummary($user);
+        $students = $this->loadStudentsWithActivity($user);
         $inactiveStudents = $students
             ->filter(fn (Student $s) => $s->is_inactive)
             ->sortByDesc('inactive_days')
@@ -812,7 +812,7 @@ class GuardianController extends Controller
     public function teacherLink(Request $request): View
     {
         $user = $request->user();
-        $students = $this->loadParentChildrenSummary($user);
+        $students = $this->loadStudentsWithActivity($user);
 
         $pendingTransfers = StudentTransferRequest::pending()
             ->where('to_teacher_id', $user->id)
@@ -835,74 +835,36 @@ class GuardianController extends Controller
     /** Teacher Dedicated Page: Slip Kod Log Masuk Murid (Figma Guru 05 · 220:811). */
     public function teacherSlips(Request $request): View
     {
-        $user = $request->user();
-        $students = $this->loadParentChildrenSummary($user);
-        $exerciseCount = Exercise::where('user_id', $user->id)->count();
-        $avgScore = $students->isNotEmpty()
-            ? (int) round($students->avg(fn (Student $s) => $s->summary['overall'] ?? 0))
-            : 0;
-
-        return view('guardian.teacher-slips', [
-            'user' => $user,
-            'students' => $students,
-            'inactiveStudents' => $students->filter(fn (Student $s) => $s->is_inactive)->values(),
-            'exerciseCount' => $exerciseCount,
-            'avgScore' => $avgScore,
-        ]);
+        return view('guardian.teacher-slips', $this->teacherContext($request->user()));
     }
 
     /** Teacher Dedicated Page: Profil Guru & Tetapan Sekolah. */
     public function teacherProfile(Request $request): View
     {
-        $user = $request->user();
-        $students = $this->loadParentChildrenSummary($user);
+        return view('guardian.teacher-profile', $this->teacherContext($request->user()));
+    }
+
+    /** Shared view context for teacher slips & profile pages. */
+    private function teacherContext(User $user): array
+    {
+        $students = $this->loadStudentsWithActivity($user);
         $exerciseCount = Exercise::where('user_id', $user->id)->count();
         $avgScore = $students->isNotEmpty()
             ? (int) round($students->avg(fn (Student $s) => $s->summary['overall'] ?? 0))
             : 0;
 
-        return view('guardian.teacher-profile', [
+        return [
             'user' => $user,
             'students' => $students,
             'inactiveStudents' => $students->filter(fn (Student $s) => $s->is_inactive)->values(),
             'exerciseCount' => $exerciseCount,
             'avgScore' => $avgScore,
-        ]);
+        ];
     }
 
-    /** Save Teacher Profile, School Name & optional Password update. */
-    public function updateTeacherProfile(Request $request): RedirectResponse
+    /** Single canonical loader for guardian/teacher student lists with activity & inactivity metadata. */
+    private function loadStudentsWithActivity(User $user, string $search = ''): Collection
     {
-        $user = $request->user();
-
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
-            'school_name' => ['nullable', 'string', 'max:120'],
-            'current_password' => ['nullable', 'string'],
-            'new_password' => ['nullable', 'string', 'min:8'],
-        ]);
-
-        if (! empty($data['new_password'])) {
-            if (empty($data['current_password']) || ! Hash::check($data['current_password'], $user->password)) {
-                return back()->withErrors(['current_password' => 'Kata laluan semasa tidak sepadan.'])->withInput();
-            }
-            $user->password = $data['new_password'];
-        }
-
-        $user->name = $data['name'];
-        $user->email = $data['email'];
-        $user->school_name = $data['school_name'] ?: $user->school_name;
-        $user->save();
-
-        return redirect()->route('guardian.teacher.profile')
-            ->with('success', 'Profil guru berjaya dikemas kini.');
-    }
-
-    private function loadParentChildrenSummary(User $user): Collection
-    {
-        $cutoff = now()->subDays(self::INACTIVITY_DAYS_THRESHOLD);
-
         return $user->students()
             ->with(['guardians:id,name,role', 'assignedCategory:id,name,icon,color', 'teacherReviewer:id,name'])
             ->withCount(['progress as mastered_count' => fn ($q) => $q->where('mastered', true)])
@@ -911,9 +873,15 @@ class GuardianController extends Controller
             ->withMax('quizAttempts as last_quiz_at', 'created_at')
             ->withMax('exerciseAttempts as last_exercise_at', 'created_at')
             ->withMax('gameAttempts as last_game_at', 'created_at')
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($qq) use ($search) {
+                    $qq->where('name', 'like', "%{$search}%")
+                        ->orWhere('student_code', 'like', "%{$search}%");
+                });
+            })
             ->orderBy('name')
             ->get()
-            ->map(function (Student $child) use ($cutoff) {
+            ->map(function (Student $child) {
                 $child->summary = $child->progressSummary();
                 $latestActivity = collect([
                     $child->last_progress_at,
@@ -922,15 +890,29 @@ class GuardianController extends Controller
                     $child->last_game_at,
                 ])->filter()->map(fn ($ts) => Carbon::parse($ts))->max();
 
+                $inactivity = $this->computeInactivity($latestActivity, $child->created_at);
                 $child->last_active = $latestActivity;
-                $activityRef = $latestActivity ?? $child->created_at;
-                $child->inactive_days = $activityRef ? (int) $activityRef->diffInDays(now()) : 0;
-                $child->is_inactive = $activityRef ? $activityRef->lt($cutoff) : true;
+                $child->inactive_days = $inactivity['inactive_days'];
+                $child->is_inactive = $inactivity['is_inactive'];
+                $child->has_parent = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_PARENT);
+                $child->has_teacher = $child->guardians->contains(fn ($g) => $g->role === User::ROLE_TEACHER);
                 $child->linked_teachers = $child->guardians->where('role', User::ROLE_TEACHER)->values();
-                $child->streak_days = $child->is_inactive ? 0 : max(1, min(7, 7 - $child->inactive_days));
+                $child->streak_days = $child->streakDays();
 
                 return $child;
             });
+    }
+
+    /** @return array{inactive_days: int, is_inactive: bool} */
+    private function computeInactivity(?Carbon $latestActivity, ?Carbon $createdAt): array
+    {
+        $cutoff = now()->subDays(self::INACTIVITY_DAYS_THRESHOLD);
+        $activityRef = $latestActivity ?? $createdAt;
+
+        return [
+            'inactive_days' => $activityRef ? (int) $activityRef->diffInDays(now()) : 0,
+            'is_inactive' => $activityRef ? $activityRef->lt($cutoff) : true,
+        ];
     }
 
     private function authorizeGuardian(User $user, Student $student): void

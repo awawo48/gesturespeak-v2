@@ -14,6 +14,7 @@ import {
     buildFeatureVector,
     buildMultimodalVector,
     drawFaceAnchors,
+    drawHandSkeleton,
     drawPoseAnchors,
     getOverlayThemeColors,
     getEffectiveFaceRule,
@@ -26,6 +27,15 @@ import {
     DynamicGestureEngine,
     StepSequenceClassifier,
 } from "./gesture-ai.js";
+import {
+    MEDIAPIPE_MODEL_URLS,
+    getVisionRuntime,
+    createLandmarkerWithFallback,
+    acquireCameraStream,
+    releaseCameraStream,
+} from "./vision-runtime.js";
+
+export { drawHandSkeleton };
 
 export const BUILTIN_STATIC_QUIZ_LABELS = new Set([
     "A", "B", "C", "D", "I", "L", "V", "W", "Y",
@@ -308,51 +318,6 @@ export function getDynamicModeSummary({ targetLabel, signWord = "", stepClassifi
 }
 
 /**
- * Draw 21 hand landmarks on the mirrored overlay canvas using Sign Cilik palette.
- */
-export function drawHandSkeleton(ctx, landmarks, w, h, handIdx = 0) {
-    const theme = getOverlayThemeColors();
-    const isPrimary = handIdx === 0;
-    const keyJoints = new Set([0, 4, 8, 12, 16, 20]);
-
-    ctx.save();
-    ctx.strokeStyle = isPrimary ? theme.blueLight : theme.yellow;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    const connections = [
-        [0, 1], [1, 2], [2, 3], [3, 4],
-        [0, 5], [5, 6], [6, 7], [7, 8],
-        [0, 9], [9, 10], [10, 11], [11, 12],
-        [0, 13], [13, 14], [14, 15], [15, 16],
-        [0, 17], [17, 18], [18, 19], [19, 20],
-        [5, 9], [9, 13], [13, 17], [0, 17],
-    ];
-
-    connections.forEach(([i, j]) => {
-        ctx.beginPath();
-        ctx.moveTo(landmarks[i].x * w, landmarks[i].y * h);
-        ctx.lineTo(landmarks[j].x * w, landmarks[j].y * h);
-        ctx.stroke();
-    });
-
-    ctx.strokeStyle = theme.navy;
-    ctx.lineWidth = 2;
-    landmarks.forEach((p, idx) => {
-        const isKey = keyJoints.has(idx);
-        ctx.beginPath();
-        ctx.arc(p.x * w, p.y * h, isKey ? 5.5 : 4.5, 0, 2 * Math.PI);
-        ctx.fillStyle = isPrimary
-            ? (isKey ? theme.yellow : theme.blueLight)
-            : (isKey ? theme.blueLight : theme.yellow);
-        ctx.fill();
-        ctx.stroke();
-    });
-    ctx.restore();
-}
-
-/**
  * Browser camera controller designed for consecutive quiz questions.
  * Keeps the MediaPipe runtime, dataset, and webcam stream alive between targets.
  */
@@ -546,19 +511,7 @@ export class QuizCameraController {
         this.callbacks.onCameraStateChange({ state: "starting" });
 
         try {
-            let stream;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
-                    audio: false,
-                });
-            } catch (constraintErr) {
-                if (constraintErr.name === "OverconstrainedError" || constraintErr.name === "ConstraintNotSatisfiedError") {
-                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                } else {
-                    throw constraintErr;
-                }
-            }
+            const stream = await acquireCameraStream();
 
             this.activeStream = stream;
             this.video.style.display = "block";
@@ -676,17 +629,8 @@ export class QuizCameraController {
     }
 
     _releaseStream() {
-        if (this.activeStream) {
-            this.activeStream.getTracks().forEach(track => track.stop());
-            this.activeStream = null;
-        }
-        if (this.video && this.video.srcObject) {
-            this.video.srcObject.getTracks().forEach(track => track.stop());
-            this.video.srcObject = null;
-        }
-        if (this.video) {
-            this.video.style.display = "none";
-        }
+        releaseCameraStream(this.activeStream, this.video, { hideVideo: true });
+        this.activeStream = null;
     }
 
     _refreshDynamicInfo() {
@@ -708,21 +652,7 @@ export class QuizCameraController {
     }
 
     async _getVisionRuntime() {
-        if (!this.visionRuntimePromise) {
-            this.visionRuntimePromise = (async () => {
-                const mod = await import(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
-                );
-                const fileset = await mod.FilesetResolver.forVisionTasks(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-                );
-                return { mod, fileset };
-            })().catch(err => {
-                this.visionRuntimePromise = null;
-                throw err;
-            });
-        }
-        return this.visionRuntimePromise;
+        return getVisionRuntime();
     }
 
     async _initFaceMediaPipe() {
@@ -732,10 +662,9 @@ export class QuizCameraController {
         this.faceInitPromise = (async () => {
             try {
                 const { mod, fileset } = await this._getVisionRuntime();
-                const { FaceLandmarker } = mod;
-                const opts = delegate => ({
+                this.faceLandmarker = await createLandmarkerWithFallback(mod.FaceLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.face,
                         delegate,
                     },
                     runningMode: "VIDEO",
@@ -743,12 +672,7 @@ export class QuizCameraController {
                     outputFaceBlendshapes: true,
                     minFaceDetectionConfidence: 0.5,
                     minTrackingConfidence: 0.5,
-                });
-                try {
-                    this.faceLandmarker = await FaceLandmarker.createFromOptions(fileset, opts("GPU"));
-                } catch {
-                    this.faceLandmarker = await FaceLandmarker.createFromOptions(fileset, opts("CPU"));
-                }
+                }));
                 return this.faceLandmarker;
             } catch (err) {
                 console.warn("FaceLandmarker tidak tersedia dalam kuiz:", err);
@@ -769,10 +693,9 @@ export class QuizCameraController {
         this.poseInitPromise = (async () => {
             try {
                 const { mod, fileset } = await this._getVisionRuntime();
-                const { PoseLandmarker } = mod;
-                const opts = delegate => ({
+                this.poseLandmarker = await createLandmarkerWithFallback(mod.PoseLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.pose,
                         delegate,
                     },
                     runningMode: "VIDEO",
@@ -780,12 +703,7 @@ export class QuizCameraController {
                     minPoseDetectionConfidence: 0.45,
                     minPosePresenceConfidence: 0.45,
                     minTrackingConfidence: 0.45,
-                });
-                try {
-                    this.poseLandmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
-                } catch {
-                    this.poseLandmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU"));
-                }
+                }));
                 return this.poseLandmarker;
             } catch (err) {
                 console.warn("PoseLandmarker tidak tersedia dalam kuiz:", err);
@@ -805,22 +723,16 @@ export class QuizCameraController {
         this.initPromise = (async () => {
             try {
                 const { mod, fileset } = await this._getVisionRuntime();
-                const { HandLandmarker } = mod;
-                const opts = delegate => ({
+                this.handLandmarker = await createLandmarkerWithFallback(mod.HandLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.hand,
                         delegate,
                     },
                     runningMode: "VIDEO",
                     numHands: this.hasDynamicQuestions || !this.isStaticSign ? 2 : 1,
                     minHandDetectionConfidence: 0.5,
                     minTrackingConfidence: 0.5,
-                });
-                try {
-                    this.handLandmarker = await HandLandmarker.createFromOptions(fileset, opts("GPU"));
-                } catch {
-                    this.handLandmarker = await HandLandmarker.createFromOptions(fileset, opts("CPU"));
-                }
+                }));
 
                 if (this.enableFaceAi && !this.faceLandmarker) this._initFaceMediaPipe();
                 if ((this.hasDynamicQuestions || !this.isStaticSign) && !this.poseLandmarker) {

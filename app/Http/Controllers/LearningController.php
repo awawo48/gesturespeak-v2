@@ -31,11 +31,13 @@ class LearningController extends Controller
         $student = Auth::guard('student')->user();
         $student->load(['assignedCategory', 'teacherReviewer']);
         $teacherExercise = $student->teacherExercises()->first();
-        $summary = $student->progressSummary();
-
         $categories = Category::withCount('signs')
+            ->with('signs')
             ->orderBy('sort_order')
             ->get();
+
+        $progressBySign = $student->progress()->get()->keyBy('sign_id');
+        $summary = $student->progressSummary($categories, $progressBySign);
 
         $categorySummary = collect($summary['categories'])->keyBy('name');
         $categories->each(function ($cat) use ($categorySummary) {
@@ -52,10 +54,12 @@ class LearningController extends Controller
         return view('learn.hub', [
             'student' => $student,
             'categories' => $categories,
+            'signsByCategory' => $categories->mapWithKeys(fn ($cat) => [$cat->id => $cat->signs]),
+            'progressBySign' => $progressBySign,
             'summary' => $summary,
             'recentProgress' => $recentProgress,
             'teacherExercise' => $teacherExercise,
-            'streakDays' => $this->computeStreakDays($student),
+            'streakDays' => $student->streakDays(),
             'leagueRows' => $this->leagueStandings($student, 3),
         ]);
     }
@@ -63,7 +67,7 @@ class LearningController extends Controller
     public function missions(): View
     {
         $student = Auth::guard('student')->user();
-        $streakDays = $this->computeStreakDays($student);
+        $streakDays = $student->streakDays();
 
         $xpTarget = 30;
         $xpNow = min($xpTarget, (int) ($student->stars ?? 0));
@@ -132,7 +136,7 @@ class LearningController extends Controller
         $student = Auth::guard('student')->user();
         $student->load(['teacherReviewer', 'guardians']);
 
-        $streakDays = $this->computeStreakDays($student);
+        $streakDays = $student->streakDays();
         $summary = $student->progressSummary();
         $totalSigns = Sign::count();
         $masteredCount = $student->progress()->where('mastered', true)->count();
@@ -207,7 +211,7 @@ class LearningController extends Controller
         ];
 
         $completedAchievements = collect($achievements)->where('done', true)->count();
-        $avatarKeys = ['adam', 'aisyah', 'mei', 'kavya', 'elvin', 'elena'];
+        $avatarKeys = Student::SHOWCASE_AVATAR_KEYS;
 
         return view('learn.profile', [
             'student' => $student,
@@ -279,7 +283,7 @@ class LearningController extends Controller
             'signs' => $signs,
             'doneCount' => $doneCount,
             'percent' => $percent,
-            'streakDays' => $this->computeStreakDays($student),
+            'streakDays' => $student->streakDays(),
         ]);
     }
 
@@ -306,7 +310,7 @@ class LearningController extends Controller
         $elapsedSeconds = max(15, min(3599, (int) $request->query('seconds', 102)));
         $durationLabel = sprintf('%d:%02d', intdiv($elapsedSeconds, 60), $elapsedSeconds % 60);
 
-        $streakDays = max(1, $this->computeStreakDays($student));
+        $streakDays = max(1, $student->streakDays());
         $unitNumber = $category->sort_order ?: 1;
 
         return view('learn.complete', [
@@ -396,33 +400,6 @@ class LearningController extends Controller
             'stars_awarded' => $starsAwarded,
             'total_stars' => $student->fresh()->stars,
         ]);
-    }
-
-    private function computeStreakDays(Student $student): int
-    {
-        $activeDates = $student->progress()
-            ->get()
-            ->map(fn ($p) => $p->updated_at?->toDateString())
-            ->filter()
-            ->unique()
-            ->sortDesc()
-            ->values();
-
-        if ($activeDates->isEmpty()) {
-            return 0;
-        }
-
-        $streakDays = 0;
-        $cursor = now()->startOfDay();
-        if (! $activeDates->contains($cursor->toDateString()) && $activeDates->contains($cursor->copy()->subDay()->toDateString())) {
-            $cursor->subDay();
-        }
-        while ($activeDates->contains($cursor->toDateString())) {
-            $streakDays++;
-            $cursor->subDay();
-        }
-
-        return $streakDays;
     }
 
     /**

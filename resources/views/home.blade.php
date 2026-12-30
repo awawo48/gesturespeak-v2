@@ -58,7 +58,7 @@
     </div>
 
     <div class="duo-hero-copy">
-        <span class="duo-pill-sky">BAHASA ISYARAT MALAYSIA &middot; 5&ndash;12 TAHUN</span>
+        <span class="duo-pill-sky">BAHASA ISYARAT MALAYSIA &middot; 6&ndash;12 TAHUN</span>
 
         <h1 id="home-hero-heading" class="duo-hero-title">
             Belajar Bahasa Isyarat Malaysia dengan seronok!

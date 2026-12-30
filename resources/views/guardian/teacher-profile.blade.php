@@ -7,11 +7,6 @@
             <h1 class="sc-parent-head__title">Profil Guru &amp; Sekolah</h1>
             <p class="sc-parent-head__sub">Kemas kini maklumat guru, nama sekolah dan keselamatan kata laluan.</p>
         </div>
-
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="sc-btn-logout-soft">Log Keluar</button>
-        </form>
     </header>
 
     <div class="sc-parent-grid-2">

@@ -12,9 +12,6 @@
             <h1 class="adm-duo-head__title">Kuota Guru, Agihan &amp; Pertukaran</h1>
             <p class="adm-duo-head__sub">Urus had maksimum guru, agihan murid seimbang automatik, dan kelulusan permohonan pertukaran guru.</p>
         </div>
-        <span class="adm-duo-pill {{ $pendingTransferRequests->isNotEmpty() ? 'adm-duo-pill--amber' : 'adm-duo-pill--green' }}">
-            &#9679; {{ $pendingTransferRequests->count() }} Pertukaran Menunggu
-        </span>
     </header>
 
     {{-- 3 KPI Cards (Figma Admin 06 · 259:2) --}}
@@ -56,8 +53,8 @@
                 <h2 id="quota-control-heading" class="adm-duo-card__title">Had Guru &amp; Agihan Murid Seimbang</h2>
                 <p class="adm-duo-card__sub">Hanya ibu bapa mencipta akaun murid. Setiap murid dipautkan secara automatik dan diseimbangkan merentas semua guru aktif.</p>
             </div>
-            <span class="adm-duo-pill adm-duo-pill--green">
-                &#9679; {{ $approvedTeachersCount }} / {{ $maxTeachers }} guru aktif ({{ $quotaPct }}%)
+            <span class="adm-duo-pill adm-duo-pill--sky">
+                {{ $quotaPct }}% kapasiti digunakan
             </span>
         </div>
 

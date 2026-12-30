@@ -48,11 +48,9 @@ class AdminController extends Controller
         $recentStudents = Student::with('guardians')->latest()->take(6)->get();
         $recentQuizzes = QuizAttempt::with(['student', 'category'])->latest()->take(6)->get();
 
-        // Real AI dataset readiness across BIM curriculum modules
-        $samplesByLabel = GestureSample::selectRaw('UPPER(label) as lbl, sample_type, COUNT(*) as total')
-            ->groupBy('lbl', 'sample_type')
-            ->get()
-            ->groupBy('lbl');
+        // Real AI dataset readiness across BIM curriculum modules (single aggregate query)
+        $sampleSummary = GestureSample::countsByType();
+        $samplesByLabel = $sampleSummary['by_label'];
 
         $moduleReadiness = Category::with('signs')
             ->orderBy('sort_order')
@@ -63,12 +61,12 @@ class AdminController extends Controller
                 $dtw = 0;
                 $static = 0;
                 foreach ($cat->signs as $sign) {
-                    $types = $samplesByLabel->get(strtoupper($sign->label), collect())->pluck('total', 'sample_type');
-                    if (($types['steps'] ?? 0) > 0) {
+                    $types = $samplesByLabel[strtoupper($sign->label)] ?? ['steps' => 0, 'sequence' => 0, 'static' => 0];
+                    if ($types['steps'] > 0) {
                         $steps++;
-                    } elseif (($types['sequence'] ?? 0) > 0) {
+                    } elseif ($types['sequence'] > 0) {
                         $dtw++;
-                    } elseif (($types['static'] ?? 0) > 0) {
+                    } elseif ($types['static'] > 0) {
                         $static++;
                     }
                 }
@@ -112,10 +110,6 @@ class AdminController extends Controller
             ];
         })->values();
 
-        $sampleTotals = GestureSample::selectRaw('sample_type, COUNT(*) as total')
-            ->groupBy('sample_type')
-            ->pluck('total', 'sample_type');
-
         return view('admin.dashboard', [
             'stats' => $stats,
             'recentStudents' => $recentStudents,
@@ -123,9 +117,9 @@ class AdminController extends Controller
             'moduleReadiness' => $moduleReadiness,
             'dailyActivity' => $dailyActivity,
             'sampleTotals' => [
-                'steps' => (int) ($sampleTotals['steps'] ?? 0),
-                'sequence' => (int) ($sampleTotals['sequence'] ?? 0),
-                'static' => (int) ($sampleTotals['static'] ?? 0),
+                'steps' => $sampleSummary['totals']['steps'],
+                'sequence' => $sampleSummary['totals']['sequence'],
+                'static' => $sampleSummary['totals']['static'],
             ],
         ]);
     }
@@ -161,17 +155,7 @@ class AdminController extends Controller
             'role' => $role,
             'status' => $status,
             'pendingCount' => User::where('role', User::ROLE_TEACHER)->where('status', User::STATUS_PENDING)->count(),
-            'totalParentsCount' => User::where('role', User::ROLE_PARENT)->count(),
-            'totalStudentsCount' => Student::count(),
-            'maxTeachers' => $this->teacherAssignment->getMaxTeachers(),
-            'approvedTeachersCount' => $this->teacherAssignment->approvedTeacherCount(),
             'teacherQuotaFull' => $this->teacherAssignment->isTeacherLimitReached(),
-            'teacherDistribution' => $this->teacherAssignment->teacherDistribution(),
-            'unassignedStudentsCount' => $this->teacherAssignment->unassignedStudentsCount(),
-            'pendingTransferRequests' => StudentTransferRequest::pending()
-                ->with(['student:id,name,student_code', 'fromTeacher:id,name', 'toTeacher:id,name,email'])
-                ->latest()
-                ->get(),
         ]);
     }
 
@@ -194,10 +178,29 @@ class AdminController extends Controller
     }
 
     /** Dedicated Page: Laporan & Analitik Kuiz (Figma Admin 04 · 222:245). */
-    public function reports(): View
+    public function reports(Request $request): View
     {
+        $range = (string) $request->query('range', '30d');
+        if (! in_array($range, ['7d', '30d', 'all'], true)) {
+            $range = '30d';
+        }
+
+        $since = match ($range) {
+            '7d' => now()->subDays(7),
+            '30d' => now()->subDays(30),
+            default => null,
+        };
+
+        $rangeLabel = match ($range) {
+            '7d' => '7 Hari Terkini',
+            '30d' => '30 Hari Terkini',
+            default => 'Sepanjang Masa',
+        };
+
         $totalStudents = max(1, Student::count());
-        $attempts = QuizAttempt::with('category')->get(['id', 'student_id', 'category_id', 'score', 'total', 'stars', 'created_at']);
+        $attempts = QuizAttempt::with('category')
+            ->when($since, fn ($q) => $q->where('created_at', '>=', $since))
+            ->get(['id', 'student_id', 'category_id', 'score', 'total', 'stars', 'created_at']);
         $totalSessions = $attempts->count();
         $totalQuizXp = (int) $attempts->sum('stars') * 10;
 
@@ -257,16 +260,30 @@ class AdminController extends Controller
             ->take(4)
             ->values();
 
+        $totalExercises = \App\Models\ExerciseAttempt::query()
+            ->when($since, fn ($q) => $q->where('created_at', '>=', $since))
+            ->count();
+        $totalGames = \App\Models\GameAttempt::query()
+            ->when($since, fn ($q) => $q->where('created_at', '>=', $since))
+            ->count();
+        $totalAllAssessments = $totalSessions + $totalExercises + $totalGames;
+
         return view('admin.reports', [
+            'range' => $range,
+            'rangeLabel' => $rangeLabel,
             'completionRate' => $completionRate,
+            'passedCount' => $passedCount,
             'avgQuizScore' => $avgQuizScore,
             'totalSessions' => $totalSessions,
             'totalQuizXp' => $totalQuizXp,
             'unitAnalytics' => $unitAnalytics,
             'avgUnitMastery' => $avgUnitMastery,
             'topClasses' => $topClasses,
-            'totalExercises' => \App\Models\ExerciseAttempt::count(),
-            'totalGames' => \App\Models\GameAttempt::count(),
+            'totalExercises' => $totalExercises,
+            'totalGames' => $totalGames,
+            'quizSharePct' => $totalAllAssessments > 0 ? (int) round(($totalSessions / $totalAllAssessments) * 100) : 0,
+            'exerciseSharePct' => $totalAllAssessments > 0 ? (int) round(($totalExercises / $totalAllAssessments) * 100) : 0,
+            'gameSharePct' => $totalAllAssessments > 0 ? (int) round(($totalGames / $totalAllAssessments) * 100) : 0,
         ]);
     }
 
@@ -333,7 +350,7 @@ class AdminController extends Controller
     public function deleteUser(User $user): RedirectResponse
     {
         if ($user->isAdmin()) {
-            return back()->with('error', 'Cannot delete admin account.');
+            return back()->with('error', 'Akaun pentadbir tidak boleh dipadam.');
         }
 
         $wasApprovedTeacher = $user->isTeacher() && $user->isApproved();
@@ -471,9 +488,7 @@ class AdminController extends Controller
             'student' => $student,
             'summary' => $student->progressSummary(),
             'attempts' => $student->quizAttempts()->with('category')->latest()->take(30)->get(),
-            'exerciseAttempts' => $student->exerciseAttempts()->with('exercise')->latest()->take(30)->get(),
             'recent' => $progress->take(15),
-            'needsPractice' => $progress->where('mastered', false)->where('practice_count', '>', 0)->sortByDesc('practice_count')->take(8),
             'stats' => [
                 'practices' => (int) $progress->sum('practice_count'),
                 'mastered' => $progress->where('mastered', true)->count(),
@@ -487,7 +502,7 @@ class AdminController extends Controller
     {
         $student->delete();
 
-        return back()->with('success', "Student {$student->name} was deleted.");
+        return back()->with('success', "Profil murid {$student->name} telah dipadam.");
     }
 
     public function signs(Request $request): View
@@ -509,11 +524,10 @@ class AdminController extends Controller
         }
 
         $signs = $query->orderBy('category_id')->orderBy('sort_order')->paginate(20)->withQueryString();
-        $sampleCountsByLabel = GestureSample::selectRaw('UPPER(label) as lbl, COUNT(*) as total')
-            ->groupBy('lbl')
-            ->pluck('total', 'lbl')
-            ->map(fn ($n) => (int) $n)
-            ->all();
+        $sampleCountsByLabel = array_map(
+            fn (array $row) => $row['total'],
+            GestureSample::countsByType()['by_label']
+        );
 
         return view('admin.signs', [
             'signs' => $signs,
@@ -541,6 +555,6 @@ class AdminController extends Controller
 
         $sign->update($data);
 
-        return back()->with('success', "Sign {$sign->word} updated successfully.");
+        return back()->with('success', "Isyarat {$sign->word} berjaya dikemas kini.");
     }
 }

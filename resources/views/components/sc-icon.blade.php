@@ -7,10 +7,11 @@
 
 @php
     $allowed = [
-        'abjad-nombor', 'bintang-kuiz', 'buku', 'guru', 'haiwan',
+        'abjad-nombor', 'amaran', 'bintang-kuiz', 'buku', 'guru', 'haiwan',
         'ibu-bapa', 'kamera-ai', 'keluarga', 'keluarga-guru', 'kod-pin',
-        'nombor', 'pelajar', 'pelajar-cemerlang', 'perasaan', 'permainan', 'robot-ai',
-        'soalan', 'suara-bm', 'trofi', 'ucapan', 'xp-kilat',
+        'kuiz', 'laporan', 'misi', 'nombor', 'pelajar', 'pelajar-cemerlang',
+        'perasaan', 'permainan', 'robot-ai', 'soalan', 'streak', 'suara-bm', 'trofi',
+        'tugasan', 'ucapan', 'xp-kilat',
     ];
     $relPath = $name === 'mascot'
         ? 'media/brand/signcilik-icon.svg'

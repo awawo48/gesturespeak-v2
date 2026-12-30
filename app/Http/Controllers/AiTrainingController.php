@@ -24,23 +24,26 @@ class AiTrainingController extends Controller
 {
     public function studio(): View
     {
-        $categories = Category::with(['signs' => fn ($q) => $q->orderBy('sort_order')])
-            ->whereHas('signs')
+        $allCategories = Category::with(['signs' => fn ($q) => $q->orderBy('sort_order')])
             ->orderBy('sort_order')
             ->get();
 
-        $allCategories = Category::orderBy('sort_order')->get();
+        $categories = $allCategories
+            ->filter(fn (Category $cat) => $cat->signs->isNotEmpty())
+            ->values();
+
+        $summary = GestureSample::countsByType();
 
         return view('admin.ai-studio', [
             'categories' => $categories,
             'allCategories' => $allCategories,
-            'sampleCounts' => $this->counts(),
-            'sequenceCounts' => $this->sequenceCounts(),
-            'stepCounts' => $this->stepCounts(),
-            'totalSamples' => GestureSample::count(),
-            'totalStatic' => GestureSample::where('sample_type', 'static')->count(),
-            'totalSequence' => GestureSample::where('sample_type', 'sequence')->count(),
-            'totalSteps' => GestureSample::where('sample_type', 'steps')->count(),
+            'sampleCounts' => $summary['static'],
+            'sequenceCounts' => $summary['sequence'],
+            'stepCounts' => $summary['steps'],
+            'totalSamples' => $summary['totals']['all'],
+            'totalStatic' => $summary['totals']['static'],
+            'totalSequence' => $summary['totals']['sequence'],
+            'totalSteps' => $summary['totals']['steps'],
         ]);
     }
 
@@ -118,11 +121,7 @@ class AiTrainingController extends Controller
                 'label' => $label,
                 'saved' => 1,
                 'steps_count' => count($normSteps),
-                'counts' => $this->counts(),
-                'sequence_counts' => $this->sequenceCounts(),
-                'step_counts' => $this->stepCounts(),
-                'total_steps' => GestureSample::where('sample_type', 'steps')->count(),
-                'total_all' => GestureSample::count(),
+                ...$this->sampleSummaryPayload(),
             ]);
         }
 
@@ -149,9 +148,7 @@ class AiTrainingController extends Controller
                 'label' => $label,
                 'saved' => 1,
                 'frames_count' => count($normFrames),
-                'counts' => $this->counts(),
-                'sequence_counts' => $this->sequenceCounts(),
-                'total_all' => GestureSample::count(),
+                ...$this->sampleSummaryPayload(),
             ]);
         }
 
@@ -180,9 +177,7 @@ class AiTrainingController extends Controller
             'sample_type' => 'static',
             'label' => $label,
             'saved' => count($rows),
-            'counts' => $this->counts(),
-            'sequence_counts' => $this->sequenceCounts(),
-            'total_all' => GestureSample::count(),
+            ...$this->sampleSummaryPayload(),
         ]);
     }
 
@@ -395,43 +390,25 @@ class AiTrainingController extends Controller
 
         return response()->json([
             'success' => true,
-            'counts' => $this->counts(),
-            'sequence_counts' => $this->sequenceCounts(),
-            'step_counts' => $this->stepCounts(),
-            'total_all' => GestureSample::count(),
+            ...$this->sampleSummaryPayload(),
         ]);
     }
 
-    private function counts(): array
+    /**
+     * Build the shared sample-count summary payload for AI Studio JSON responses.
+     *
+     * @return array<string, mixed>
+     */
+    private function sampleSummaryPayload(): array
     {
-        return GestureSample::where('sample_type', 'static')
-            ->selectRaw('label, COUNT(*) as total')
-            ->groupBy('label')
-            ->orderBy('label')
-            ->pluck('total', 'label')
-            ->map(fn ($n) => (int) $n)
-            ->all();
-    }
+        $summary = GestureSample::countsByType();
 
-    private function sequenceCounts(): array
-    {
-        return GestureSample::where('sample_type', 'sequence')
-            ->selectRaw('label, COUNT(*) as total')
-            ->groupBy('label')
-            ->orderBy('label')
-            ->pluck('total', 'label')
-            ->map(fn ($n) => (int) $n)
-            ->all();
-    }
-
-    private function stepCounts(): array
-    {
-        return GestureSample::where('sample_type', 'steps')
-            ->selectRaw('label, COUNT(*) as total')
-            ->groupBy('label')
-            ->orderBy('label')
-            ->pluck('total', 'label')
-            ->map(fn ($n) => (int) $n)
-            ->all();
+        return [
+            'counts' => $summary['static'],
+            'sequence_counts' => $summary['sequence'],
+            'step_counts' => $summary['steps'],
+            'total_steps' => $summary['totals']['steps'],
+            'total_all' => $summary['totals']['all'],
+        ];
     }
 }

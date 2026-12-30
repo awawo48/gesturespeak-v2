@@ -16,27 +16,7 @@
     $unitNumber = $category->sort_order ?: 1;
     $teacherName = $student->teacherReviewer->name ?? 'Cikgu';
     $unitXpReward = max(35, $totalCount * 10);
-
-    // Compute active streak for top-right bare counter matching Figma 214:2
-    $activeDates = $student->progress()
-        ->get()
-        ->map(fn ($p) => $p->updated_at?->toDateString())
-        ->filter()
-        ->unique()
-        ->sortDesc()
-        ->values();
-
-    $streakDays = 0;
-    if ($activeDates->isNotEmpty()) {
-        $cursor = now()->startOfDay();
-        if (! $activeDates->contains($cursor->toDateString()) && $activeDates->contains($cursor->copy()->subDay()->toDateString())) {
-            $cursor->subDay();
-        }
-        while ($activeDates->contains($cursor->toDateString())) {
-            $streakDays++;
-            $cursor->subDay();
-        }
-    }
+    $streakDays = (int) ($streakDays ?? 0);
 @endphp
 
 <div class="duo-guide-page">
@@ -85,18 +65,21 @@
                             $practiceCount = (int) ($sign->user_progress->practice_count ?? 0);
                             $signUrl = route('learn.sign', [$category, $sign]);
                             $tipText = $sign->instructions ?: 'Perhatikan bentuk jari dalam video panduan, kemudian cuba di depan Kamera AI.';
+                            $thumbImg = ($sign->image && file_exists(public_path($sign->image))) ? asset($sign->image) : null;
+                            $thumbVid = (! $thumbImg && $sign->video && file_exists(public_path($sign->video))) ? asset($sign->video) : null;
                         @endphp
 
                         <li class="duo-guide-sign-card {{ $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '') }}">
-                            <button
-                                type="button"
-                                class="duo-guide-audio-btn"
-                                onclick="speakGuideWord('{{ addslashes($sign->word) }}')"
-                                aria-label="Dengar sebutan {{ $sign->word }}"
-                                title="Dengar sebutan Bahasa Melayu"
-                            >
-                                <x-sc-icon name="suara-bm" :size="22" />
-                            </button>
+                            <a href="{{ $signUrl }}" class="duo-guide-sign-thumb" aria-label="Lihat isyarat {{ $sign->word }}" title="Buka panduan isyarat {{ $sign->word }}">
+                                @if($thumbImg)
+                                    <img src="{{ $thumbImg }}" alt="Isyarat {{ $sign->word }}" class="duo-guide-sign-thumb__img" loading="lazy">
+                                @elseif($thumbVid)
+                                    <video src="{{ $thumbVid }}#t=0.5" muted playsinline preload="metadata" class="duo-guide-sign-thumb__video" aria-hidden="true"></video>
+                                    <span class="duo-guide-sign-thumb__play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                                @else
+                                    <x-sc-category-icon :category="$category" :size="30" />
+                                @endif
+                            </a>
 
                             <div class="duo-guide-sign-body">
                                 <a href="{{ $signUrl }}" class="duo-guide-sign-word">{{ $sign->word }}</a>
@@ -106,6 +89,15 @@
                             </div>
 
                             <div class="duo-guide-sign-action">
+                                <button
+                                    type="button"
+                                    class="duo-guide-audio-btn"
+                                    onclick="speakGuideWord('{{ addslashes($sign->word) }}', true)"
+                                    aria-label="Dengar sebutan {{ $sign->word }}"
+                                    title="Pilihan audio: Dengar sebutan Bahasa Melayu"
+                                >
+                                    <x-sc-icon name="suara-bm" :size="20" />
+                                </button>
                                 @if($isDone)
                                     <a href="{{ $signUrl }}" class="duo-guide-pill duo-guide-pill--done">
                                         <span>&#10003; Dikuasai</span>
@@ -130,7 +122,7 @@
                         class="duo-guide-kiko-tip__img"
                     >
                     <p class="duo-guide-kiko-tip__text">
-                        <strong>Tip Kiko:</strong> Tekan butang suara untuk dengar sebutan, kemudian cuba latihan Kamera AI!
+                        <strong>Tip Kiko:</strong> Lihat bentuk jari pada gambar atau video isyarat, kemudian cuba di Kamera AI!
                     </p>
                 </div>
             </section>
@@ -141,16 +133,7 @@
             {{-- Top-Right Bare Status Counters: Flame Streak + Yellow Lightning XP (NO hearts!) --}}
             <div class="duo-bare-stats" aria-label="Rekod semasa">
                 <div class="duo-bare-stat duo-bare-stat--streak" title="Hari berturut berlatih">
-                    <svg class="duo-pixel-flame" width="22" height="24" viewBox="0 0 16 18" fill="none" aria-hidden="true">
-                        <rect x="7" y="1" width="2" height="2" fill="#facc15"/>
-                        <rect x="6" y="3" width="4" height="2" fill="#f97316"/>
-                        <rect x="4" y="5" width="8" height="3" fill="#ea580c"/>
-                        <rect x="3" y="8" width="10" height="5" fill="#ea580c"/>
-                        <rect x="5" y="7" width="6" height="6" fill="#f97316"/>
-                        <rect x="6" y="10" width="4" height="4" fill="#fde047"/>
-                        <rect x="4" y="13" width="8" height="2" fill="#c2410c"/>
-                        <rect x="6" y="15" width="4" height="2" fill="#9a3412"/>
-                    </svg>
+                    <x-sc-icon name="streak" :size="22" />
                     <span class="duo-bare-stat__val">{{ $streakDays }}</span>
                 </div>
                 <div class="duo-bare-stat duo-bare-stat--xp" title="Jumlah XP dikumpul">
@@ -165,7 +148,7 @@
                     <div class="duo-guide-kiko-row">
                         <button
                             type="button"
-                            onclick="window.Kiko?.say('Jom mula latihan isyarat {{ addslashes($activeSign->word) }} bersama Kiko!', 'happy', { autoSpeak: true, openBubble: false })"
+                            onclick="const q = document.getElementById('hub-kiko-quote'); if (q) { q.hidden = false; q.classList.remove('is-popping'); void q.offsetWidth; q.classList.add('is-popping'); } window.Kiko?.say('Jom mula latihan isyarat {{ addslashes($activeSign->word) }} bersama Kiko!', 'happy', { autoSpeak: true, openBubble: false })"
                             class="duo-guide-kiko-tile"
                             aria-label="Tekan Kiko untuk kata semangat"
                         >
@@ -182,6 +165,9 @@
                             <p class="duo-guide-start-word">Unit {{ $unitNumber }} &middot; {{ $category->name }}</p>
                         </div>
                     </div>
+                    <p id="hub-kiko-quote" class="duo-guide-kiko-bubble" role="status" aria-live="polite" hidden>
+                        Jom mula latihan isyarat {{ $activeSign->word }} bersama Kiko!
+                    </p>
 
                     <div class="duo-guide-mastery-box">
                         <div class="duo-guide-mastery-row">
@@ -246,17 +232,18 @@
 
 @push('scripts')
 <script>
-    function speakGuideWord(text) {
+    function speakGuideWord(text, manual = false) {
+        if (!manual && window.SignCilikAudio?.isMuted()) return;
         if (window.Kiko && typeof window.Kiko.speak === 'function') {
-            window.Kiko.speak(text);
+            window.Kiko.speak(text, { manual });
             return;
         }
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ms-MY';
-        utter.rate = 0.9;
-        utter.pitch = 1.1;
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
         window.speechSynthesis.speak(utter);
     }
 </script>

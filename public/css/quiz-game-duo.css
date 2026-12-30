@@ -546,12 +546,14 @@
    -------------------------------------------------------------------------- */
 .qgd-session {
   width: 100%;
-  max-width: 1040px;
+  max-width: min(1040px, 100%);
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding-bottom: 120px;
+  overflow-x: clip;
+  box-sizing: border-box;
 }
 
 .qgd-session-bar {
@@ -1072,11 +1074,14 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .qgd-cam-studio {
   position: relative;
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 4 / 3;
   min-height: 320px;
   background: #0f2942;
@@ -1084,21 +1089,31 @@
   border-radius: 20px;
   box-shadow: 0 4px 0 #071726;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .qgd-cam-video {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: none;
+  z-index: 1;
   pointer-events: none;
 }
 
 .qgd-cam-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scaleX(-1);
+  z-index: 2;
+  pointer-events: none;
 }
 
 .qgd-cam-hud-label {
@@ -1233,6 +1248,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Warm Yellow Hint Drawer (#fefce8) */
@@ -1784,11 +1801,11 @@
    6. Game 01 — Arked Permainan BIM Lobby (Dark Navy Hero + 3 Stage Cards)
    -------------------------------------------------------------------------- */
 .qgd-arcade-hero {
-  background: #0f2942;
+  background: linear-gradient(135deg, #0f2942 0%, #163a5f 100%);
   color: #ffffff;
   border: 2px solid #071726;
   border-radius: 20px;
-  box-shadow: 0 4px 0 #071726;
+  box-shadow: 0 5px 0 #071726;
   padding: 26px 28px;
   display: flex;
   align-items: center;
@@ -2410,7 +2427,6 @@
 
 @media (max-width: 640px) {
   .qgd-hero-navy,
-  .qgd-arcade-hero,
   .qgd-stage-shell {
     padding: 18px;
   }
@@ -2498,4 +2514,236 @@
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+
+/* --- Deaf & HoH Video Slow-Motion & Arcade Hint Controls --- */
+.qgd-stage-mini-btn.is-active {
+  background: #ffe942;
+  border-color: #eab308;
+  color: #0f2942;
+}
+
+.qgd-hint-ctrls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.qgd-hint-ctrls .qgd-btn.is-active {
+  background: #ffe942;
+  border-color: #eab308;
+  color: #0f2942;
+}
+
+/* --- Mobile Camera Stage Overflow Guard --- */
+.qgd-stage-shell {
+  max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+
+@media (max-width: 680px) {
+  .qgd-cam-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .qgd-cam-studio {
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
+
+  .qgd-cam-canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .qgd-cam-placeholder {
+    position: relative;
+    inset: auto;
+    min-height: 300px;
+    padding: 20px 16px;
+  }
+
+  .qgd-cam-placeholder h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .qgd-cam-placeholder p {
+    font-size: 0.88rem;
+    max-width: 100%;
+  }
+
+  /* Compact Mobile Arcade Game Layout (HUD + Canvas + Live Camera in 1 Viewport) */
+  .qgd-arcade-shell {
+    gap: 10px;
+  }
+
+  .qgd-arcade-hud {
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+
+  .qgd-arcade-hud__left {
+    gap: 8px;
+  }
+
+  .qgd-arcade-hud__title {
+    font-size: 1.05rem;
+  }
+
+  .qgd-arcade-progress {
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 10px;
+    min-block-size: 32px;
+  }
+
+  .qgd-arcade-count {
+    font-size: 0.86rem;
+  }
+
+  .qgd-arcade-segs {
+    gap: 4px;
+  }
+
+  .qgd-arcade-segs .game-seg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .qgd-arcade-hud__right {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .qgd-arcade-lives,
+  .qgd-arcade-readout {
+    min-block-size: 36px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .qgd-arcade-hud-btn {
+    min-block-size: 44px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+  }
+
+  .qgd-arcade-heart {
+    width: 16px;
+    height: 16px;
+  }
+
+  .qgd-arcade-shell #bubble-stage-canvas {
+    height: 420px;
+    min-height: 400px;
+  }
+
+  .qgd-pip-rail {
+    padding: 8px 10px;
+  }
+
+  .qgd-pip-dock {
+    gap: 6px;
+  }
+
+  .qgd-pip-rail #btn-pip-size {
+    display: none;
+  }
+
+  .qgd-pip-frame {
+    max-width: 100%;
+    height: 132px;
+    aspect-ratio: auto;
+  }
+}
+
+/* --- Game Dashboard (Arked) Polish: Distinct Stage Accents, Calm Float & Mobile Fit --- */
+.qgd-stage-card {
+  position: relative;
+}
+
+.qgd-stage-card--emerald {
+  border-color: #bbf7d0;
+  box-shadow: 0 4px 0 #bbf7d0;
+}
+
+.qgd-stage-card--sky {
+  border-color: #bae6fd;
+  box-shadow: 0 4px 0 #bae6fd;
+}
+
+.qgd-stage-card--gold {
+  border-color: #fde68a;
+  box-shadow: 0 4px 0 #fde68a;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qgd-stage-card--emerald:hover {
+    border-color: #22c55e;
+    box-shadow: 0 6px 0 #86efac;
+  }
+  .qgd-stage-card--sky:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 6px 0 #7dd3fc;
+  }
+  .qgd-stage-card--gold:hover {
+    border-color: #eab308;
+    box-shadow: 0 6px 0 #fde047;
+  }
+}
+
+.qgd-stage-cta {
+  margin-top: auto;
+}
+
+@keyframes qgdChipFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.qgd-bubble-chip {
+  animation: qgdChipFloat 3.4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.qgd-bubble-chip--gold { animation-delay: 450ms; }
+.qgd-bubble-chip--green { animation-delay: 900ms; }
+
+@media (max-width: 640px) {
+  .qgd-arcade-hero {
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .qgd-arcade-hero__left {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .qgd-arcade-bubbles {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .qgd-weekly-arcade__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .qgd-weekly-arcade__right .duo-progress-track {
+    flex: 1 1 auto;
+    width: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qgd-bubble-chip {
+    animation: none;
+  }
 }

@@ -17,11 +17,6 @@
             <h1 class="sc-parent-head__title">Profil &amp; Tetapan</h1>
             <p class="sc-parent-head__sub">Urus maklumat penjaga, peringatan latihan harian dan keselamatan kata laluan</p>
         </div>
-
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="sc-btn-logout-soft">Log Keluar</button>
-        </form>
     </header>
 
     <div class="sc-parent-grid-2">

@@ -58,7 +58,7 @@ class QuizController extends Controller
             ->get()
             ->keyBy('exercise_id');
 
-        $streakDays = $this->computeStreakDays($student);
+        $streakDays = $student->streakDays();
 
         return view('quiz.index', [
             'student' => $student,
@@ -99,8 +99,8 @@ class QuizController extends Controller
                 ->take(max(0, $targetTotal - $cameraSigns->count()));
 
             // Choice questions first, followed by consecutive camera questions so webcam opens once
-            $choiceQuestions = $choiceSigns->map(fn (Sign $s) => $this->choiceQuestion($s, $allSigns));
-            $cameraQuestions = $cameraSigns->map(fn (Sign $s) => $this->cameraQuestion($s, $allSigns));
+            $choiceQuestions = $choiceSigns->map(fn (Sign $s) => $this->signQuestion($s, $allSigns, 'choice'));
+            $cameraQuestions = $cameraSigns->map(fn (Sign $s) => $this->signQuestion($s, $allSigns, 'camera'));
             $questions = $choiceQuestions->concat($cameraQuestions)->values();
         }
 
@@ -150,9 +150,9 @@ class QuizController extends Controller
                     ? $siblings
                     : $siblings->concat($signs)->unique('id');
                 if (isset($cameraIdSet[$s->id])) {
-                    $cameraQuestions->push($this->cameraQuestion($s, $optionPool));
+                    $cameraQuestions->push($this->signQuestion($s, $optionPool, 'camera'));
                 } else {
-                    $choiceQuestions->push($this->choiceQuestion($s, $optionPool));
+                    $choiceQuestions->push($this->signQuestion($s, $optionPool, 'choice'));
                 }
             }
 
@@ -237,14 +237,14 @@ class QuizController extends Controller
         return Str::upper(preg_replace('/[^A-Za-z]/', '', Str::ascii($word)));
     }
 
-    private function choiceQuestion(Sign $sign, Collection $pool): array
+    private function signQuestion(Sign $sign, Collection $pool, string $type = 'choice'): array
     {
         $wrong = $pool->where('id', '!=', $sign->id)->shuffle()->take(3)->pluck('word')->all();
         $options = array_merge([$sign->word], $wrong);
         shuffle($options);
 
-        return [
-            'type' => 'choice',
+        $payload = [
+            'type' => $type,
             'id' => $sign->id,
             'label' => strtoupper($sign->label),
             'word' => $sign->word,
@@ -254,26 +254,12 @@ class QuizController extends Controller
             'is_static' => (bool) $sign->is_static,
             'options' => $options,
         ];
-    }
 
-    private function cameraQuestion(Sign $sign, Collection $pool): array
-    {
-        $wrong = $pool->where('id', '!=', $sign->id)->shuffle()->take(3)->pluck('word')->all();
-        $options = array_merge([$sign->word], $wrong);
-        shuffle($options);
+        if ($type === 'camera') {
+            $payload['instructions'] = $sign->instructions;
+        }
 
-        return [
-            'type' => 'camera',
-            'id' => $sign->id,
-            'label' => strtoupper($sign->label),
-            'word' => $sign->word,
-            'meaning_en' => $sign->meaning_en,
-            'video' => $sign->video,
-            'image' => $sign->image,
-            'instructions' => $sign->instructions,
-            'is_static' => (bool) $sign->is_static,
-            'options' => $options,
-        ];
+        return $payload;
     }
 
     private function spellQuestion(string $word, ?Sign $sign): array
@@ -353,42 +339,6 @@ class QuizController extends Controller
                 ? 'Luar biasa! 🌟 3 Bintang penuh!'
                 : ($stars === 2 ? 'Hebat! 🌟 2 Bintang!' : 'Bagus! Teruskan mencuba!'),
         ]);
-    }
-
-    private function computeStreakDays($student): int
-    {
-        $dates = collect()
-            ->merge($student->quizAttempts()->pluck('created_at'))
-            ->merge($student->exerciseAttempts()->pluck('created_at'))
-            ->merge($student->progress()->whereNotNull('updated_at')->pluck('updated_at'))
-            ->filter()
-            ->map(fn ($dt) => $dt->copy()->startOfDay()->toDateString())
-            ->unique()
-            ->sortDesc()
-            ->values();
-
-        if ($dates->isEmpty()) {
-            return 0;
-        }
-
-        $today = now()->startOfDay();
-        $latest = \Illuminate\Support\Carbon::parse($dates->first())->startOfDay();
-        if ($latest->diffInDays($today) > 1) {
-            return 0;
-        }
-
-        $streak = 0;
-        $cursor = $latest->copy();
-        foreach ($dates as $d) {
-            if ($d === $cursor->toDateString()) {
-                $streak++;
-                $cursor->subDay();
-            } else {
-                break;
-            }
-        }
-
-        return $streak;
     }
 
     private function authorizeExercise($student, Exercise $exercise): void

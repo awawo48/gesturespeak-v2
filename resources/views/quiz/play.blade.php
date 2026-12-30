@@ -28,6 +28,16 @@
                 <x-sc-icon name="xp-kilat" :size="18" />
                 <span id="score-counter-text">+0 XP</span>
             </span>
+            <button
+                type="button"
+                class="duo-sound-toggle duo-sound-toggle--session"
+                data-sc-sound-toggle
+                aria-pressed="false"
+                aria-label="Togol bunyi kuiz"
+                title="Hidupkan atau senyapkan bunyi automatik"
+            >
+                <i class="fa-solid fa-volume-high" data-sc-sound-icon aria-hidden="true"></i>
+            </button>
         </div>
     </header>
 
@@ -54,7 +64,7 @@
                     {{-- Injected dynamically by JS --}}
                 </div>
 
-                {{-- Spelling Clue Audio/Replay Actions --}}
+                {{-- Sign Video & Audio Controls (Choice + Spelling) --}}
                 <div id="spell-stage-actions" class="qgd-stage-actions">
                     <button type="button" class="qgd-stage-mini-btn" id="spell-speak">
                         <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
@@ -63,6 +73,10 @@
                     <button type="button" class="qgd-stage-mini-btn" id="spell-replay">
                         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
                         <span>Ulang</span>
+                    </button>
+                    <button type="button" class="qgd-stage-mini-btn" id="stage-slow-btn" aria-pressed="false">
+                        <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+                        <span>Perlahan 0.5x</span>
                     </button>
                 </div>
             </div>
@@ -546,6 +560,7 @@
     }
 
     function showConfirmBar(isCorrect, title, subtitle) {
+        window.SignCilikAudio?.playSfx?.(isCorrect ? "correct" : "wrong");
         if (!confirmBar) return;
         confirmBar.classList.toggle("is-wrong", !isCorrect);
         confirmBar.classList.add("is-open");
@@ -619,7 +634,23 @@
             vid.playsInline = true;
             vid.controls = true;
             hintMedia.appendChild(vid);
+
+            const slowBtn = document.createElement("button");
+            slowBtn.type = "button";
+            slowBtn.className = "qgd-btn qgd-btn--white";
+            slowBtn.style.cssText = "min-block-size: 44px; margin-top: 8px; width: 100%; font-size: 0.86rem;";
+            slowBtn.setAttribute("aria-pressed", "false");
+            slowBtn.innerHTML = '<i class="fa-solid fa-gauge" aria-hidden="true"></i><span>Perlahan 0.5x</span>';
+            let hintSlow = false;
+            slowBtn.onclick = () => {
+                hintSlow = !hintSlow;
+                vid.playbackRate = hintSlow ? 0.5 : 1;
+                slowBtn.setAttribute("aria-pressed", hintSlow ? "true" : "false");
+                slowBtn.classList.toggle("is-active", hintSlow);
+            };
+            hintMedia.appendChild(slowBtn);
             hintMedia.style.display = "flex";
+            hintMedia.style.flexDirection = "column";
         } else if (q.image) {
             const img = document.createElement("img");
             img.src = assetBase + q.image;
@@ -633,6 +664,50 @@
         hintDrawer.style.display = "block";
     }
 
+    let stageSlowMode = false;
+
+    function wireStageVideoControls(q, { showSpeak = false } = {}) {
+        const speakBtn = document.getElementById("spell-speak");
+        const replayBtn = document.getElementById("spell-replay");
+        const slowBtn = document.getElementById("stage-slow-btn");
+        const hasVideo = Boolean(q && q.video);
+
+        if (speakBtn) {
+            speakBtn.style.display = showSpeak ? "inline-flex" : "none";
+            speakBtn.onclick = () => speak(q.display || q.word, true);
+        }
+        if (replayBtn) {
+            replayBtn.style.display = (hasVideo || showSpeak) ? "inline-flex" : "none";
+            replayBtn.onclick = () => {
+                const vid = mediaContainer.querySelector("video");
+                if (vid) {
+                    vid.currentTime = 0;
+                    vid.playbackRate = stageSlowMode ? 0.5 : 1;
+                    vid.play().catch(() => {});
+                } else if (showSpeak) {
+                    speak(q.display || q.word, true);
+                }
+            };
+        }
+        if (slowBtn) {
+            slowBtn.style.display = hasVideo ? "inline-flex" : "none";
+            slowBtn.setAttribute("aria-pressed", stageSlowMode ? "true" : "false");
+            slowBtn.classList.toggle("is-active", stageSlowMode);
+            slowBtn.onclick = () => {
+                stageSlowMode = !stageSlowMode;
+                slowBtn.setAttribute("aria-pressed", stageSlowMode ? "true" : "false");
+                slowBtn.classList.toggle("is-active", stageSlowMode);
+                const vid = mediaContainer.querySelector("video");
+                if (vid) {
+                    vid.playbackRate = stageSlowMode ? 0.5 : 1;
+                }
+            };
+        }
+        if (spellStageActions) {
+            spellStageActions.classList.toggle("is-visible", hasVideo || showSpeak);
+        }
+    }
+
     function renderMediaBox(q) {
         mediaContainer.replaceChildren();
         if (q.video) {
@@ -642,6 +717,10 @@
             vid.loop = true;
             vid.muted = true;
             vid.playsInline = true;
+            vid.playbackRate = stageSlowMode ? 0.5 : 1;
+            vid.addEventListener("loadeddata", () => {
+                vid.playbackRate = stageSlowMode ? 0.5 : 1;
+            }, { once: true });
             mediaContainer.appendChild(vid);
         } else if (q.image) {
             const img = document.createElement("img");
@@ -692,18 +771,7 @@
 
         const speakBtn = document.getElementById("spell-speak");
         const replayBtn = document.getElementById("spell-replay");
-        if (speakBtn) speakBtn.onclick = () => speak(q.display || q.word);
-        if (replayBtn) {
-            replayBtn.onclick = () => {
-                const vid = mediaContainer.querySelector("video");
-                if (vid) {
-                    vid.currentTime = 0;
-                    vid.play().catch(() => {});
-                } else {
-                    speak(q.display || q.word);
-                }
-            };
-        }
+        wireStageVideoControls(q, { showSpeak: true });
         document.getElementById("spell-undo").onclick = () => {
             if (spellLocked || !spellPicked.length) return;
             const last = spellPicked.pop();
@@ -758,12 +826,12 @@
         spellArea.style.display = "none";
         if (matchArea) matchArea.style.display = "none";
         mediaStage.style.display = "block";
-        if (spellStageActions) spellStageActions.classList.remove("is-visible");
         optionsContainer.style.display = "grid";
         fallbackNotice.style.display = isFallback ? "block" : "none";
         questionTitle.textContent = "Apakah isyarat yang ditunjukkan di bawah?";
 
         renderMediaBox(q);
+        wireStageVideoControls(q, { showSpeak: false });
 
         optionsContainer.replaceChildren();
         (q.options || []).forEach((opt, idx) => {
@@ -860,7 +928,7 @@
         setTimeout(() => {
             currentIndex++;
             renderQuestion();
-        }, 1500);
+        }, 2400);
     }
 
     function renderMatchStage(item) {
@@ -1013,6 +1081,7 @@
                         btn.classList.add("is-matched");
                         btn.disabled = true;
                         wordEl.textContent = "✓ " + opt.word;
+                        window.SignCilikAudio?.playSfx?.("correct");
                         speak("Betul! " + opt.word);
                         window.Kiko?.celebrate("Hebat! Pasangan \"" + opt.word + "\" tepat!", { duration: 1400 });
 
@@ -1027,7 +1096,7 @@
                         if (nextItem) {
                             renderMatchStage(nextItem);
                         } else {
-                            setTimeout(() => finishQuiz(), 850);
+                            setTimeout(() => finishQuiz(), 1800);
                         }
                     } else {
                         matchMissedIds.add(matchSelectedId);
@@ -1036,6 +1105,7 @@
                             "Belum tepat — tonton semula isyarat di tengah dan cuba lagi · Tiada had nyawa",
                             true
                         );
+                        window.SignCilikAudio?.playSfx?.("wrong");
                         window.Kiko?.encourage("Cuba perhatikan video isyarat sekali lagi ya!", { duration: 1300 });
                         setTimeout(() => btn.classList.remove("is-wrong"), 600);
                     }
@@ -1160,7 +1230,7 @@
     if (btnCameraSpeak) {
         btnCameraSpeak.addEventListener("click", () => {
             const q = questions[currentIndex];
-            if (q) speak(q.word);
+            if (q) speak(q.word, true);
         });
     }
 
@@ -1270,6 +1340,7 @@
             ? ("Anda memadankan " + score + " daripada " + totalQuestions + " pasangan dengan tepat pada cubaan pertama.")
             : ("Anda menjawab " + score + " daripada " + totalQuestions + " soalan dengan tepat.");
 
+        window.SignCilikAudio?.playSfx?.("complete");
         speak("Tahniah! Anda dapat " + starCount + " bintang!");
         window.Kiko?.celebrate(
             "Tahniah tamatkan kuiz! Awak dapat " + score + "/" + totalQuestions + " betul!",
@@ -1296,17 +1367,8 @@
         }
     }
 
-    function speak(text) {
-        if (window.Kiko && typeof window.Kiko.speak === "function") {
-            window.Kiko.speak(text);
-            return;
-        }
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "ms-MY";
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
+    function speak(text, manual = false) {
+        window.SignCilikAudio?.speak(text, { manual });
     }
 
     renderQuestion();

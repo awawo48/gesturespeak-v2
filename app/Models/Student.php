@@ -40,6 +40,29 @@ class Student extends Authenticatable
         'wei' => ['name' => 'Wei', 'bg' => '#e0e7ff', 'head' => 'media/avatars/avatar-wei-head.svg', 'full' => 'media/avatars/avatar-wei.svg'],
     ];
 
+    /** Six featured Pixel v2 avatars shown in student profile & parent child forms. */
+    public const SHOWCASE_AVATAR_KEYS = ['adam', 'aisyah', 'mei', 'kavya', 'elvin', 'elena'];
+
+    /** Playable arcade sprite catalogue (public/media/avatars/game/). */
+    public const GAME_AVATARS = [
+        'faris' => ['name' => 'Adam', 'outfit' => 'Baju Biru'],
+        'aisyah' => ['name' => 'Aisyah', 'outfit' => 'Tudung Biru'],
+        'elena' => ['name' => 'Elena', 'outfit' => 'Overalls Biru'],
+        'wei' => ['name' => 'Wei', 'outfit' => 'Topi Merah'],
+        'mei' => ['name' => 'Mei', 'outfit' => 'Dress Merah Jambu'],
+        'elvin' => ['name' => 'Elvin', 'outfit' => 'Baju Hijau'],
+        'kavya' => ['name' => 'Kavya', 'outfit' => 'Bintang Kuning'],
+        'arjun' => ['name' => 'Arjun', 'outfit' => 'Topi Jalur'],
+    ];
+
+    /** Maps Pixel v2 keys that lack a dedicated arcade sprite to their closest sprite. */
+    public const PIXEL_TO_GAME_AVATAR_MAP = [
+        'adam' => 'faris',
+        'danish' => 'faris',
+        'hana' => 'mei',
+        'rayyan' => 'elvin',
+    ];
+
     /** Seamless mapping from legacy animal avatar keys to Pixel v2 avatars. */
     public const LEGACY_AVATAR_MAP = [
         'lion' => 'adam',
@@ -179,6 +202,57 @@ class Student extends Authenticatable
         return self::PIXEL_AVATARS[$this->pixelAvatarKey()]['name'];
     }
 
+    /** Resolve the arcade sprite slug for this student (with optional query override). */
+    public function gameAvatarKey(?string $requested = null): string
+    {
+        $reqKey = strtolower(trim((string) $requested));
+        if ($reqKey !== '' && array_key_exists($reqKey, self::GAME_AVATARS)) {
+            return $reqKey;
+        }
+
+        $pixelKey = $this->pixelAvatarKey();
+        if (array_key_exists($pixelKey, self::GAME_AVATARS)) {
+            return $pixelKey;
+        }
+
+        return self::PIXEL_TO_GAME_AVATAR_MAP[$pixelKey] ?? 'faris';
+    }
+
+    /**
+     * Canonical consecutive active-day streak across all 4 student activity tables
+     * (sign practice, quizzes, teacher exercises, arcade games).
+     */
+    public function streakDays(): int
+    {
+        $dates = collect()
+            ->merge($this->progress()->whereNotNull('updated_at')->pluck('updated_at'))
+            ->merge($this->quizAttempts()->whereNotNull('created_at')->pluck('created_at'))
+            ->merge($this->exerciseAttempts()->whereNotNull('created_at')->pluck('created_at'))
+            ->merge($this->gameAttempts()->whereNotNull('created_at')->pluck('created_at'))
+            ->filter()
+            ->map(fn ($dt) => \Illuminate\Support\Carbon::parse($dt)->toDateString())
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        if ($dates->isEmpty()) {
+            return 0;
+        }
+
+        $cursor = now()->startOfDay();
+        if (! $dates->contains($cursor->toDateString()) && $dates->contains($cursor->copy()->subDay()->toDateString())) {
+            $cursor->subDay();
+        }
+
+        $streak = 0;
+        while ($dates->contains($cursor->toDateString())) {
+            $streak++;
+            $cursor->subDay();
+        }
+
+        return $streak;
+    }
+
     /** Generates a unique, easy-to-read code such as ADAM-4821. */
     public static function generateCode(string $name): string
     {
@@ -197,10 +271,10 @@ class Student extends Authenticatable
      *
      * @return array{overall:int, categories:array<int, array{name:string, icon:?string, color:string, done:int, total:int, percent:int}>}
      */
-    public function progressSummary(): array
+    public function progressSummary(?\Illuminate\Support\Collection $categories = null, ?\Illuminate\Support\Collection $progressBySign = null): array
     {
-        $categories = Category::withCount('signs')->with('signs:id,category_id,is_static')->orderBy('sort_order')->get();
-        $progress = $this->progress()->get()->keyBy('sign_id');
+        $categories = $categories ?? Category::withCount('signs')->with('signs:id,category_id,is_static')->orderBy('sort_order')->get();
+        $progress = $progressBySign ?? $this->progress()->get()->keyBy('sign_id');
 
         $rows = [];
         $doneAll = 0;

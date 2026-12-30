@@ -153,9 +153,6 @@
     </div>
 
     <div class="adm-page-actions">
-        <a href="{{ route('admin.ai.studio') }}" class="btn btn-sky btn-sm">
-            Studio AI &rarr;
-        </a>
         <a href="{{ route('admin.signs') }}" class="btn btn-primary btn-sm">
             + Urus katalog BIM
         </a>
@@ -181,7 +178,7 @@
             <span class="adm-dot adm-dot--warn" aria-hidden="true"></span>
             <span><strong>{{ $stats['pending_transfer_requests'] }} permohonan pertukaran guru</strong> menunggu kelulusan pentadbir</span>
         </div>
-        <a href="{{ route('admin.users') }}#transfer-requests" class="btn btn-sky btn-sm">
+        <a href="{{ route('admin.quota') }}" class="btn btn-sky btn-sm">
             Semak permohonan &rarr;
         </a>
     </div>
@@ -233,7 +230,7 @@
 
     <div class="dash-metric">
         <div class="dash-metric-top">
-            <span class="dash-metric-label">Ketepatan AI</span>
+            <span class="dash-metric-label">Liputan AI</span>
             <span class="dash-metric-icon dash-metric-icon--emerald" aria-hidden="true"><x-sc-icon name="kamera-ai" size="22" /></span>
         </div>
         <div class="dash-metric-val">{{ $aiReadinessPct }}%</div>
@@ -376,6 +373,7 @@
                         <button type="button" class="chart-toggle-btn" :aria-pressed="(chartMode === 'line').toString()" @click="chartMode = 'line'">Garis</button>
                         <button type="button" class="chart-toggle-btn" :aria-pressed="(chartMode === 'bar').toString()" @click="chartMode = 'bar'">Bar</button>
                     </div>
+                    <a href="{{ route('admin.reports') }}" class="btn btn-outline btn-sm">Laporan penuh &rarr;</a>
                 </div>
             </div>
 
@@ -515,8 +513,8 @@
                     <div class="adm-focal-metric-val">{{ number_format($totalSamplesAll) }}</div>
                 </div>
                 <div class="adm-focal-metric-box">
-                    <div class="adm-focal-metric-label">Purata skor (7h)</div>
-                    <div class="adm-focal-metric-val adm-focal-metric-val--sun">{{ $avgScore7d !== null ? $avgScore7d.'%' : '—' }}</div>
+                    <div class="adm-focal-metric-label">Belum dirakam</div>
+                    <div class="adm-focal-metric-val adm-focal-metric-val--sun">{{ number_format(max(0, $totalSignsCatalog - $readySignsTotal)) }}</div>
                 </div>
             </div>
 
@@ -524,36 +522,6 @@
                 Buka Studio Latihan AI &rarr;
             </a>
         </section>
-
-        {{-- Quick Actions Card --}}
-        <div class="adm-card">
-            <div class="adm-card-head" style="margin-bottom: 12px;">
-                <h2 class="adm-card-title">Tindakan Pantas</h2>
-                <span class="adm-pill {{ $teacherQuotaFull ? 'adm-pill--warn' : 'adm-pill--ok' }}">
-                    <span class="adm-dot {{ $teacherQuotaFull ? 'adm-dot--warn' : 'adm-dot--ok' }}"></span>
-                    <span class="adm-mono">{{ $approvedTeachers }}/{{ $maxTeachers }}</span> guru
-                </span>
-            </div>
-
-            <div class="adm-quick-grid">
-                <a href="{{ route('admin.users') }}" class="adm-quick-tile">
-                    <x-sc-icon name="guru" size="20" />
-                    <span>Urus Pengguna</span>
-                </a>
-                <a href="{{ route('admin.signs') }}" class="adm-quick-tile">
-                    <x-sc-icon name="buku" size="20" />
-                    <span>Katalog BIM</span>
-                </a>
-                <a href="{{ route('admin.students') }}" class="adm-quick-tile">
-                    <x-sc-icon name="pelajar" size="20" />
-                    <span>Profil Pelajar</span>
-                </a>
-                <a href="{{ route('admin.ai.studio') }}" class="adm-quick-tile">
-                    <x-sc-icon name="kamera-ai" size="20" />
-                    <span>Studio AI</span>
-                </a>
-            </div>
-        </div>
 
         {{-- Recent Students with Pixel Avatars --}}
         <div class="adm-card">

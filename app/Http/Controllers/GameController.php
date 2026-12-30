@@ -3,32 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\GameAttempt;
-use App\Models\GestureSample;
 use App\Models\Sign;
+use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class GameController extends Controller
 {
-    public const GEOMETRIC_STATIC_LABELS = [
-        'A', 'B', 'C', 'D', 'I', 'L', 'V', 'W', 'Y', '1', '2', '3', '5',
-    ];
-
-    public const GAME_AVATARS = [
-        'faris' => ['name' => 'Adam', 'outfit' => 'Baju Biru'],
-        'aisyah' => ['name' => 'Aisyah', 'outfit' => 'Tudung Biru'],
-        'elena' => ['name' => 'Elena', 'outfit' => 'Overalls Biru'],
-        'wei' => ['name' => 'Wei', 'outfit' => 'Topi Merah'],
-        'mei' => ['name' => 'Mei', 'outfit' => 'Dress Merah Jambu'],
-        'elvin' => ['name' => 'Elvin', 'outfit' => 'Baju Hijau'],
-        'kavya' => ['name' => 'Kavya', 'outfit' => 'Bintang Kuning'],
-        'arjun' => ['name' => 'Arjun', 'outfit' => 'Topi Jalur'],
-    ];
-
     public const STAGE_META = [
         'huruf' => [
             'title' => 'Huruf Pantas',
@@ -107,41 +91,22 @@ class GameController extends Controller
     /**
      * Maps the student's registered account avatar to its pixel game sprite.
      */
-    private function resolveAvatarForStudent($student, ?string $requested = null): string
+    private function resolveAvatarForStudent(?Student $student, ?string $requested = null): string
     {
+        if ($student) {
+            return $student->gameAvatarKey($requested);
+        }
+
         $reqKey = strtolower(trim((string) $requested));
-        if ($reqKey !== '' && array_key_exists($reqKey, self::GAME_AVATARS)) {
-            return $reqKey;
-        }
 
-        $key = strtolower(trim((string) ($student?->avatar ?? '')));
-        if (array_key_exists($key, self::GAME_AVATARS)) {
-            return $key;
-        }
-
-        $accountAvatarMap = [
-            'lion' => 'faris',
-            'rabbit' => 'aisyah',
-            'panda' => 'wei',
-            'tiger' => 'elvin',
-            'frog' => 'arjun',
-            'monkey' => 'faris',
-            'fox' => 'elena',
-            'koala' => 'mei',
-            'cat' => 'kavya',
-            'dog' => 'elvin',
-            'owl' => 'aisyah',
-            'unicorn' => 'elena',
-        ];
-
-        return $accountAvatarMap[$key] ?? 'faris';
+        return array_key_exists($reqKey, Student::GAME_AVATARS) ? $reqKey : 'faris';
     }
 
     private function avatarCatalogue(): array
     {
         $out = [];
         $frames = ['idle', 'side', 'move', 'back', 'fire'];
-        foreach (self::GAME_AVATARS as $slug => $meta) {
+        foreach (Student::GAME_AVATARS as $slug => $meta) {
             $entry = [
                 'slug' => $slug,
                 'name' => $meta['name'],
@@ -199,41 +164,19 @@ class GameController extends Controller
         ]);
     }
 
-    /** @var array{0: array<string, true>, 1: array<string, true>}|null Per-request cache so the lobby scans samples once, not once per stage. */
-    private ?array $validKeys = null;
+    /** @var array{static: array<string, true>, dynamic: array<string, true>}|null Per-request cache so the lobby scans samples once. */
+    private ?array $readyIndex = null;
 
-    private function loadValidKeys(): array
+    private function loadReadyIndex(): array
     {
-        if ($this->validKeys !== null) {
-            return $this->validKeys;
-        }
-
-        $validStatic = [];
-        $validSequence = [];
-
-        GestureSample::select(['id', 'label', 'sample_type', 'features'])
-            ->whereIn('sample_type', ['static', 'sequence'])
-            ->chunkById(500, function ($rows) use (&$validStatic, &$validSequence) {
-                foreach ($rows as $row) {
-                    $key = $this->normKey($row->label);
-                    $feat = $row->features;
-                    if (! is_array($feat)) {
-                        continue;
-                    }
-                    if ($row->sample_type === 'static' && in_array(count($feat), [63, 78], true)) {
-                        $validStatic[$key] = true;
-                    } elseif ($row->sample_type === 'sequence' && count($feat) >= 8) {
-                        $validSequence[$key] = true;
-                    }
-                }
-            });
-
-        return $this->validKeys = [$validStatic, $validSequence];
+        return $this->readyIndex ??= Sign::cameraReadyIndex(strictFeatures: true);
     }
 
     public function buildStagePool(string $stage): Collection
     {
-        [$validStatic, $validSequence] = $this->loadValidKeys();
+        $index = $this->loadReadyIndex();
+        $validStatic = $index['static'];
+        $validSequence = $index['dynamic'];
 
         $query = Sign::with('category:id,slug')->orderBy('sort_order');
         if ($stage === 'huruf' || $stage === 'nombor') {
@@ -241,12 +184,12 @@ class GameController extends Controller
         }
 
         return $query->get()->map(function (Sign $sign) use ($validStatic, $validSequence) {
-            $lblKey = $this->normKey($sign->label);
-            $wordKey = $this->normKey($sign->word);
+            $lblKey = Sign::normKey($sign->label);
+            $wordKey = Sign::normKey($sign->word);
             $aiKey = null;
 
             if ($sign->is_static) {
-                if (isset($validStatic[$lblKey]) || in_array($lblKey, self::GEOMETRIC_STATIC_LABELS, true)) {
+                if (isset($validStatic[$lblKey])) {
                     $aiKey = $lblKey;
                 } elseif (isset($validStatic[$wordKey])) {
                     $aiKey = $wordKey;
@@ -287,10 +230,5 @@ class GameController extends Controller
         }
 
         return 1;
-    }
-
-    private function normKey(string $value): string
-    {
-        return Str::upper((string) preg_replace('/\s+/', '_', trim($value)));
     }
 }

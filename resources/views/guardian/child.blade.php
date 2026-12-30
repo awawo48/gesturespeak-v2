@@ -12,23 +12,6 @@
     $inactiveDays = $inactiveDays ?? 0;
 @endphp
 
-@if(! $isTeacher && $isInactive)
-    @push('sidebar-alert')
-        <div class="sc-sidebar-alert" role="alert" aria-label="Amaran anak tidak aktif melebihi 7 hari">
-            <div class="sc-sidebar-alert__head">
-                <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Amaran &gt; 7 Hari</span>
-                <span class="sc-sidebar-alert__badge">1</span>
-            </div>
-            <div class="sc-sidebar-alert__list">
-                <a href="{{ route('guardian.child.show', $child) }}" class="sc-sidebar-alert__item">
-                    <span>{{ $child->name }}</span>
-                    <span class="sc-sidebar-alert__days">{{ $inactiveDays }}h</span>
-                </a>
-            </div>
-        </div>
-    @endpush
-@endif
-
 @push('styles')
 <style>
     .print-only {
@@ -570,13 +553,6 @@
         </h2>
     </div>
     @if(isset($gameAttempts) && $gameAttempts->isNotEmpty())
-        @php
-            $stageLabels = [
-                'huruf' => 'Tahap 1: Huruf Pantas',
-                'nombor' => 'Tahap 2: Nombor Bintang',
-                'campuran' => 'Tahap 3: Campuran BIM',
-            ];
-        @endphp
         <div style="overflow-x: auto;">
             <table class="sc-data-table">
                 <thead>
@@ -591,7 +567,7 @@
                 <tbody>
                     @foreach($gameAttempts as $ga)
                         <tr>
-                            <td style="font-weight: 800; color: var(--sc-navy);">{{ $stageLabels[$ga->stage] ?? ucfirst($ga->stage) }}</td>
+                            <td style="font-weight: 800; color: var(--sc-navy);">{{ $ga->stageLabel() }}</td>
                             <td class="sc-num-pixel">+{{ $ga->score }} XP</td>
                             <td class="sc-num-pixel">{{ $ga->stars }} / 3</td>
                             <td class="sc-num-pixel">{{ $ga->max_combo }}x</td>

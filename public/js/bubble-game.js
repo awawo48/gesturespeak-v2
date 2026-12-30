@@ -5,104 +5,76 @@ import {
 } from "./bubble-game-core.js";
 import {
     DynamicGestureEngine,
+    HAND_CONNECTIONS,
     HandMotionTracker,
     KnnClassifier,
     MotionSegmenter,
     buildFeatureVector,
     buildMultimodalVector,
+    drawHandSkeleton,
     evaluateFaceSignBoost,
     extractFaceContext,
     extractPoseContext,
     isHandOnlyLabel,
     selectHandsOrder,
 } from "./gesture-ai.js";
-
-const HAND_CONNECTIONS = [
-    [0, 1], [1, 2], [2, 3], [3, 4],
-    [0, 5], [5, 6], [6, 7], [7, 8],
-    [5, 9], [9, 10], [10, 11], [11, 12],
-    [9, 13], [13, 14], [14, 15], [15, 16],
-    [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
-];
+import {
+    MEDIAPIPE_MODEL_URLS,
+    getVisionRuntime,
+    createLandmarkerWithFallback,
+    acquireCameraStream,
+    releaseCameraStream,
+} from "./vision-runtime.js";
 
 const normKey = s => String(s || "").trim().toUpperCase().replace(/\s+/g, "_");
 
 function createRetroAudio() {
-    let ctx = null;
-    let muted = localStorage.getItem("sc_game_muted") === "1";
+    let muted = window.SignCilikAudio
+        ? window.SignCilikAudio.isMuted()
+        : (localStorage.getItem("sc_sound_muted") === "1" || localStorage.getItem("sc_game_muted") === "1");
 
-    const ensureCtx = () => {
-        if (muted) return null;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!ctx) ctx = new AudioCtx();
-        if (ctx.state === "suspended") ctx.resume().catch(() => {});
-        return ctx;
-    };
-
-    const tone = (freqStart, freqEnd, durSec, type = "square", gainPeak = 0.08, delaySec = 0) => {
-        const ac = ensureCtx();
-        if (!ac) return;
-        const t0 = ac.currentTime + delaySec;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, t0);
-        if (freqEnd !== freqStart) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + durSec);
+    window.addEventListener("sc:audio-change", (e) => {
+        if (typeof e?.detail?.muted === "boolean") {
+            muted = e.detail.muted;
         }
-        gain.gain.setValueAtTime(0.001, t0);
-        gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, t0 + durSec);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(t0);
-        osc.stop(t0 + durSec + 0.02);
+    });
+
+    const playSfx = (name) => {
+        if (window.SignCilikAudio && typeof window.SignCilikAudio.playSfx === "function") {
+            window.SignCilikAudio.playSfx(name);
+        }
     };
 
     return {
-        isMuted: () => muted,
+        isMuted: () => (window.SignCilikAudio ? window.SignCilikAudio.isMuted() : muted),
         toggleMute() {
+            if (window.SignCilikAudio) {
+                muted = window.SignCilikAudio.toggle();
+                return muted;
+            }
             muted = !muted;
+            localStorage.setItem("sc_sound_muted", muted ? "1" : "0");
             localStorage.setItem("sc_game_muted", muted ? "1" : "0");
             return muted;
         },
-        playPew: () => tone(780, 240, 0.14, "square", 0.07),
-        playPop: () => {
-            tone(520, 880, 0.11, "triangle", 0.09, 0.04);
-            tone(880, 1175, 0.12, "square", 0.06, 0.12);
+        playStart: () => playSfx("countdown"),
+        playPew: () => {},
+        playPop: (combo = 1) => {
+            playSfx("bubble-pop");
+            if (combo >= 2) {
+                window.setTimeout(() => playSfx("combo"), 90);
+            }
         },
-        playBounce: () => tone(210, 310, 0.13, "triangle", 0.06),
-        playHurt: () => {
-            tone(260, 120, 0.14, "sawtooth", 0.08);
-            tone(160, 90, 0.16, "square", 0.06, 0.09);
-        },
-        playGameOver: () => {
-            [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
-                tone(f, f * 0.94, 0.18, "sawtooth", 0.07, idx * 0.14);
-            });
-        },
-        playVictory: () => {
-            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                tone(f, f, 0.16, "square", 0.07, idx * 0.12);
-            });
-        },
+        playBounce: () => {},
+        playHurt: () => playSfx("wrong"),
+        playGameOver: () => playSfx("game-over"),
+        playVictory: () => playSfx("complete"),
     };
 }
 
 function speakMalay(text, isMuted = false) {
     if (!text || isMuted) return;
-    if (window.Kiko && typeof window.Kiko.speak === "function") {
-        window.Kiko.speak(text);
-        return;
-    }
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "ms-MY";
-    utter.rate = 0.92;
-    utter.pitch = 1.08;
-    window.speechSynthesis.speak(utter);
+    window.SignCilikAudio?.speak(text, { manual: false });
 }
 
 export async function initBubbleGame(config) {
@@ -154,13 +126,17 @@ export async function initBubbleGame(config) {
     const poolKeySet = new Set(pool.map(s => normKey(s.ai_key)));
     const hasDynamicInPool = pool.some(s => !s.is_static);
 
+    const isCompactMobile = window.matchMedia("(max-width: 680px)").matches;
+    const rawFallSpeed = config.stage === "huruf" ? 28 : (config.stage === "nombor" ? 25 : 22);
+    const mobileSpeedScale = isCompactMobile ? 0.58 : 1;
+
     const session = createGameSession({
         pool,
         totalBubbles: 10,
-        maxActive: 3,
+        maxActive: isCompactMobile ? 2 : 3,
         maxLives: 3,
         holdDurationMs: 750,
-        baseFallSpeed: config.stage === "huruf" ? 28 : (config.stage === "nombor" ? 25 : 22),
+        baseFallSpeed: Math.max(12, Math.round(rawFallSpeed * mobileSpeedScale)),
     });
 
     const knn = new KnnClassifier(5);
@@ -249,16 +225,27 @@ export async function initBubbleGame(config) {
         if (!btnSound) return;
         const m = audio.isMuted();
         btnSound.setAttribute("aria-pressed", m ? "true" : "false");
-        btnSound.textContent = m ? "Bunyi: Senyap" : "Bunyi: Hidup";
+        btnSound.classList.toggle("is-muted", m);
+        const icon = document.getElementById("btn-sound-icon");
+        const label = document.getElementById("btn-sound-label");
+        if (icon) icon.className = m ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+        if (label) {
+            label.textContent = m ? "Bunyi: Senyap" : "Bunyi: Hidup";
+        } else {
+            btnSound.textContent = m ? "Bunyi: Senyap" : "Bunyi: Hidup";
+        }
     };
     syncSoundBtn();
-    btnSound?.addEventListener("click", () => {
-        const mutedNow = audio.toggleMute();
-        if (mutedNow && "speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-        syncSoundBtn();
-    });
+    window.addEventListener("sc:audio-change", syncSoundBtn);
+    if (btnSound && (!btnSound.hasAttribute("data-sc-sound-toggle") || !window.SignCilikAudio)) {
+        btnSound.addEventListener("click", () => {
+            const mutedNow = audio.toggleMute();
+            if (mutedNow && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            syncSoundBtn();
+        });
+    }
 
     const isHintOpen = () => Boolean(hintCard && !hintCard.hidden);
     const isGamePaused = () => running && (manualPaused || document.hidden || isHintOpen());
@@ -368,17 +355,48 @@ export async function initBubbleGame(config) {
             btnSwapBubble.hidden = !bubble.canSwap;
         }
 
-        let remainingSec = 5;
-        if (hintCountdownEl) hintCountdownEl.textContent = `${remainingSec}s`;
+        const btnHintSlow = document.getElementById("btn-hint-slow");
+        const btnHintExtend = document.getElementById("btn-hint-extend");
+        let hintSlowActive = false;
+
+        if (hintVideoEl) {
+            hintVideoEl.playbackRate = 1;
+        }
+        if (btnHintSlow) {
+            btnHintSlow.hidden = !bubble.video;
+            btnHintSlow.setAttribute("aria-pressed", "false");
+            btnHintSlow.classList.remove("is-active");
+            btnHintSlow.onclick = () => {
+                hintSlowActive = !hintSlowActive;
+                btnHintSlow.setAttribute("aria-pressed", hintSlowActive ? "true" : "false");
+                btnHintSlow.classList.toggle("is-active", hintSlowActive);
+                if (hintVideoEl) {
+                    hintVideoEl.playbackRate = hintSlowActive ? 0.5 : 1;
+                }
+            };
+        }
+
+        let remainingSec = 8;
+        const syncCountdown = () => {
+            if (hintCountdownEl) hintCountdownEl.textContent = `${remainingSec}s`;
+        };
+        syncCountdown();
+
+        if (btnHintExtend) {
+            btnHintExtend.onclick = () => {
+                remainingSec += 5;
+                syncCountdown();
+            };
+        }
+
         hintCountdownInterval = setInterval(() => {
             remainingSec -= 1;
-            if (hintCountdownEl && remainingSec > 0) {
-                hintCountdownEl.textContent = `${remainingSec}s`;
+            if (remainingSec <= 0) {
+                renderHintCard(null);
+                return;
             }
+            syncCountdown();
         }, 1000);
-        hintAutoCloseTimer = setTimeout(() => {
-            renderHintCard(null);
-        }, 5000);
     };
 
     const lowestActiveBubble = () => {
@@ -489,8 +507,7 @@ export async function initBubbleGame(config) {
             }
         }
 
-        audio.playPew();
-        audio.playPop();
+        audio.playPop(session.getState().combo);
         speakMalay(bubble.word, audio.isMuted());
         syncHud();
     };
@@ -508,22 +525,11 @@ export async function initBubbleGame(config) {
             })
             .catch(err => console.warn("Dataset muat turun amaran:", err));
 
-        const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
-        const fileset = await mod.FilesetResolver.forVisionTasks(
-            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-        );
+        const { mod, fileset } = await getVisionRuntime();
 
-        const createWithFallback = async (Cls, makeOpts) => {
-            try {
-                return await Cls.createFromOptions(fileset, makeOpts("GPU"));
-            } catch {
-                return await Cls.createFromOptions(fileset, makeOpts("CPU"));
-            }
-        };
-
-        handLandmarker = await createWithFallback(mod.HandLandmarker, delegate => ({
+        handLandmarker = await createLandmarkerWithFallback(mod.HandLandmarker, fileset, delegate => ({
             baseOptions: {
-                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                modelAssetPath: MEDIAPIPE_MODEL_URLS.hand,
                 delegate,
             },
             runningMode: "VIDEO",
@@ -533,9 +539,9 @@ export async function initBubbleGame(config) {
         }));
 
         if (hasDynamicInPool) {
-            createWithFallback(mod.FaceLandmarker, delegate => ({
+            createLandmarkerWithFallback(mod.FaceLandmarker, fileset, delegate => ({
                 baseOptions: {
-                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                    modelAssetPath: MEDIAPIPE_MODEL_URLS.face,
                     delegate,
                 },
                 runningMode: "VIDEO",
@@ -545,9 +551,9 @@ export async function initBubbleGame(config) {
                 minTrackingConfidence: 0.5,
             })).then(fl => { faceLandmarker = fl; }).catch(() => {});
 
-            createWithFallback(mod.PoseLandmarker, delegate => ({
+            createLandmarkerWithFallback(mod.PoseLandmarker, fileset, delegate => ({
                 baseOptions: {
-                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                    modelAssetPath: MEDIAPIPE_MODEL_URLS.pose,
                     delegate,
                 },
                 runningMode: "VIDEO",
@@ -573,20 +579,7 @@ export async function initBubbleGame(config) {
             pipCtx.drawImage(pipVideo, 0, 0, w, h);
         }
         if (primaryHand && primaryHand.length >= 21) {
-            pipCtx.strokeStyle = "#58caf3";
-            pipCtx.lineWidth = 2.5;
-            for (const [a, b] of HAND_CONNECTIONS) {
-                pipCtx.beginPath();
-                pipCtx.moveTo(primaryHand[a].x * w, primaryHand[a].y * h);
-                pipCtx.lineTo(primaryHand[b].x * w, primaryHand[b].y * h);
-                pipCtx.stroke();
-            }
-            pipCtx.fillStyle = "#ffe942";
-            for (const pt of primaryHand) {
-                pipCtx.beginPath();
-                pipCtx.arc(pt.x * w, pt.y * h, 3.2, 0, Math.PI * 2);
-                pipCtx.fill();
-            }
+            drawHandSkeleton(pipCtx, primaryHand, w, h, 0);
         }
         pipCtx.restore();
     };
@@ -1580,10 +1573,8 @@ export async function initBubbleGame(config) {
     requestAnimationFrame(tick);
 
     const stopCamera = () => {
-        if (activeStream) {
-            activeStream.getTracks().forEach(t => t.stop());
-            activeStream = null;
-        }
+        releaseCameraStream(activeStream, pipVideo);
+        activeStream = null;
     };
     window.addEventListener("pagehide", stopCamera);
 
@@ -1605,15 +1596,7 @@ export async function initBubbleGame(config) {
         }
 
         try {
-            let stream;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
-                    audio: false,
-                });
-            } catch {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-            }
+            const stream = await acquireCameraStream();
 
             activeStream = stream;
             if (pipVideo) {
@@ -1636,6 +1619,7 @@ export async function initBubbleGame(config) {
             session.spawnUpToMax(cssW, isDesktopPip);
             syncHud();
             running = true;
+            audio.playStart();
         } catch (err) {
             console.error("Kamera / AI gagal dimulakan:", err);
             stopCamera();

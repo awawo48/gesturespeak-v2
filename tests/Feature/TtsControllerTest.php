@@ -247,4 +247,50 @@ class TtsControllerTest extends TestCase
             ->assertHeader('X-TTS-Source', 'google-ms-live');
         $this->assertFileExists($cooldownFlag);
     }
+
+    public function test_uses_google_malay_first_when_primary_is_google_ms_and_caches_on_disk(): void
+    {
+        $phrase = 'Selamat datang ke Sign Cilik Malaysia';
+
+        config([
+            'services.tts.primary' => 'google-ms',
+            'services.gemini.key' => 'test-gemini-should-not-call',
+            'services.elevenlabs.key' => 'test-el-should-not-call',
+        ]);
+
+        $cacheDir = storage_path('app/public/tts');
+        $cacheFile = $cacheDir.DIRECTORY_SEPARATOR.'g_'.md5(mb_strtolower($phrase)).'.mp3';
+        $this->createdCacheFiles[] = $cacheFile;
+        if (File::exists($cacheFile)) {
+            File::delete($cacheFile);
+        }
+
+        $fakeMp3 = str_repeat('MSMP3AUDIO', 50);
+
+        Http::fake([
+            'https://translate.google.com/translate_tts*' => Http::response($fakeMp3, 200),
+            'https://api.elevenlabs.io/*' => Http::response('should not be called', 500),
+            'https://generativelanguage.googleapis.com/*' => Http::response('should not be called', 500),
+        ]);
+
+        $first = $this->get(route('tts.speak', ['text' => $phrase]));
+        $first->assertStatus(200)
+            ->assertHeader('Content-Type', 'audio/mpeg')
+            ->assertHeader('X-TTS-Source', 'google-ms-live');
+
+        Http::assertSent(function ($request) use ($phrase) {
+            return str_starts_with($request->url(), 'https://translate.google.com/translate_tts')
+                && $request['tl'] === 'ms'
+                && $request['q'] === $phrase;
+        });
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'elevenlabs.io') || str_contains($request->url(), 'googleapis.com'));
+
+        // Second request must serve from disk cache with zero HTTP calls
+        Http::fake();
+        $second = $this->get(route('tts.speak', ['text' => $phrase]));
+        $second->assertStatus(200)
+            ->assertHeader('Content-Type', 'audio/mpeg')
+            ->assertHeader('X-TTS-Source', 'google-ms-cache');
+        Http::assertNothingSent();
+    }
 }

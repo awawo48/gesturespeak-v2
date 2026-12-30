@@ -33,30 +33,6 @@
         border-color: #86efac !important;
         transform: scale(1.01);
     }
-    .face-hud-pill {
-        padding: 0.32rem 0.65rem;
-        border-radius: 8px;
-        border: 2px solid rgba(56, 189, 248, 0.45);
-        font-family: var(--font-pixel);
-        font-size: 0.92rem;
-        font-weight: 500;
-        letter-spacing: 0.03em;
-        color: #ffffff;
-        background: rgba(15, 41, 66, 0.9);
-        backdrop-filter: blur(6px);
-        display: none;
-        align-items: center;
-        gap: 0.35rem;
-        pointer-events: none;
-    }
-    .face-hud-pill.ok {
-        background: rgba(21, 128, 61, 0.94);
-        border-color: #86efac;
-    }
-    .face-hud-pill.warn {
-        background: rgba(146, 64, 14, 0.94);
-        border-color: #fde047;
-    }
 </style>
 @endpush
 
@@ -121,6 +97,17 @@
             <x-sc-icon name="xp-kilat" :size="20" />
             <span>+10</span>
         </div>
+
+        <button
+            type="button"
+            class="duo-sound-toggle duo-sound-toggle--session"
+            data-sc-sound-toggle
+            aria-pressed="false"
+            aria-label="Togol bunyi sesi"
+            title="Hidupkan atau senyapkan bunyi automatik"
+        >
+            <i class="fa-solid fa-volume-high" data-sc-sound-icon aria-hidden="true"></i>
+        </button>
     </header>
 
     {{-- 2. HEADING ROW: "Tunjukkan isyarat ini" + Sky 3D Dengar Button (Figma 212:862) --}}
@@ -137,7 +124,7 @@
         <button
             type="button"
             class="duo-btn-sky-soft duo-session-listen-btn"
-            onclick="speakWord('{{ addslashes($sign->word) }}')"
+            onclick="speakWord('{{ addslashes($sign->word) }}', true)"
             title="Dengar sebutan audio perkataan ini"
         >
             <x-sc-icon name="suara-bm" :size="20" />
@@ -164,7 +151,6 @@
             {{-- Dark-Navy Video / Image Showcase Frame --}}
             <div class="duo-sign-media">
                 @if($hasVideo)
-                    <span class="duo-sign-media__time" aria-hidden="true">0:04</span>
                     <video id="sign-demo-video" controls autoplay loop muted playsinline class="duo-sign-video">
                         <source src="{{ asset($sign->video) }}" type="video/mp4">
                         Pelayar anda tidak menyokong video HTML5.
@@ -172,22 +158,35 @@
                 @elseif($hasImage)
                     <img src="{{ asset($sign->image) }}" alt="{{ $sign->word }}" class="duo-sign-image">
                 @else
-                    <span class="duo-sign-media__time" aria-hidden="true">0:04</span>
                     <div class="duo-sign-fallback">
                         <span class="duo-sign-fallback__disc" aria-hidden="true">
                             <x-sc-category-icon :category="$category" :size="58" />
                         </span>
+                        <p class="duo-sign-fallback__note">Video panduan belum tersedia</p>
                         <button
                             type="button"
                             class="duo-sign-fallback__btn"
-                            onclick="speakWord('{{ addslashes($sign->word) }}')"
+                            onclick="speakWord('{{ addslashes($sign->word) }}', true)"
                         >
-                            <i class="fa-solid fa-play" aria-hidden="true"></i>
-                            <span>Main Video</span>
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                            <span>Dengar Sebutan</span>
                         </button>
                     </div>
                 @endif
             </div>
+
+            @if($hasVideo)
+                <div class="duo-sign-video-ctrls" role="group" aria-label="Kawalan video isyarat">
+                    <button type="button" id="sign-replay-btn" class="duo-video-ctrl-btn">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                        <span>Ulang</span>
+                    </button>
+                    <button type="button" id="sign-slow-btn" class="duo-video-ctrl-btn" aria-pressed="false">
+                        <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+                        <span>Perlahan 0.5x</span>
+                    </button>
+                </div>
+            @endif
 
             {{-- "Cara isyarat" Bordered Hint Box (Figma 212:862) --}}
             <div class="duo-sign-hint-box">
@@ -388,9 +387,9 @@
                 </span>
             </div>
 
-            <h2 id="cam-modal-title" class="duo-cam-modal__title">Aktifkan Kamera AI untuk latihan langsung</h2>
+            <h2 id="cam-modal-title" class="duo-cam-modal__title">Buka Kamera untuk Latihan</h2>
             <p class="duo-cam-modal__sub">
-                Kiko mengecam pergerakan tangan Bahasa Isyarat Malaysia secara masa nyata supaya kamu dapat maklum balas segera.
+                Kiko lihat tangan kamu dan beri tanda betul terus di skrin.
             </p>
 
             <ul class="duo-cam-modal__list">
@@ -399,17 +398,17 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </span>
                     <div>
-                        <strong>Tiada rakaman disimpan</strong>
-                        <span>Paparan kamera tidak pernah dirakam atau dihantar ke mana-mana pelayan.</span>
+                        <strong>Selamat &amp; peribadi</strong>
+                        <span>Video kamera tidak pernah dirakam.</span>
                     </div>
                 </li>
                 <li>
                     <span class="duo-cam-modal__ic duo-cam-modal__ic--sky" aria-hidden="true">
-                        <i class="fa-solid fa-microchip"></i>
+                        <i class="fa-solid fa-hand"></i>
                     </span>
                     <div>
-                        <strong>Proses pantas dalam peranti</strong>
-                        <span>Model AI mengecam 21 titik tangan terus di dalam pelayar peranti kamu.</span>
+                        <strong>Tunjuk tangan di tengah</strong>
+                        <span>Kiko semak bentuk jari kamu dengan cepat.</span>
                     </div>
                 </li>
                 <li>
@@ -417,8 +416,8 @@
                         <i class="fa-solid fa-sliders"></i>
                     </span>
                     <div>
-                        <strong>Boleh tukar mod bila-bila masa</strong>
-                        <span>Beralih ke mod tanpa kamera atau kuiz kad dengan satu klik sahaja.</span>
+                        <strong>Boleh tutup bila-bila masa</strong>
+                        <span>Guna mod tanpa kamera jika mahu.</span>
                     </div>
                 </li>
             </ul>
@@ -446,6 +445,7 @@
         buildFeatureVector,
         buildMultimodalVector,
         drawFaceAnchors,
+        drawHandSkeleton,
         drawPoseAnchors,
         getOverlayThemeColors,
         getEffectiveFaceRule,
@@ -459,11 +459,17 @@
         DynamicGestureEngine,
         StepSequenceClassifier
     } from "{{ asset('js/gesture-ai.js') }}";
+    import {
+        MEDIAPIPE_MODEL_URLS,
+        getVisionRuntime,
+        createLandmarkerWithFallback,
+        acquireCameraStream,
+        releaseCameraStream,
+    } from "{{ asset('js/vision-runtime.js') }}";
 
     let handLandmarker = null;
     let faceLandmarker = null;
     let poseLandmarker = null;
-    let visionRuntimePromise = null;
     let initPromise = null;
     let faceInitPromise = null;
     let poseInitPromise = null;
@@ -585,8 +591,8 @@
             setDynamicBannerRich("Isyarat Dinamik (Zon/Ekspresi Wajah): Lakukan gerakan ", signWord, " dengan AI Wajah aktif lalu berhenti sekejap.");
         } else {
             renderStepProgress(0, null);
-            dynamicEvalModeLabel = "Mod Cermin";
-            setDynamicBannerRich("Mod Cermin (Klip AI belum dirakam): Isyarat ", signWord, " belum mempunyai templat Mod Gerakan. Teruskan berlatih ikut video panduan atau klik butang selesai di bawah.");
+            dynamicEvalModeLabel = "Latihan Bebas";
+            setDynamicBannerRich("Latihan Bebas: Tiru video panduan untuk isyarat ", signWord, ", kemudian tekan Selesai di bawah.");
         }
 
         if (dynamicModePill) {
@@ -639,24 +645,6 @@
     loadDataset();
 
     // Shared MediaPipe WASM Runtime + Hybrid Hand & Face Landmarkers
-    async function getVisionRuntime() {
-        if (!visionRuntimePromise) {
-            visionRuntimePromise = (async () => {
-                const mod = await import(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
-                );
-                const fileset = await mod.FilesetResolver.forVisionTasks(
-                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-                );
-                return { mod, fileset };
-            })().catch(err => {
-                visionRuntimePromise = null;
-                throw err;
-            });
-        }
-        return visionRuntimePromise;
-    }
-
     async function initFaceMediaPipe() {
         if (faceLandmarker) return faceLandmarker;
         if (faceInitPromise) return faceInitPromise;
@@ -669,10 +657,9 @@
                     faceHudPill.innerText = "Wajah: Memuat AI...";
                 }
                 const { mod, fileset } = await getVisionRuntime();
-                const { FaceLandmarker } = mod;
-                const faceOptions = delegate => ({
+                faceLandmarker = await createLandmarkerWithFallback(mod.FaceLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.face,
                         delegate,
                     },
                     runningMode: runningMode,
@@ -680,13 +667,9 @@
                     outputFaceBlendshapes: true,
                     minFaceDetectionConfidence: 0.5,
                     minTrackingConfidence: 0.5,
+                }), {
+                    onGpuFallback: (gpuErr) => console.warn("FaceLandmarker GPU gagal, guna CPU fallback:", gpuErr),
                 });
-                try {
-                    faceLandmarker = await FaceLandmarker.createFromOptions(fileset, faceOptions("GPU"));
-                } catch (gpuErr) {
-                    console.warn("FaceLandmarker GPU gagal, guna CPU fallback:", gpuErr);
-                    faceLandmarker = await FaceLandmarker.createFromOptions(fileset, faceOptions("CPU"));
-                }
                 return faceLandmarker;
             } catch (err) {
                 console.warn("Gagal memuatkan FaceLandmarker (mod tangan sahaja diteruskan):", err);
@@ -710,10 +693,9 @@
         poseInitPromise = (async () => {
             try {
                 const { mod, fileset } = await getVisionRuntime();
-                const { PoseLandmarker } = mod;
-                const poseOptions = delegate => ({
+                poseLandmarker = await createLandmarkerWithFallback(mod.PoseLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.pose,
                         delegate,
                     },
                     runningMode: runningMode,
@@ -721,13 +703,9 @@
                     minPoseDetectionConfidence: 0.45,
                     minPosePresenceConfidence: 0.45,
                     minTrackingConfidence: 0.45,
+                }), {
+                    onGpuFallback: (gpuErr) => console.warn("PoseLandmarker GPU gagal, guna CPU fallback:", gpuErr),
                 });
-                try {
-                    poseLandmarker = await PoseLandmarker.createFromOptions(fileset, poseOptions("GPU"));
-                } catch (gpuErr) {
-                    console.warn("PoseLandmarker GPU gagal, guna CPU fallback:", gpuErr);
-                    poseLandmarker = await PoseLandmarker.createFromOptions(fileset, poseOptions("CPU"));
-                }
                 return poseLandmarker;
             } catch (err) {
                 console.warn("Gagal memuatkan PoseLandmarker (fallback trajektori kamera):", err);
@@ -748,24 +726,18 @@
             try {
                 if (badge && !webcamRunning) badge.innerText = "Memuatkan AI...";
                 const { mod, fileset } = await getVisionRuntime();
-                const { HandLandmarker } = mod;
-                const options = delegate => ({
+                handLandmarker = await createLandmarkerWithFallback(mod.HandLandmarker, fileset, delegate => ({
                     baseOptions: {
-                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                        modelAssetPath: MEDIAPIPE_MODEL_URLS.hand,
                         delegate,
                     },
                     runningMode: runningMode,
                     numHands: isStaticSign ? 1 : 2,
                     minHandDetectionConfidence: 0.5,
                     minTrackingConfidence: 0.5,
+                }), {
+                    onGpuFallback: (gpuErr) => console.warn("GPU delegate gagal, guna CPU fallback:", gpuErr),
                 });
-
-                try {
-                    handLandmarker = await HandLandmarker.createFromOptions(fileset, options("GPU"));
-                } catch (gpuErr) {
-                    console.warn("GPU delegate gagal, guna CPU fallback:", gpuErr);
-                    handLandmarker = await HandLandmarker.createFromOptions(fileset, options("CPU"));
-                }
 
                 if (enableFaceAi && !faceLandmarker) {
                     initFaceMediaPipe();
@@ -778,8 +750,8 @@
                 if (badge) {
                     if (webcamRunning) {
                         badge.innerText = enableFaceAi
-                            ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Dinamik: 2 Tangan + Bahu + Wajah")
-                            : (isStaticSign ? "Mengimbas Tangan" : "Dinamik: 2 Tangan + Bahu");
+                            ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Mengimbas Gerakan & Wajah")
+                            : (isStaticSign ? "Mengimbas Tangan" : "Mengimbas Gerakan Tangan");
                         badge.style.background = "#dcfce7";
                         badge.style.color = "#14532d";
                     } else {
@@ -820,19 +792,7 @@
         }
 
         try {
-            let stream;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
-                    audio: false,
-                });
-            } catch (constraintErr) {
-                if (constraintErr.name === "OverconstrainedError" || constraintErr.name === "ConstraintNotSatisfiedError") {
-                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                } else {
-                    throw constraintErr;
-                }
-            }
+            const stream = await acquireCameraStream();
 
             activeStream = stream;
             video.style.display = "block";
@@ -885,8 +845,8 @@
                 if (!isStaticSign && !poseLandmarker) initPoseMediaPipe();
                 if (badge) {
                     badge.innerText = enableFaceAi
-                        ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Dinamik: 2 Tangan + Bahu + Wajah")
-                        : (isStaticSign ? "Mengimbas Tangan" : "Dinamik: 2 Tangan + Bahu");
+                        ? (isStaticSign ? "Mengimbas Tangan + Wajah" : "Mengimbas Gerakan & Wajah")
+                        : (isStaticSign ? "Mengimbas Tangan" : "Mengimbas Gerakan Tangan");
                     badge.style.background = "#dcfce7";
                     badge.style.color = "#14532d";
                 }
@@ -945,15 +905,8 @@
         segmenter.reset();
         motionTracker.reset();
         lastDynFeedbackUntil = 0;
-        if (activeStream) {
-            activeStream.getTracks().forEach(track => track.stop());
-            activeStream = null;
-        }
-        if (video && video.srcObject) {
-            video.srcObject.getTracks().forEach(track => track.stop());
-            video.srcObject = null;
-        }
-        if (video) video.style.display = "none";
+        releaseCameraStream(activeStream, video, { hideVideo: true });
+        activeStream = null;
         if (canvasCtx && canvasElement) {
             canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
         }
@@ -1247,7 +1200,7 @@
                     lastDynFeedbackUntil = nowMs + 1800;
                     if (dynamicModePill) dynamicModePill.innerText = dynamicEvalModeLabel;
                     if (feedbackOverlay) feedbackOverlay.className = "feedback-overlay";
-                    if (feedbackText) feedbackText.innerText = "Gerakan terlalu singkat (<8 frame). Gerakkan tangan dengan lebih jelas.";
+                    if (feedbackText) feedbackText.innerText = "Gerakkan tangan lebih perlahan dan jelas.";
                     if (confidencePct) confidencePct.innerText = "20%";
                     if (confidenceBar) confidenceBar.style.width = "20%";
                 } else if (segRes.event === "completed") {
@@ -1342,47 +1295,9 @@
         window.requestAnimationFrame(predictWebcam);
     }
 
-    // Draw skeleton joints on canvas (Sign Cilik theme blue & yellow)
+    // Draw skeleton joints on canvas (delegated to shared gesture-ai.js helper)
     function drawHand(ctx, landmarks, w, h, handIdx = 0) {
-        const theme = getOverlayThemeColors();
-        const isPrimary = handIdx === 0;
-        const keyJoints = new Set([0, 4, 8, 12, 16, 20]); // Wrist & fingertips
-
-        ctx.save();
-        ctx.strokeStyle = isPrimary ? theme.blueLight : theme.yellow;
-        ctx.lineWidth = 3.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        const connections = [
-            [0,1],[1,2],[2,3],[3,4], // Thumb
-            [0,5],[5,6],[6,7],[7,8], // Index
-            [0,9],[9,10],[10,11],[11,12], // Middle
-            [0,13],[13,14],[14,15],[15,16], // Ring
-            [0,17],[17,18],[18,19],[19,20], // Pinky
-            [5,9],[9,13],[13,17],[0,17] // Palm base
-        ];
-
-        connections.forEach(([i, j]) => {
-            ctx.beginPath();
-            ctx.moveTo(landmarks[i].x * w, landmarks[i].y * h);
-            ctx.lineTo(landmarks[j].x * w, landmarks[j].y * h);
-            ctx.stroke();
-        });
-
-        ctx.strokeStyle = theme.navy;
-        ctx.lineWidth = 2;
-        landmarks.forEach((p, idx) => {
-            const isKey = keyJoints.has(idx);
-            ctx.beginPath();
-            ctx.arc(p.x * w, p.y * h, isKey ? 5.5 : 4.5, 0, 2 * Math.PI);
-            ctx.fillStyle = isPrimary
-                ? (isKey ? theme.yellow : theme.blueLight)
-                : (isKey ? theme.blueLight : theme.yellow);
-            ctx.fill();
-            ctx.stroke();
-        });
-        ctx.restore();
+        drawHandSkeleton(ctx, landmarks, w, h, handIdx);
     }
 
     // ML + Mod Gerakan + Face Context + Heuristic Hybrid Classifier for BIM Signs
@@ -1588,6 +1503,7 @@
             feedbackOverlay.style.display = "block";
         }
 
+        window.SignCilikAudio?.playSfx?.("correct");
         speakWord("Tahniah! Isyarat anda betul!");
 
         // AJAX POST to save progress
@@ -1657,19 +1573,33 @@
 </script>
 
 <script>
-    // Text-to-Speech (Uses Google AI Studio Kiko voice with browser Web Speech fallback)
-    function speakWord(text) {
-        if (window.Kiko && typeof window.Kiko.speak === 'function') {
-            window.Kiko.speak(text);
-            return;
+    // Sign demo video slow-motion (0.5x) & replay controls for Deaf/HoH learners
+    (function () {
+        const demoVideo = document.getElementById('sign-demo-video');
+        const btnReplay = document.getElementById('sign-replay-btn');
+        const btnSlow = document.getElementById('sign-slow-btn');
+        let slowActive = false;
+
+        if (demoVideo && btnReplay) {
+            btnReplay.addEventListener('click', () => {
+                demoVideo.currentTime = 0;
+                demoVideo.playbackRate = slowActive ? 0.5 : 1;
+                demoVideo.play().catch(() => {});
+            });
         }
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ms-MY';
-        utter.rate = 0.9;
-        utter.pitch = 1.1;
-        window.speechSynthesis.speak(utter);
+        if (demoVideo && btnSlow) {
+            btnSlow.addEventListener('click', () => {
+                slowActive = !slowActive;
+                demoVideo.playbackRate = slowActive ? 0.5 : 1;
+                btnSlow.setAttribute('aria-pressed', slowActive ? 'true' : 'false');
+                btnSlow.classList.toggle('is-active', slowActive);
+            });
+        }
+    })();
+
+    // Text-to-Speech (delegated to shared window.SignCilikAudio.speak)
+    function speakWord(text, manual = false) {
+        window.SignCilikAudio?.speak(text, { manual });
     }
 </script>
 @endpush

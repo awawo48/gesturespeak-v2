@@ -44,6 +44,14 @@ class TtsController extends Controller
         }
 
         $primary = strtolower(trim((string) config('services.tts.primary', 'gemini')));
+
+        if (in_array($primary, ['google', 'google-ms'], true)) {
+            $googleFirst = $this->requestGoogleMalayFallback($cacheDir, $cleanText);
+            if ($googleFirst !== null) {
+                return $this->audioResponse($googleFirst['bytes'], 'audio/mpeg', $googleFirst['source'], 86400);
+            }
+        }
+
         $providers = $primary === 'elevenlabs'
             ? ['elevenlabs', 'gemini']
             : ['gemini', 'elevenlabs'];
@@ -59,9 +67,11 @@ class TtsController extends Controller
         }
 
         // Fallback: Google Translate Bahasa Melayu TTS (tl=ms)
-        $fallback = $this->requestGoogleMalayFallback($cacheDir, $cleanText);
-        if ($fallback !== null) {
-            return $this->audioResponse($fallback['bytes'], 'audio/mpeg', $fallback['source'], 86400);
+        if (! in_array($primary, ['google', 'google-ms'], true)) {
+            $fallback = $this->requestGoogleMalayFallback($cacheDir, $cleanText);
+            if ($fallback !== null) {
+                return $this->audioResponse($fallback['bytes'], 'audio/mpeg', $fallback['source'], 86400);
+            }
         }
 
         return response('', 503);

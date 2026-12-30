@@ -13,7 +13,7 @@
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Kelas Saya
         </a>
         <div class="sc-portal-header__title-row" style="margin-top: 6px;">
-            <x-sc-icon name="buku" :size="32" />
+            <x-sc-icon name="tugasan" :size="32" />
             <h1 class="sc-portal-header__title">Tugasan &amp; Kuiz Kelas</h1>
         </div>
         <p class="sc-portal-header__subtitle">
@@ -33,7 +33,7 @@
     <div class="sc-kpi-card--figma">
         <div class="sc-kpi-card__top">
             <span class="sc-kpi-card__label">Jumlah Tugasan</span>
-            <span class="sc-kpi-card__tile"><x-sc-icon name="buku" :size="22" /></span>
+            <span class="sc-kpi-card__tile"><x-sc-icon name="tugasan" :size="22" /></span>
         </div>
         <div class="sc-kpi-card__value">{{ $totalExercises }}</div>
         <div class="sc-kpi-card__sub">Set latihan dicipta oleh anda</div>
@@ -62,7 +62,7 @@
 @if($exercises->isEmpty())
     <div class="sc-duo-card" style="text-align: center; padding: 48px 24px;">
         <div class="sc-kiko-tile" style="width: 72px; height: 72px;">
-            <x-sc-icon name="buku" :size="44" />
+            <x-sc-icon name="tugasan" :size="44" />
         </div>
         <h2 style="font-family: var(--font-pixel); font-size: 1.45rem; font-weight: 500; color: var(--sc-navy); margin: 0 0 8px;">
             Belum Ada Tugasan Kelas

@@ -513,6 +513,61 @@ export function getOverlayThemeColors() {
 }
 
 /**
+ * Canonical MediaPipe 21-point hand skeleton bone connections.
+ */
+export const HAND_CONNECTIONS = [
+    [0, 1], [1, 2], [2, 3], [3, 4],
+    [0, 5], [5, 6], [6, 7], [7, 8],
+    [0, 9], [9, 10], [10, 11], [11, 12],
+    [0, 13], [13, 14], [14, 15], [15, 16],
+    [0, 17], [17, 18], [18, 19], [19, 20],
+    [5, 9], [9, 13], [13, 17],
+];
+
+/**
+ * Draws 21 hand landmarks on an overlay canvas using the Sign Cilik palette.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {Array<{x:number,y:number,z?:number}>} landmarks
+ * @param {number} w - canvas width
+ * @param {number} h - canvas height
+ * @param {number} [handIdx=0] - 0 = primary hand, 1+ = secondary hand
+ */
+export function drawHandSkeleton(ctx, landmarks, w, h, handIdx = 0) {
+    if (!ctx || !landmarks || landmarks.length < 21) return;
+    const theme = getOverlayThemeColors();
+    const isPrimary = handIdx === 0;
+    const keyJoints = new Set([0, 4, 8, 12, 16, 20]);
+
+    ctx.save();
+    ctx.strokeStyle = isPrimary ? theme.blueLight : theme.yellow;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (const [i, j] of HAND_CONNECTIONS) {
+        ctx.beginPath();
+        ctx.moveTo(landmarks[i].x * w, landmarks[i].y * h);
+        ctx.lineTo(landmarks[j].x * w, landmarks[j].y * h);
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = theme.navy;
+    ctx.lineWidth = 2;
+    landmarks.forEach((p, idx) => {
+        const isKey = keyJoints.has(idx);
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, isKey ? 5.5 : 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = isPrimary
+            ? (isKey ? theme.yellow : theme.blueLight)
+            : (isKey ? theme.blueLight : theme.yellow);
+        ctx.fill();
+        ctx.stroke();
+    });
+    ctx.restore();
+}
+
+/**
  * Draws lightweight upper-body shoulder anchor guide for dynamic signing.
  */
 export function drawPoseAnchors(ctx, poseLm, w, h, poseContext = null) {

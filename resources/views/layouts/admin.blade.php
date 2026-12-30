@@ -20,10 +20,10 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
-    @stack('styles')
     @if(file_exists(public_path('css/admin-figma-sync.css')))
         <link rel="stylesheet" href="{{ asset('css/admin-figma-sync.css') }}?v={{ filemtime(public_path('css/admin-figma-sync.css')) }}">
     @endif
+    @stack('styles')
 </head>
 <body class="adm-body" x-data="{ navOpen: false }" @keydown.escape.window="navOpen = false">
     <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
@@ -34,7 +34,6 @@
             ->where('status', \App\Models\User::STATUS_PENDING)
             ->count();
         $pendingTransfersBadge = \App\Models\StudentTransferRequest::pending()->count();
-        $pendingUsersTotalBadge = $pendingTeachersBadge + $pendingTransfersBadge;
         $aiSamplesBadge = \App\Models\GestureSample::count();
         $adminInitial = mb_strtoupper(mb_substr($adminUser->name ?? 'A', 0, 1));
     @endphp
@@ -172,21 +171,6 @@
                 </div>
                 <div class="adm-topbar-right">
                     <span class="adm-mono" style="color: var(--adm-text-muted); font-size: 0.85rem;">{{ now()->format('d/m/Y') }}</span>
-                    @if($pendingTeachersBadge > 0)
-                        <a href="{{ route('admin.users', ['role' => 'teacher', 'status' => 'pending']) }}" class="adm-topbar-alert">
-                            <span class="adm-dot adm-dot--warn" aria-hidden="true"></span>
-                            <span>{{ $pendingTeachersBadge }} guru menunggu</span>
-                        </a>
-                    @endif
-                    @if($pendingTransfersBadge > 0)
-                        <a href="{{ route('admin.quota') }}" class="adm-topbar-alert">
-                            <span class="adm-dot adm-dot--warn" aria-hidden="true"></span>
-                            <span>{{ $pendingTransfersBadge }} pertukaran guru</span>
-                        </a>
-                    @endif
-                    @if(!request()->routeIs('admin.ai.*'))
-                        <a href="{{ route('admin.ai.studio') }}" class="adm-topbar-link">Studio AI &rarr;</a>
-                    @endif
                 </div>
             </div>
 

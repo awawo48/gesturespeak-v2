@@ -2,9 +2,6 @@
 
 @section('content')
 @php
-    $parentsCount = $totalParentsCount ?? \App\Models\User::where('role', \App\Models\User::ROLE_PARENT)->count();
-    $studentsCount = $totalStudentsCount ?? \App\Models\Student::count();
-    $quotaPct = $maxTeachers > 0 ? min(100, (int) round(($approvedTeachersCount / $maxTeachers) * 100)) : 0;
     $activeRole = (string) ($role ?? '');
     $activeStatus = (string) ($status ?? '');
 @endphp

@@ -31,6 +31,71 @@ class GestureSample extends Model
     }
 
     /**
+     * Aggregate sample counts by UPPER(label) and sample_type in a single SQL query.
+     *
+     * @return array{
+     *     static: array<string, int>,
+     *     sequence: array<string, int>,
+     *     steps: array<string, int>,
+     *     by_label: array<string, array{static: int, sequence: int, steps: int, total: int}>,
+     *     totals: array{static: int, sequence: int, steps: int, all: int}
+     * }
+     */
+    public static function countsByType(): array
+    {
+        $rows = self::query()
+            ->selectRaw('UPPER(label) as lbl, sample_type, COUNT(*) as total')
+            ->groupBy('lbl', 'sample_type')
+            ->orderBy('lbl')
+            ->get();
+
+        $static = [];
+        $sequence = [];
+        $steps = [];
+        $byLabel = [];
+        $totals = ['static' => 0, 'sequence' => 0, 'steps' => 0, 'all' => 0];
+
+        foreach ($rows as $row) {
+            $lbl = (string) $row->lbl;
+            $type = (string) $row->sample_type;
+            $count = (int) $row->total;
+
+            if (! isset($byLabel[$lbl])) {
+                $byLabel[$lbl] = ['static' => 0, 'sequence' => 0, 'steps' => 0, 'total' => 0];
+            }
+
+            if ($type === 'sequence') {
+                $sequence[$lbl] = ($sequence[$lbl] ?? 0) + $count;
+                $byLabel[$lbl]['sequence'] += $count;
+                $totals['sequence'] += $count;
+            } elseif ($type === 'steps') {
+                $steps[$lbl] = ($steps[$lbl] ?? 0) + $count;
+                $byLabel[$lbl]['steps'] += $count;
+                $totals['steps'] += $count;
+            } else {
+                $static[$lbl] = ($static[$lbl] ?? 0) + $count;
+                $byLabel[$lbl]['static'] += $count;
+                $totals['static'] += $count;
+            }
+
+            $byLabel[$lbl]['total'] += $count;
+            $totals['all'] += $count;
+        }
+
+        ksort($static);
+        ksort($sequence);
+        ksort($steps);
+
+        return [
+            'static' => $static,
+            'sequence' => $sequence,
+            'steps' => $steps,
+            'by_label' => $byLabel,
+            'totals' => $totals,
+        ];
+    }
+
+    /**
      * Wrist-relative + scale-invariant normalisation (same as train_model.py and
      * public/js/gesture-ai.js). Idempotent: normalising already-normalised data
      * returns the same numbers, so raw and exported CSVs can both be imported.
