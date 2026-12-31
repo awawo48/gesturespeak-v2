@@ -134,6 +134,20 @@ a {
   text-decoration: none;
 }
 
+/* PWA / Mobile: eliminate 300ms tap delay and accidental double-tap zoom while preserving WCAG 1.4.4 pinch-zoom */
+html,
+body,
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
 /* ============================================================
    Accessibility (WCAG Focus, Skip Link & Reduced Motion)
    ============================================================ */
@@ -3506,5 +3520,14 @@ h3, h4 {
   .duo-role-grid,
   .duo-pending-steps {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Prevent iOS Safari auto-zoom on touch form inputs while keeping desktop input sizing intact */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
   }
 }
