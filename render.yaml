@@ -22,7 +22,7 @@ services:
       - key: DB_PORT
         value: "4000"
       - key: MYSQL_ATTR_SSL_CA
-        value: storage/certs/isrgrootx1.pem
+        value: /var/www/html/storage/certs/isrgrootx1.pem
       - key: SESSION_DRIVER
         value: database
       - key: CACHE_STORE
