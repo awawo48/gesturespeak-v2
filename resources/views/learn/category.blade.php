@@ -66,7 +66,7 @@
                             $signUrl = route('learn.sign', [$category, $sign]);
                             $tipText = $sign->instructions ?: 'Perhatikan bentuk jari dalam video panduan, kemudian cuba di depan Kamera AI.';
                             $thumbImg = ($sign->image && file_exists(public_path($sign->image))) ? asset($sign->image) : null;
-                            $thumbVid = (! $thumbImg && $sign->video && file_exists(public_path($sign->video))) ? asset($sign->video) : null;
+                            $thumbVid = (! $thumbImg && $sign->hasVideo()) ? $sign->videoUrl() : null;
                         @endphp
 
                         <li class="duo-guide-sign-card {{ $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '') }}">

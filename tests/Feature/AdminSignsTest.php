@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminSignsTest extends TestCase
@@ -20,6 +21,14 @@ class AdminSignsTest extends TestCase
 
     /** @var list<string> */
     private array $createdUploadPaths = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Keep local-disk tests isolated from local .env R2 credentials
+        config(['filesystems.disks.r2.bucket' => null]);
+    }
 
     protected function tearDown(): void
     {
@@ -406,6 +415,70 @@ class AdminSignsTest extends TestCase
 
         $this->assertDatabaseMissing('signs', ['id' => $sign->id]);
         $this->assertFileDoesNotExist(public_path($uploadedVideo));
+    }
+
+    public function test_admin_can_upload_replace_and_delete_sign_video_via_r2(): void
+    {
+        Storage::fake('r2');
+
+        config([
+            'filesystems.disks.r2.key' => 'test-r2-key',
+            'filesystems.disks.r2.secret' => 'test-r2-secret',
+            'filesystems.disks.r2.bucket' => 'signcilik-media',
+            'filesystems.disks.r2.endpoint' => 'https://example.r2.cloudflarestorage.com',
+            'filesystems.disks.r2.url' => 'https://pub-test.r2.dev',
+        ]);
+
+        $admin = $this->createAdmin();
+        $cat = $this->createCategory();
+        $sign = $this->createSign($cat, 'AWAN', 'Awan');
+
+        $this->actingAs($admin)
+            ->from(route('admin.signs'))
+            ->put(route('admin.signs.update', $sign), [
+                'word' => 'Awan',
+                'meaning_en' => 'Cloud',
+                'instructions' => 'Ikuti panduan tangan.',
+                'is_static' => '0',
+                'video' => $this->fakeMp4('awan-1.mp4'),
+            ])
+            ->assertRedirect(route('admin.signs'))
+            ->assertSessionHas('success');
+
+        $sign->refresh();
+        $firstUrl = (string) $sign->video;
+        $this->assertStringStartsWith('https://pub-test.r2.dev/videos/uploads/', $firstUrl);
+        $this->assertTrue($sign->hasVideo());
+        $this->assertSame($firstUrl, $sign->videoUrl());
+
+        $firstKey = ltrim((string) parse_url($firstUrl, PHP_URL_PATH), '/');
+        Storage::disk('r2')->assertExists($firstKey);
+
+        // Replace video via R2 -> old R2 object deleted, new one stored
+        $this->actingAs($admin)
+            ->put(route('admin.signs.update', $sign), [
+                'word' => 'Awan',
+                'meaning_en' => 'Cloud',
+                'instructions' => 'Ikuti panduan tangan.',
+                'is_static' => '0',
+                'video' => $this->fakeMp4('awan-2.mp4'),
+            ])
+            ->assertRedirect();
+
+        $sign->refresh();
+        $secondUrl = (string) $sign->video;
+        $secondKey = ltrim((string) parse_url($secondUrl, PHP_URL_PATH), '/');
+        $this->assertNotSame($firstUrl, $secondUrl);
+        Storage::disk('r2')->assertMissing($firstKey);
+        Storage::disk('r2')->assertExists($secondKey);
+
+        // Deleting the sign removes its R2 video object
+        $this->actingAs($admin)
+            ->delete(route('admin.signs.delete', $sign))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        Storage::disk('r2')->assertMissing($secondKey);
     }
 
     public function test_admin_can_toggle_category_visibility(): void

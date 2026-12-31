@@ -38,8 +38,8 @@
 
 @section('content')
 @php
-    $hasVideo = $sign->video && file_exists(public_path($sign->video));
-    $videoMime = match (strtolower(pathinfo((string) $sign->video, PATHINFO_EXTENSION))) {
+    $hasVideo = $sign->hasVideo();
+    $videoMime = match (strtolower(pathinfo((string) parse_url((string) $sign->video, PHP_URL_PATH), PATHINFO_EXTENSION))) {
         'webm' => 'video/webm',
         'mov' => 'video/quicktime',
         default => 'video/mp4',
@@ -157,7 +157,7 @@
             <div class="duo-sign-media">
                 @if($hasVideo)
                     <video id="sign-demo-video" controls autoplay loop muted playsinline class="duo-sign-video">
-                        <source src="{{ asset($sign->video) }}" type="{{ $videoMime }}">
+                        <source src="{{ $sign->videoUrl() }}" type="{{ $videoMime }}">
                         Pelayar anda tidak menyokong video HTML5.
                     </video>
                 @elseif($hasImage)

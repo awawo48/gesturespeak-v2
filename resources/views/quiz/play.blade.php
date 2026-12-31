@@ -627,7 +627,7 @@
         hintMedia.replaceChildren();
         if (q.video) {
             const vid = document.createElement("video");
-            vid.src = assetBase + q.video;
+            vid.src = /^https?:\/\//i.test(q.video) ? q.video : (assetBase + q.video);
             vid.autoplay = true;
             vid.loop = true;
             vid.muted = true;
@@ -712,7 +712,7 @@
         mediaContainer.replaceChildren();
         if (q.video) {
             const vid = document.createElement("video");
-            vid.src = assetBase + q.video;
+            vid.src = /^https?:\/\//i.test(q.video) ? q.video : (assetBase + q.video);
             vid.autoplay = true;
             vid.loop = true;
             vid.muted = true;

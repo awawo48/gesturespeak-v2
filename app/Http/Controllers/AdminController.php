@@ -594,16 +594,22 @@ class AdminController extends Controller
         $videoRemoved = false;
 
         if ($request->hasFile('video')) {
-            $uploadDir = public_path('media/videos/uploads');
-            File::ensureDirectoryExists($uploadDir);
-
             $file = $request->file('video');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'mp4');
             $slug = Str::slug($sign->label ?: $data['word']) ?: 'sign';
             $filename = "{$slug}-{$sign->id}-".time().'-'.Str::lower(Str::random(4)).".{$ext}";
-            $file->move($uploadDir, $filename);
 
-            $updateData['video'] = "media/videos/uploads/{$filename}";
+            if ($this->useR2VideoStorage()) {
+                Storage::disk('r2')->putFileAs('videos/uploads', $file, $filename, 'public');
+                $r2Url = rtrim((string) config('filesystems.disks.r2.url'), '/');
+                $updateData['video'] = "{$r2Url}/videos/uploads/{$filename}";
+            } else {
+                $uploadDir = public_path('media/videos/uploads');
+                File::ensureDirectoryExists($uploadDir);
+                $file->move($uploadDir, $filename);
+                $updateData['video'] = "media/videos/uploads/{$filename}";
+            }
+
             $videoUploaded = true;
         } elseif ($request->boolean('remove_video')) {
             $updateData['video'] = null;
@@ -675,13 +681,39 @@ class AdminController extends Controller
         return back()->with('success', $message);
     }
 
+    private function useR2VideoStorage(): bool
+    {
+        $cfg = config('filesystems.disks.r2', []);
+
+        return is_array($cfg)
+            && filled($cfg['bucket'] ?? null)
+            && filled($cfg['key'] ?? null)
+            && filled($cfg['secret'] ?? null)
+            && filled($cfg['endpoint'] ?? null)
+            && filled($cfg['url'] ?? null);
+    }
+
     private function deleteUploadedVideoIfUnused(?string $videoPath): void
     {
-        if (! is_string($videoPath) || ! str_starts_with($videoPath, 'media/videos/uploads/') || str_contains($videoPath, '..')) {
+        if (! is_string($videoPath) || $videoPath === '' || str_contains($videoPath, '..')) {
             return;
         }
 
         if (Sign::where('video', $videoPath)->exists()) {
+            return;
+        }
+
+        $r2Url = rtrim((string) config('filesystems.disks.r2.url'), '/');
+        $r2Prefix = $r2Url !== '' ? "{$r2Url}/videos/uploads/" : null;
+
+        if ($r2Prefix !== null && str_starts_with($videoPath, $r2Prefix) && $this->useR2VideoStorage()) {
+            $objectKey = ltrim(substr($videoPath, strlen($r2Url)), '/');
+            Storage::disk('r2')->delete($objectKey);
+
+            return;
+        }
+
+        if (! str_starts_with($videoPath, 'media/videos/uploads/')) {
             return;
         }
 

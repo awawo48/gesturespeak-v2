@@ -189,7 +189,7 @@
                     $upperLabel = strtoupper(trim((string) $sign->label));
                     $sampleCount = (int) ($sampleMap[$upperLabel] ?? 0);
                     $isLastSignForLabel = ((int) ($labelCounts[$upperLabel] ?? 1)) <= 1;
-                    $hasVideoFile = $sign->video && file_exists(public_path($sign->video));
+                    $hasVideoFile = $sign->hasVideo();
                 @endphp
                 <tr>
                     <td>
@@ -277,8 +277,8 @@
                                         Muat naik fail MP4, WebM atau MOV (maksimum 25 MB). Biarkan kosong untuk mengekalkan video sedia ada.
                                     </p>
                                     @if($hasVideoFile)
-                                        <video controls muted playsinline preload="metadata" style="width: 100%; max-height: 180px; border-radius: 8px; background: #0e2238; margin-bottom: 8px; display: block;" src="{{ asset($sign->video) }}"></video>
-                                        <div class="adm-mono" style="font-size: 0.78rem; color: var(--adm-text-muted); margin-bottom: 8px; word-break: break-all;">{{ basename($sign->video) }}</div>
+                                        <video controls muted playsinline preload="metadata" style="width: 100%; max-height: 180px; border-radius: 8px; background: #0e2238; margin-bottom: 8px; display: block;" src="{{ $sign->videoUrl() }}"></video>
+                                        <div class="adm-mono" style="font-size: 0.78rem; color: var(--adm-text-muted); margin-bottom: 8px; word-break: break-all;">{{ basename((string) parse_url((string) $sign->video, PHP_URL_PATH)) }}</div>
                                         <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; color: var(--adm-text-secondary); cursor: pointer;">
                                             <input type="checkbox" name="remove_video" value="1">
                                             <span>Buang video rujukan sedia ada</span>

@@ -34,6 +34,36 @@ class Sign extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** True if this sign has an external http(s) video URL or an existing local video file. */
+    public function hasVideo(): bool
+    {
+        $video = trim((string) $this->video);
+        if ($video === '') {
+            return false;
+        }
+
+        if (str_starts_with($video, 'http://') || str_starts_with($video, 'https://')) {
+            return true;
+        }
+
+        return file_exists(public_path($video));
+    }
+
+    /** Browser-ready video URL (returns external http(s) URL as-is, or asset() for local paths). */
+    public function videoUrl(): ?string
+    {
+        $video = trim((string) $this->video);
+        if ($video === '') {
+            return null;
+        }
+
+        if (str_starts_with($video, 'http://') || str_starts_with($video, 'https://')) {
+            return $video;
+        }
+
+        return asset($video);
+    }
+
     public static function normKey(string $value): string
     {
         return strtoupper((string) preg_replace('/\s+/', '_', trim($value)));
