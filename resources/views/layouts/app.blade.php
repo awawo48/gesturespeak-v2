@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#fffdf7">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Sign Cilik">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Sign Cilik - Pembelajaran Bahasa Isyarat Interaktif' }}</title>
 
@@ -964,6 +966,187 @@
     @if(request()->routeIs('learn.*', 'quiz.*'))
         @include('partials.kiko-mascot')
     @endif
+
+    @if(request()->routeIs('home', 'login', 'student.login', 'register'))
+        <aside id="sc-pwa-install-bar" class="sc-pwa-install" role="region" aria-label="Pasang aplikasi Sign Cilik" hidden>
+            <img src="{{ asset('icon-192.png') }}" alt="" width="36" height="36" class="sc-pwa-install__icon" aria-hidden="true">
+            <div class="sc-pwa-install__copy">
+                <strong class="sc-pwa-install__title">Pasang aplikasi Sign Cilik</strong>
+                <span class="sc-pwa-install__sub">Buka terus dari skrin utama peranti anda</span>
+            </div>
+            <div class="sc-pwa-install__actions">
+                <button type="button" id="sc-pwa-install-btn" class="sc-pwa-install__cta">Pasang aplikasi</button>
+                <button type="button" id="sc-pwa-install-close" class="sc-pwa-install__close" aria-label="Tutup cadangan pasang aplikasi">&times;</button>
+            </div>
+        </aside>
+        <style>
+            .sc-pwa-install {
+                position: fixed;
+                inset-inline: 16px;
+                inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+                z-index: 950;
+                max-inline-size: 480px;
+                margin-inline: auto;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px 14px;
+                background: #ffffff;
+                color: #16324f;
+                border: 2px solid #cbd9e8;
+                border-radius: 10px;
+                box-shadow: 0 8px 24px rgba(22, 50, 79, 0.14);
+            }
+            .sc-pwa-install[hidden] {
+                display: none;
+            }
+            .sc-pwa-install__icon {
+                flex-shrink: 0;
+                border-radius: 8px;
+                image-rendering: pixelated;
+            }
+            .sc-pwa-install__copy {
+                flex: 1;
+                min-inline-size: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .sc-pwa-install__title {
+                font-size: 0.92rem;
+                font-weight: 800;
+                line-height: 1.25;
+                color: #16324f;
+            }
+            .sc-pwa-install__sub {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #475569;
+            }
+            .sc-pwa-install__actions {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .sc-pwa-install__cta {
+                min-block-size: 44px;
+                padding: 8px 14px;
+                border: 2px solid #16324f;
+                border-radius: 6px;
+                background: #ffe942;
+                color: #16324f;
+                font: inherit;
+                font-size: 0.86rem;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: 0 2px 0 #16324f;
+                touch-action: manipulation;
+                user-select: none;
+                -webkit-user-select: none;
+                transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, box-shadow 160ms ease;
+            }
+            .sc-pwa-install__cta:active {
+                transform: translateY(2px);
+                box-shadow: 0 0 0 #16324f;
+            }
+            .sc-pwa-install__close {
+                min-inline-size: 44px;
+                min-block-size: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 2px solid #cbd9e8;
+                border-radius: 6px;
+                background: #ffffff;
+                color: #16324f;
+                font-size: 1.25rem;
+                line-height: 1;
+                cursor: pointer;
+                touch-action: manipulation;
+                user-select: none;
+                -webkit-user-select: none;
+                transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+            }
+            .sc-pwa-install__close:active {
+                transform: scale(0.96);
+            }
+            .sc-pwa-install__cta:focus-visible,
+            .sc-pwa-install__close:focus-visible {
+                outline: 3px solid #16324f;
+                outline-offset: 3px;
+            }
+            @media (hover: hover) and (pointer: fine) {
+                .sc-pwa-install__cta:hover {
+                    background: #ffef6e;
+                }
+                .sc-pwa-install__close:hover {
+                    background: #f1f5f9;
+                }
+            }
+            @media (max-width: 480px) {
+                .sc-pwa-install {
+                    flex-wrap: wrap;
+                }
+                .sc-pwa-install__actions {
+                    width: 100%;
+                    justify-content: flex-end;
+                }
+            }
+        </style>
+    @endif
+
+    <script>
+        (function () {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('/sw.js').catch(function () {});
+                });
+            }
+
+            const bar = document.getElementById('sc-pwa-install-bar');
+            const installBtn = document.getElementById('sc-pwa-install-btn');
+            const closeBtn = document.getElementById('sc-pwa-install-close');
+            if (!bar || !installBtn) return;
+
+            const DISMISS_KEY = 'sc_pwa_install_dismissed';
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) return;
+
+            let deferredPrompt = null;
+
+            window.addEventListener('beforeinstallprompt', function (e) {
+                e.preventDefault();
+                deferredPrompt = e;
+                try {
+                    if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+                } catch {}
+                bar.hidden = false;
+            });
+
+            installBtn.addEventListener('click', async function () {
+                if (!deferredPrompt) return;
+                installBtn.disabled = true;
+                try {
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                } catch {}
+                deferredPrompt = null;
+                bar.hidden = true;
+                installBtn.disabled = false;
+            });
+
+            closeBtn?.addEventListener('click', function () {
+                bar.hidden = true;
+                try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch {}
+            });
+
+            window.addEventListener('appinstalled', function () {
+                deferredPrompt = null;
+                bar.hidden = true;
+            });
+        })();
+    </script>
 
     @stack('scripts')
 </body>
