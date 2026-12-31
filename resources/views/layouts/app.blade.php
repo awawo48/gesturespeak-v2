@@ -1104,6 +1104,15 @@
                 });
             }
 
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+                document.addEventListener('contextmenu', function (e) {
+                    if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
+                    if (e.target.closest('a, button, img, svg, [role="button"], [role="tab"]')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+
             const bar = document.getElementById('sc-pwa-install-bar');
             const installBtn = document.getElementById('sc-pwa-install-btn');
             const closeBtn = document.getElementById('sc-pwa-install-close');

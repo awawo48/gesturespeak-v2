@@ -148,6 +148,14 @@ label,
   touch-action: manipulation;
 }
 
+a,
+button,
+[role="button"],
+[role="tab"],
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ============================================================
    Accessibility (WCAG Focus, Skip Link & Reduced Motion)
    ============================================================ */
@@ -3523,11 +3531,32 @@ h3, h4 {
   }
 }
 
-/* Prevent iOS Safari auto-zoom on touch form inputs while keeping desktop input sizing intact */
+/* Prevent iOS Safari auto-zoom on touch form inputs and suppress native long-press callouts on touch controls */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select,
   textarea {
     font-size: max(16px, 1rem);
+  }
+
+  a,
+  button,
+  img,
+  svg,
+  [role="button"],
+  [role="tab"],
+  .duo-nav-item,
+  .duo-bottom-tab,
+  .duo-stone {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }

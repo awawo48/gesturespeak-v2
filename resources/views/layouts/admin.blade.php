@@ -246,6 +246,14 @@
                 dlg.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e, dlg)) dlg.close(); });
             }
         }
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+            document.addEventListener('contextmenu', (e) => {
+                if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
+                if (e.target.closest('a, button, img, svg, [role="button"], [role="tab"]')) {
+                    e.preventDefault();
+                }
+            });
+        }
     </script>
 </body>
 </html>
