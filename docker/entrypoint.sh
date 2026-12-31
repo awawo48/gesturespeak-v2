@@ -25,4 +25,9 @@ php artisan route:cache
 php artisan view:cache
 php artisan migrate --force || true
 
-exec apache2-foreground
+# Ignore SIGWINCH in PID 1 so Render container signals never trigger Apache's graceful shutdown
+trap '' WINCH
+apache2-foreground &
+APACHE_PID=$!
+trap 'kill -TERM "$APACHE_PID" 2>/dev/null; wait "$APACHE_PID"' TERM INT
+wait "$APACHE_PID"
